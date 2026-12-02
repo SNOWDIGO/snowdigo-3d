@@ -858,7 +858,7 @@ function upd(dt){
  const targetVx=dir*p.spd;
  p.vx+=Math.max(-friction*dt,Math.min(friction*dt,targetVx-p.vx));
  if(p.g && Math.abs(p.vx)>0.35){
-  walkCycle+=dt*(7.2+Math.abs(p.vx)*0.75);
+  walkCycle+=dt*(7.4+Math.abs(p.vx)*0.78);
  }else if(p.g){
   walkCycle+=dt*2.0;
  }
@@ -868,8 +868,9 @@ function upd(dt){
  if(p.jb>0){
   if(p.coy>0){
    p.vy=floatMode?10.4:13.8;
-   p.j=1;p.jb=0;p.coy=0;p.sq=0.65;flipTimer=0;
+   p.j=1;p.jb=0;p.coy=0;p.sq=0.65;flipTimer=0.38;
    sfx(390,.11,'square',.045,660);
+   burst(p.x,p.y+.15,'#c97cff',6);
   }else if(p.j<(floatMode?3:2)){
    p.vy=floatMode?10.0:12.6;
    p.j++;p.jb=0;flipTimer=0.45;
@@ -880,7 +881,7 @@ function upd(dt){
  if(flipTimer>0){
   flipTimer=Math.max(0,flipTimer-dt);
   if(Math.random()<0.65){
-   fx.push({x:p.x+(Math.random()-.5)*0.4,y:p.y+0.9+(Math.random()-.5)*0.4,vx:-p.vx*0.15+(Math.random()-.5)*1.5,vy:-1.5-Math.random()*1.5,l:.28,ml:.28,c:'#d48cff',sz:2.8});
+   fx.push({x:p.x+(Math.random()-.5)*0.35,y:p.y+0.7+(Math.random()-.5)*0.35,vx:-p.vx*0.12+(Math.random()-.5)*1.4,vy:-1.2-Math.random()*1.4,l:.28,ml:.28,c:'#d48cff',sz:2.6});
   }
  }
  if(!jh&&p.vy>4.5&&!floatMode)p.vy-=82*dt;
@@ -902,7 +903,7 @@ function upd(dt){
    if(Math.abs(p.x-rt.x)<rt.w*0.75&&p.vy<=0&&py>=ry-0.25&&p.y<=ry+0.35){
     p.y=ry+0.05;
     p.vy=jh?16.2:13.8;
-    p.j=1;p.coy=0;rt.bounce=1;p.sq=0.7;flipTimer=0.35;
+    p.j=1;p.coy=0;rt.bounce=1;p.sq=0.7;flipTimer=0.38;
     if(dir!==0)p.vx=dir*(p.spd+1.4);
     burst(rt.x,ry,'#f5c451',9);
     sfx(460,.14,'triangle',.055,880);
@@ -925,10 +926,10 @@ function upd(dt){
   p.upSlash=upAim?1:0;
   p.cs=p.upSlash?0:(p.cc>0?(p.cs+1)%3:0);
   slashDir=(p.cs%2===0)?1:-1;
-  p.cc=.78;p.atk=.26;
+  p.cc=.78;p.atk=.28;
   if(p.g&&!p.upSlash)p.vx+=p.f*1.8;
   sfx(p.upSlash?420:350,.09,'sawtooth',.048,p.upSlash?220:165);
-  burst(p.upSlash?p.x:p.x+p.f*1.2,p.upSlash?p.y+2.0:p.y+1.1,'#ffbe3b',8);
+  burst(p.upSlash?p.x:p.x+p.f*1.1,p.upSlash?p.y+1.7:p.y+0.95,'#ff8ae2',8);
   for(const b of pj){
    if(!b.own){
     if(p.upSlash){
@@ -1178,12 +1179,6 @@ function drawRealmProp(q,pr,sx,sy){
  ctx.restore();
 }
 
-// 100% Video-Matched Swordigo Hero:
-// Note: In canvas local coordinates (+X = forward, +Y = down):
-// angle = 0 points straight DOWN (+Y)
-// angle = -Math.PI/2 (-1.57) points straight FORWARD/RIGHT (+X)
-// angle = -Math.PI (-3.14) points straight UP (-Y)
-// angle = -3.6 points UP & BACKWARD (overhead wind-up!)
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
  ctx.save();
  ctx.translate(sx,sy);
@@ -1192,7 +1187,7 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   const hw=spriteSheet.width/2,hh=spriteSheet.height/2;
   const colIdx=(pose=='run'||pose=='slash')?1:0;
   const rowIdx=(pose=='jump'||pose=='slash')?1:0;
-  const dw=scale*2.75,dh=scale*2.75;
+  const dw=scale*2.2,dh=scale*2.2;
   ctx.drawImage(spriteSheet,colIdx*hw,rowIdx*hh,hw,hh,-dw*.5,-dh*.92,dw,dh);
   ctx.restore();
   return;
@@ -1201,238 +1196,215 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.scale(u,u);
 
  // Ground shadow
- ctx.fillStyle='rgba(0,0,0,0.45)';
- ctx.beginPath();ctx.ellipse(0,2,34,7.5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,0.42)';
+ ctx.beginPath();ctx.ellipse(0,2,28,6,0,0,Math.PI*2);ctx.fill();
 
- // Mid-air 360° somersault flip on double jump
+ // Somersault flip on jump/double-jump
  if(flipProg>0){
-  ctx.translate(0,-42);
+  ctx.translate(0,-38);
   ctx.rotate(flipProg*Math.PI*2);
-  ctx.translate(0,42);
+  ctx.translate(0,38);
  }
 
- const H_FWD = -Math.PI/2; // -1.5708 rad = pointing horizontal forward (+X)
-
- let bodyTilt=0.04,bobY=0,lHip=0.16,lKnee=0.14,rHip=-0.20,rKnee=0.20;
- // Default: sword held horizontal forward at waist level just like video 00:00, 00:06, 00:26
- let swAng = H_FWD - 0.04 + Math.sin(tt*3.5)*0.03;
- let handX = 4, handY = -44;
+ const H_FWD = -Math.PI/2;
+ let bodyTilt=0.05,bobY=0,lHip=0.16,lKnee=0.14,rHip=-0.20,rKnee=0.20;
+ let swAng = H_FWD - 0.03 + Math.sin(tt*4)*0.03;
+ let handX = 4, handY = -40;
 
  if(pose=='run'){
   const s=Math.sin(walkCycle);
   const c=Math.cos(walkCycle);
-  bodyTilt=0.18;
-  bobY=Math.abs(c)*4.5;
+  bodyTilt=0.2;
+  bobY=Math.abs(c)*4.2;
   lHip=s*0.72;
   lKnee=Math.max(0.08,-c*0.85);
   rHip=-s*0.72;
   rKnee=Math.max(0.08,c*0.85);
-  swAng = H_FWD - 0.05 + s*0.07;
+  swAng = H_FWD - 0.04 + s*0.07;
   handX = 6 + s*2;
-  handY = -43;
+  handY = -39;
  }else if(pose=='jump'){
   if(flipProg>0){
    bodyTilt=0.35;
    lHip=1.05;lKnee=1.25;
    rHip=0.85;rKnee=1.15;
    swAng = H_FWD - 0.45;
-   handX = 5; handY = -46;
+   handX = 5; handY = -42;
   }else if(vy>0){
-   // Rising jump: sword angled upward-forward (~45 deg up, like video 00:28-00:36)
-   bodyTilt=0.1;bobY=2;
-   lHip=0.68;lKnee=0.75;
-   rHip=-0.35;rKnee=0.55;
-   swAng = -2.35;
-   handX = 7; handY = -50;
+   bodyTilt=0.12;bobY=2;
+   lHip=0.65;lKnee=0.72;
+   rHip=-0.35;rKnee=0.52;
+   swAng = -2.25;
+   handX = 7; handY = -45;
   }else{
-   // Falling: sword angled slightly forward-up
    bodyTilt=0.14;
    lHip=0.45;lKnee=0.45;
    rHip=-0.42;rKnee=0.5;
-   swAng = -1.95;
-   handX = 6; handY = -46;
+   swAng = -1.92;
+   handX = 6; handY = -42;
   }
  }else if(pose=='slash'){
-  // Smooth ease-out swing curve
-  const ease = 1 - Math.pow(1 - atkProg, 2.2);
+  const ease = 1 - Math.pow(1 - atkProg, 2.0);
   if(isUpSlash){
-   // Upward vertical arc from front (-1.1) up over head (-3.4)
-   bodyTilt=-0.12;
-   lHip=0.32;lKnee=0.25;rHip=-0.38;rKnee=0.25;
-   swAng = -1.05 - ease*2.25;
-   handX = 6; handY = -54;
+   bodyTilt=-0.1;
+   lHip=0.3;lKnee=0.25;rHip=-0.35;rKnee=0.25;
+   swAng = -0.95 - ease*2.2;
+   handX = 6; handY = -48;
   }else if(slashDir<0){
-   // Reverse upward slash (like video 00:06 & 00:22): from low-front (-0.35) up to overhead (-3.35)
    bodyTilt=0.22;
-   lHip=0.55;lKnee=0.32;rHip=-0.52;rKnee=0.22;
-   swAng = -0.35 - ease*3.0;
-   handX = 8; handY = -48;
+   lHip=0.52;lKnee=0.3;rHip=-0.5;rKnee=0.2;
+   swAng = -0.25 - ease*2.9;
+   handX = 7; handY = -43;
   }else{
-   // Main overhead downward chop (like video 00:05, 00:10, 00:20):
-   // Starts high behind head (-3.45 rad) and chops all the way down-forward (-0.35 rad)!
-   bodyTilt=0.26;
-   lHip=0.6;lKnee=0.35;rHip=-0.58;rKnee=0.22;
-   swAng = -3.45 + ease*3.1;
-   handX = 9; handY = -46;
+   bodyTilt=0.25;
+   lHip=0.58;lKnee=0.32;rHip=-0.55;rKnee=0.2;
+   swAng = -3.35 + ease*3.05;
+   handX = 8; handY = -42;
   }
  }else{
-  // Idle breathing stance with sword pointing straight forward
-  bobY=Math.sin(tt*2.8)*1.8;
+  bobY=Math.sin(tt*2.8)*1.6;
   lHip=0.14;lKnee=0.12;
   rHip=-0.18;rKnee=0.18;
  }
 
  ctx.translate(0,-bobY);
 
- // Trailing purple scarf/ribbon like video
- const wave=Math.sin(tt*8.5+walkCycle)*7;
+ // Trailing purple scarf
+ const wave=Math.sin(tt*9+walkCycle)*6.5;
  ctx.save();
- ctx.strokeStyle='#0d0b14';ctx.lineWidth=11;ctx.lineCap='round';
+ ctx.strokeStyle='#0d0b14';ctx.lineWidth=9.5;ctx.lineCap='round';
  ctx.beginPath();
- ctx.moveTo(-6,-72);
- ctx.quadraticCurveTo(-34,-70+wave*0.6,-66,-56-wave);
+ ctx.moveTo(-5,-66);
+ ctx.quadraticCurveTo(-30,-64+wave*0.6,-58,-50-wave);
  ctx.stroke();
- ctx.strokeStyle='#8e44ec';ctx.lineWidth=7;ctx.lineCap='round';
+ ctx.strokeStyle='#9b4dff';ctx.lineWidth=6;ctx.lineCap='round';
  ctx.beginPath();
- ctx.moveTo(-6,-72);
- ctx.quadraticCurveTo(-34,-70+wave*0.6,-66,-56-wave);
+ ctx.moveTo(-5,-66);
+ ctx.quadraticCurveTo(-30,-64+wave*0.6,-58,-50-wave);
  ctx.stroke();
  ctx.restore();
 
- // Back cloak / tunic
+ // Dark silhouette tunic/cloak
  ctx.save();
- ctx.fillStyle='#1b1926';ctx.strokeStyle='#090910';ctx.lineWidth=2.3;
+ ctx.fillStyle='#161321';ctx.strokeStyle='#07070d';ctx.lineWidth=2.2;
  ctx.beginPath();
- ctx.moveTo(-11,-74);ctx.lineTo(13,-74);ctx.lineTo(16,-36);ctx.lineTo(-16,-36);
+ ctx.moveTo(-10,-68);ctx.lineTo(12,-68);ctx.lineTo(14,-34);ctx.lineTo(-14,-34);
  ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();
 
  const drawLeg=(hipX,hipA,kneeA,isBack)=>{
-  ctx.save();ctx.translate(hipX,-40);ctx.rotate(hipA);
-  ctx.fillStyle=isBack?'#191824':'#252333';ctx.strokeStyle='#090910';ctx.lineWidth=2.3;
-  ctx.beginPath();ctx.roundRect(-8,0,16,22,6);ctx.fill();ctx.stroke();
-  ctx.translate(0,19);ctx.rotate(kneeA);
-  ctx.fillStyle=isBack?'#201e2b':'#2f2b3d';
-  ctx.beginPath();ctx.roundRect(-7.5,0,15,20,5);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#2a2220';ctx.strokeStyle='#090910';ctx.lineWidth=2.2;
-  ctx.beginPath();ctx.roundRect(-7,17,20,8.5,4);ctx.fill();ctx.stroke();
+  ctx.save();ctx.translate(hipX,-36);ctx.rotate(hipA);
+  ctx.fillStyle=isBack?'#14121f':'#1f1c2e';ctx.strokeStyle='#07070d';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.roundRect(-7,0,14,20,5);ctx.fill();ctx.stroke();
+  ctx.translate(0,17);ctx.rotate(kneeA);
+  ctx.fillStyle=isBack?'#191726':'#272338';
+  ctx.beginPath();ctx.roundRect(-6.5,0,13,18,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#241c1c';ctx.strokeStyle='#07070d';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(-6,15,18,7.5,3.5);ctx.fill();ctx.stroke();
   ctx.restore();
  };
 
- // Back leg
- drawLeg(-6,rHip,rKnee,true);
+ drawLeg(-5.5,rHip,rKnee,true);
 
  // Torso & Head
- ctx.save();ctx.translate(0,-42);ctx.rotate(bodyTilt);
- ctx.fillStyle='#242130';ctx.strokeStyle='#090910';ctx.lineWidth=2.4;
+ ctx.save();ctx.translate(0,-38);ctx.rotate(bodyTilt);
+ ctx.fillStyle='#1d192b';ctx.strokeStyle='#07070d';ctx.lineWidth=2.2;
  ctx.beginPath();
- ctx.moveTo(-14,-32);ctx.lineTo(14,-32);ctx.lineTo(16,4);ctx.lineTo(-16,4);
+ ctx.moveTo(-12,-28);ctx.lineTo(12,-28);ctx.lineTo(14,4);ctx.lineTo(-14,4);
  ctx.closePath();ctx.fill();ctx.stroke();
 
- // Belt
- ctx.fillStyle='#4a3520';ctx.fillRect(-15,-3,30,7);ctx.strokeRect(-15,-3,30,7);
+ ctx.fillStyle='#4a3520';ctx.fillRect(-13,-3,26,6);ctx.strokeRect(-13,-3,26,6);
 
- // Head & spiky dark hair with purple highlight
- ctx.save();ctx.translate(2,-50);
- ctx.fillStyle='#8c583a';ctx.strokeStyle='#090910';ctx.lineWidth=2.3;
+ // Head & spiky dark/purple hair
+ ctx.save();ctx.translate(2,-44);
+ ctx.fillStyle='#784830';ctx.strokeStyle='#07070d';ctx.lineWidth=2.2;
  ctx.beginPath();
- ctx.moveTo(-11,-11);ctx.lineTo(11,-11);ctx.lineTo(12,3);ctx.lineTo(4,12);ctx.lineTo(-7,11);ctx.lineTo(-12,2);
+ ctx.moveTo(-10,-10);ctx.lineTo(10,-10);ctx.lineTo(11,3);ctx.lineTo(3.5,11);ctx.lineTo(-6,10);ctx.lineTo(-11,2);
  ctx.closePath();ctx.fill();ctx.stroke();
 
- // Glowing eye
  ctx.fillStyle='#ffe875';
- ctx.beginPath();ctx.ellipse(6.5,-1,3.2,2.1,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(6,-1,2.8,1.9,0,0,Math.PI*2);ctx.fill();
 
- // Spiky anime warrior hair
- ctx.fillStyle='#14131d';ctx.strokeStyle='#090910';ctx.lineWidth=2.3;
+ ctx.fillStyle='#12101c';ctx.strokeStyle='#07070d';ctx.lineWidth=2.2;
  ctx.beginPath();
- ctx.moveTo(-13,1);ctx.lineTo(-22,-6);ctx.lineTo(-15,-12);ctx.lineTo(-23,-22);
- ctx.lineTo(-11,-20);ctx.lineTo(-12,-31);ctx.lineTo(-2,-24);ctx.lineTo(4,-33);
- ctx.lineTo(9,-23);ctx.lineTo(17,-28);ctx.lineTo(14,-17);ctx.lineTo(20,-13);
- ctx.lineTo(12,-7);ctx.quadraticCurveTo(2,-12,-10,-6);
+ ctx.moveTo(-12,1);ctx.lineTo(-20,-5);ctx.lineTo(-14,-11);ctx.lineTo(-21,-20);
+ ctx.lineTo(-10,-18);ctx.lineTo(-11,-28);ctx.lineTo(-2,-22);ctx.lineTo(3.5,-30);
+ ctx.lineTo(8,-21);ctx.lineTo(15,-25);ctx.lineTo(12,-15);ctx.lineTo(18,-12);
+ ctx.lineTo(11,-6);ctx.quadraticCurveTo(2,-11,-9,-5);
  ctx.closePath();ctx.fill();ctx.stroke();
 
- // Purple hair streak
- ctx.strokeStyle='#9b5cff';ctx.lineWidth=2.5;
- ctx.beginPath();ctx.moveTo(-14,-16);ctx.lineTo(-6,-22);ctx.moveTo(-9,-24);ctx.lineTo(-1,-28);ctx.stroke();
+ ctx.strokeStyle='#a855f7';ctx.lineWidth=2.2;
+ ctx.beginPath();ctx.moveTo(-13,-14);ctx.lineTo(-5,-20);ctx.moveTo(-8,-22);ctx.lineTo(-1,-26);ctx.stroke();
  ctx.restore();
  ctx.restore();
 
- // Front leg
- drawLeg(6,lHip,lKnee,false);
+ drawLeg(5.5,lHip,lKnee,false);
 
- // Shoulder-to-hand arm connecting torso to sword hilt
+ // Arm
  ctx.save();
- ctx.strokeStyle='#090910';ctx.lineWidth=11;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(4,-63);ctx.lineTo(handX,handY);ctx.stroke();
- ctx.strokeStyle='#242130';ctx.lineWidth=7;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(4,-63);ctx.lineTo(handX,handY);ctx.stroke();
+ ctx.strokeStyle='#07070d';ctx.lineWidth=9.5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(4,-57);ctx.lineTo(handX,handY);ctx.stroke();
+ ctx.strokeStyle='#1d192b';ctx.lineWidth=6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(4,-57);ctx.lineTo(handX,handY);ctx.stroke();
  ctx.restore();
 
- // Sword held at waist/hand pivot (swAng = -Math.PI/2 points straight forward!)
+ // Glowing Golden Mageblade
  ctx.save();
  ctx.translate(handX,handY);
  ctx.rotate(swAng);
 
- // Pommel & Grip
- ctx.fillStyle='#2a1d15';ctx.strokeStyle='#090910';ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(-3.5,-14,7,16,3);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#2a1d15';ctx.strokeStyle='#07070d';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.roundRect(-3,-12,6,14,2.5);ctx.fill();ctx.stroke();
 
- // Hand gripping hilt
- ctx.fillStyle='#8c583a';ctx.strokeStyle='#090910';ctx.lineWidth=2;
- ctx.beginPath();ctx.arc(0,-3,5.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#784830';ctx.strokeStyle='#07070d';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.arc(0,-2.5,4.8,0,Math.PI*2);ctx.fill();ctx.stroke();
 
- // Golden Crossguard
- ctx.fillStyle='#e6b23c';ctx.strokeStyle='#090910';ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(-12,2,24,5.5,2.5);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#eab338';ctx.strokeStyle='#07070d';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.roundRect(-10.5,1.5,21,5,2);ctx.fill();ctx.stroke();
 
- // Long Glowing / Flaming Mageblade extending along +Y (which points forward when swAng = -Math.PI/2)
  ctx.save();
- ctx.shadowColor='#ff9d2e';ctx.shadowBlur=20;
- const bladeGrad=ctx.createLinearGradient(0,7,0,82);
+ ctx.shadowColor='#ffaa2b';ctx.shadowBlur=18;
+ const bladeGrad=ctx.createLinearGradient(0,6.5,0,76);
  bladeGrad.addColorStop(0,'#ffffff');
- bladeGrad.addColorStop(0.45,'#fff08a');
- bladeGrad.addColorStop(0.8,'#ffae34');
- bladeGrad.addColorStop(1,'#ff6a00');
- ctx.fillStyle=bladeGrad;ctx.strokeStyle='#fff7c2';ctx.lineWidth=1.8;
+ bladeGrad.addColorStop(0.5,'#ffe978');
+ bladeGrad.addColorStop(1,'#ff8c1a');
+ ctx.fillStyle=bladeGrad;ctx.strokeStyle='#fff7c2';ctx.lineWidth=1.6;
  ctx.beginPath();
- ctx.moveTo(-4.8,7.5);ctx.lineTo(4.8,7.5);ctx.lineTo(3.8,68);ctx.lineTo(0,82);ctx.lineTo(-3.8,68);
+ ctx.moveTo(-4.2,6.5);ctx.lineTo(4.2,6.5);ctx.lineTo(3.2,64);ctx.lineTo(0,76);ctx.lineTo(-3.2,64);
  ctx.closePath();ctx.fill();ctx.stroke();
 
- // Flickering fire aura around the sword blade
- const fl1=Math.sin(tt*26)*4;
- const fl2=Math.cos(tt*22)*4;
- ctx.fillStyle='rgba(255,155,30,0.52)';
+ const fl1=Math.sin(tt*26)*3.5;
+ const fl2=Math.cos(tt*22)*3.5;
+ ctx.fillStyle='rgba(255,155,30,0.48)';
  ctx.beginPath();
- ctx.moveTo(-7,12);
- ctx.quadraticCurveTo(-13,42+fl1,-2,78);
- ctx.quadraticCurveTo(12,45+fl2,7,12);
+ ctx.moveTo(-6.5,11);
+ ctx.quadraticCurveTo(-12,40+fl1,-2,72);
+ ctx.quadraticCurveTo(11,42+fl2,6.5,11);
  ctx.closePath();ctx.fill();
  ctx.restore();
 
  ctx.restore();
 
- // Wide Pink-Gold Semicircular Slash Crescent (exact match to video 00:05, 00:10, 00:20, 00:24)
+ // Wide Pink-Gold Semicircular Slash Fan matching video
  if(pose=='slash'){
   ctx.save();
   ctx.translate(handX,handY);
-  const fade = Math.max(0, 1 - atkProg*0.55);
-  const rOuter = comboStep===2 ? 88 : 80;
-  const rInner = 46;
+  const fade = Math.max(0, 1 - atkProg*0.48);
+  const rOuter = comboStep===2 ? 84 : 76;
+  const rInner = 34;
 
-  // Crescent band fill (pink-magenta outer glow + golden-white inner edge)
-  const startA = isUpSlash ? -3.1 : -2.55;
-  const endA   = isUpSlash ? -0.35 : 0.45;
-  const sweepProg = Math.min(1, atkProg*1.55);
+  const startA = isUpSlash ? -3.15 : -2.65;
+  const endA   = isUpSlash ? -0.35 : 0.65;
+  const sweepProg = Math.min(1, atkProg*1.5);
   const curStart = slashDir>=0 ? startA : (endA - (endA-startA)*sweepProg);
   const curEnd   = slashDir>=0 ? (startA + (endA-startA)*sweepProg) : endA;
 
-  ctx.shadowColor='#ff7be5';ctx.shadowBlur=22;
+  ctx.shadowColor='#ff5ce0';ctx.shadowBlur=24;
   const slashGrad=ctx.createRadialGradient(0,0,rInner,0,0,rOuter);
-  slashGrad.addColorStop(0,'rgba(255,235,140,0.08)');
-  slashGrad.addColorStop(0.55,'rgba(255,145,225,'+(0.58*fade)+')');
-  slashGrad.addColorStop(0.88,'rgba(255,220,130,'+(0.88*fade)+')');
-  slashGrad.addColorStop(1,'rgba(255,255,255,'+(0.95*fade)+')');
+  slashGrad.addColorStop(0,'rgba(255,220,120,0.12)');
+  slashGrad.addColorStop(0.45,'rgba(255,105,215,'+(0.65*fade)+')');
+  slashGrad.addColorStop(0.82,'rgba(255,180,120,'+(0.90*fade)+')');
+  slashGrad.addColorStop(1,'rgba(255,255,255,'+(0.98*fade)+')');
 
   ctx.fillStyle=slashGrad;
   ctx.beginPath();
@@ -1441,8 +1413,7 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   ctx.closePath();
   ctx.fill();
 
-  // Crisp bright outer edge line
-  ctx.strokeStyle='rgba(255,245,190,'+(0.95*fade)+')';
+  ctx.strokeStyle='rgba(255,245,195,'+(0.96*fade)+')';
   ctx.lineWidth=3.5;
   ctx.beginPath();
   ctx.arc(0,0,rOuter,curStart,curEnd,false);
@@ -1622,9 +1593,9 @@ function draw(){
  ctx.globalAlpha=1;
  if(inv<=0||Math.floor(inv*14)%2==0){
   const pose=p.atk>0?'slash':(air?'jump':(sp>0.12?'run':'idle'));
-  const atkProg=p.atk>0?(1-p.atk/.26):0;
+  const atkProg=p.atk>0?(1-p.atk/.28):0;
   const flipProg=air?(flipTimer>0?(1-flipTimer/0.45):((p.j>=2&&p.vy>1)?Math.min(1,(p.vy-1)/11):0)):0;
-  drawAnimeHero(toSX(p.x),toSY(p.y),ppm*1.08,p.f,pose,ph,atkProg,p.upSlash,p.cs,flipProg,p.vy);
+  drawAnimeHero(toSX(p.x),toSY(p.y),ppm*0.72,p.f,pose,ph,atkProg,p.upSlash,p.cs,flipProg,p.vy);
  }
  const pctNow=getPlayedPercent();
  $('h1').textContent='❤'.repeat(Math.max(0,p.hp))+'  Lv.'+lvl+' ('+pctNow+'%)  |  🪙 '+coins;
