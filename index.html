@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0d111a">
 <style>
 :root{
+  --vw:1vw;--vh:1vh;
   --bg:#0d111a;
   --fg:#fff6e8;
   --ac:#38e8ff;
@@ -89,7 +90,7 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
   text-align:center;padding:24px;gap:14px;overflow-y:auto;
 }
 #ov h1{font-size:32px;margin:0;letter-spacing:.02em;color:var(--ac)}
-#tx{max-width:540px;width:100%;line-height:1.45;white-space:pre-line;margin:0;max-height:58vh;overflow-y:auto}
+#tx{max-width:540px;width:100%;line-height:1.45;white-space:pre-line;margin:0;max-height:calc(var(--vh)*58);overflow-y:auto}
 #ov button{
   font:17px Georgia,serif;padding:10px 22px;border-radius:8px;
   border:2px solid var(--ac);background:transparent;color:var(--fg);cursor:pointer;
@@ -123,16 +124,15 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
   display:none;position:fixed;inset:0;z-index:99;background:#0d111a;color:#fff2e0;
   align-items:center;justify-content:center;text-align:center;font-size:24px;padding:24px;
 }
-@media (orientation:portrait){#rot{display:flex}}
 #ts{
   position:fixed;inset:0;z-index:50;display:none;overflow:hidden;
   background:radial-gradient(circle at 32% 45%,#1d586e 0%,#132638 48%,#0b0f19 100%);
 }
 #logo{
-  position:absolute;left:5vw;top:12vh;pointer-events:none;
+  position:absolute;left:calc(var(--vw)*5);top:calc(var(--vh)*12);pointer-events:none;
 }
 #logo b{
-  display:inline-block;font:900 min(14vh,8.5vw) "Trebuchet MS",Verdana,sans-serif;
+  display:inline-block;font:900 min(calc(var(--vh)*14),calc(var(--vw)*8.5)) "Trebuchet MS",Verdana,sans-serif;
   color:#aef7ff;letter-spacing:.02em;
   text-shadow:0 0 22px rgba(56,232,255,.75),0 4px 0 #0a2233;
 }
@@ -142,26 +142,26 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
   vertical-align:top;transform:rotate(-6deg);
 }
 #logo small{
-  display:block;margin-top:1vh;font:italic 700 clamp(12px,3vh,19px) Georgia,serif;
+  display:block;margin-top:calc(var(--vh)*1);font:italic 700 clamp(12px,calc(var(--vh)*3),19px) Georgia,serif;
   color:#ffe3b8;letter-spacing:.08em;text-shadow:0 2px 6px rgba(0,0,0,.85);
 }
 #progCard{
   margin-top:10px;display:inline-block;padding:6px 12px;border-radius:10px;
   background:rgba(10,18,28,.78);border:1px solid rgba(106,240,255,.4);
-  font:700 clamp(12px,2.4vh,15px) Georgia,serif;color:#aef7ff;
+  font:700 clamp(12px,calc(var(--vh)*2.4),15px) Georgia,serif;color:#aef7ff;
 }
 #menu{
-  position:absolute;right:5vw;top:24%;width:min(34vw,290px);
-  display:flex;flex-direction:column;gap:2vh;
+  position:absolute;right:calc(var(--vw)*5);top:24%;width:min(calc(var(--vw)*34),290px);
+  display:flex;flex-direction:column;gap:calc(var(--vh)*2);
 }
 #menu button{
-  height:clamp(38px,10.5vh,56px);border:2px solid #aef7ff;border-radius:999px;color:#fff;
-  font:800 clamp(15px,3.6vh,22px) "Trebuchet MS",Verdana,sans-serif;
+  height:clamp(38px,calc(var(--vh)*10.5),56px);border:2px solid #aef7ff;border-radius:999px;color:#fff;
+  font:800 clamp(15px,calc(var(--vh)*3.6),22px) "Trebuchet MS",Verdana,sans-serif;
   background:linear-gradient(180deg,#1b3b52,#0f2030);
   box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 18px rgba(56,232,255,.22);cursor:pointer;
 }
 #menu button:active{transform:translateY(3px)}
-#m1{height:clamp(46px,13vh,66px)!important;background:linear-gradient(180deg,#38e8ff,#1282a8)!important;color:#06131a!important}
+#m1{height:clamp(46px,calc(var(--vh)*13),66px)!important;background:linear-gradient(180deg,#38e8ff,#1282a8)!important;color:#06131a!important}
 .mp{
   display:block;width:100%;margin:5px 0;padding:9px 14px;border-radius:8px;
   border:1px solid rgba(106,240,255,.35);background:rgba(56,232,255,.16);
@@ -171,7 +171,6 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
 </style>
 </head>
 <body>
-<div id="rot">Please rotate your phone to landscape ↻</div>
 <div id="flash"></div>
 <canvas id="cv"></canvas>
 <div id="hud"><span id="h1"></span><span id="h2"></span></div>
@@ -222,6 +221,13 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
 <script>
 const $=id=>document.getElementById(id),ov=$('ov'),flEl=$('flash'),cv=$('cv'),ctx=cv.getContext('2d');
 const T={l:0,r:0,jh:0,jp:0,ap:0,mp:0,sp:0,ep:0,up:0},K={};
+// PERMANENT LANDSCAPE: if phone is held portrait, whole game is rotated 90deg so it always looks landscape
+let PT=false;
+function LP(e){return PT?{x:e.clientY,y:window.innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
+function LR(el){
+ const r=el.getBoundingClientRect();
+ return PT?{left:r.top,top:window.innerWidth-r.right,w:r.height,h:r.width}:{left:r.left,top:r.top,w:r.width,h:r.height};
+}
 let editingControls=false,prevStateBeforeEdit='menu';
 const BTN_IDS=['L','R','EN','SH','M','A','J'];
 let customPositions={};
@@ -254,7 +260,7 @@ function saveCustomLayout(){
  BTN_IDS.forEach(id=>{
   const el=$(id);
   if(!el)return;
-  const rect=el.getBoundingClientRect();
+  const rect=LR(el);
   customPositions[id]={left:Math.round(rect.left),top:Math.round(rect.top)};
  });
  try{localStorage.setItem('sd_custom_btns_v1',JSON.stringify(customPositions))}catch(e){}
@@ -278,7 +284,7 @@ function startControlEditor(){
  BTN_IDS.forEach(id=>{
   const el=$(id);
   if(!el)return;
-  const r=el.getBoundingClientRect();
+  const r=LR(el);
   el.style.left=r.left+'px';
   el.style.top=r.top+'px';
   el.style.right='auto';
@@ -308,17 +314,18 @@ BTN_IDS.forEach(id=>{
   e.preventDefault();e.stopPropagation();
   dragging=true;
   el.setPointerCapture(e.pointerId);
-  const r=el.getBoundingClientRect();
-  offsetX=e.clientX-r.left;
-  offsetY=e.clientY-r.top;
+  const r=LR(el),lp=LP(e);
+  offsetX=lp.x-r.left;
+  offsetY=lp.y-r.top;
  },true);
  el.addEventListener('pointermove',e=>{
   if(!editingControls||!dragging)return;
   e.preventDefault();e.stopPropagation();
-  const maxX=window.innerWidth-el.offsetWidth-8;
-  const maxY=window.innerHeight-el.offsetHeight-8;
-  const nx=Math.max(8,Math.min(maxX,e.clientX-offsetX));
-  const ny=Math.max(8,Math.min(maxY,e.clientY-offsetY));
+  const lp=LP(e);
+  const maxX=W-el.offsetWidth-8;
+  const maxY=H-el.offsetHeight-8;
+  const nx=Math.max(8,Math.min(maxX,lp.x-offsetX));
+  const ny=Math.max(8,Math.min(maxY,lp.y-offsetY));
   el.style.left=nx+'px';
   el.style.top=ny+'px';
  },true);
@@ -400,9 +407,10 @@ const Z=[
 ];
 let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,shopSpot,doors,ropeTraps,inside,roomEnemy,roomChest,props,ambient;
 let Z0=0,col=0,coins=120,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
-let camZoomMul=0.8,flipTimer=0,walkCycle=0,slashDir=1;
-// Auto zoom range: ZOOM_FAR = wide view (no enemy nearby), ZOOM_NEAR = close-up (enemy close)
-const ZOOM_FAR=0.62,ZOOM_NEAR=1.02;
+let camZoomMul=1.2,flipTimer=0,walkCycle=0,slashDir=1,nearMode=false;
+// AUTO ZOOM (only depends on enemy distance):
+// enemy within ZOOM_IN_D  -> zoom IN (ZOOM_NEAR);  enemy farther than ZOOM_OUT_D -> zoom OUT (ZOOM_FAR)
+const ZOOM_FAR=1.2,ZOOM_NEAR=1.6,ZOOM_IN_D=7,ZOOM_OUT_D=10.5;
 try{
  mx=+localStorage.getItem('sd3b')||0;
  coins=+localStorage.getItem('sd3c')||120;
@@ -554,8 +562,8 @@ function closeMapScreen(){
 $('MAPBTN').onclick=()=>openMapScreen();
 $('mapClose').onclick=()=>closeMapScreen();
 mapCv.addEventListener('pointerdown',e=>{
- const rect=mapCv.getBoundingClientRect();
- const mxPos=e.clientX-rect.left,myPos=e.clientY-rect.top;
+ const rect=LR(mapCv),lpm=LP(e);
+ const mxPos=lpm.x-rect.left,myPos=lpm.y-rect.top;
  for(const nd of mapNodes){
   const hitR=nd.isSub?22:30;
   if(Math.hypot(mxPos-nd.x,myPos-nd.y)<=hitR){
@@ -575,8 +583,18 @@ function getPpm(){
  return Math.min(W,H)*0.072*camZoomMul;
 }
 function rs(){
- W=Math.max(1,window.innerWidth||800);
- H=Math.max(1,window.innerHeight||450);
+ const iw=Math.max(1,window.innerWidth||800),ih=Math.max(1,window.innerHeight||450);
+ PT=ih>iw;
+ const B=document.body;
+ if(PT){
+  B.style.cssText='position:fixed;left:0;top:0;width:'+ih+'px;height:'+iw+'px;transform-origin:0 0;transform:translateX('+iw+'px) rotate(90deg);overflow:hidden;';
+ }else{
+  B.style.cssText='';
+ }
+ W=PT?ih:iw;
+ H=PT?iw:ih;
+ document.documentElement.style.setProperty('--vw',(W/100)+'px');
+ document.documentElement.style.setProperty('--vh',(H/100)+'px');
  DPR=Math.min(devicePixelRatio||1,1.75);
  cv.width=W*DPR;cv.height=H*DPR;
  ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -584,10 +602,11 @@ function rs(){
  resizeMapCanvas();
 }
 addEventListener('resize',rs);
+addEventListener('orientationchange',()=>setTimeout(rs,120));
 cv.addEventListener('pointerdown',e=>{
  if(editingControls||st!=='play')return;
- const rect=cv.getBoundingClientRect();
- const sx=e.clientX-rect.left,sy=e.clientY-rect.top;
+ const lp=LP(e);
+ const sx=lp.x,sy=lp.y;
  const ppm=getPpm();
  const toSX=wx=>W*0.5+(wx-cx)*ppm;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm;
@@ -653,7 +672,7 @@ let sd=1;
 const rn=()=>(sd=sd*16807%2147483647)/2147483647;
 function load(z){
  Z0=z;const q=Z[z];sd=z*77+5;
- camZoomMul=ZOOM_FAR;
+ camZoomMul=ZOOM_FAR;nearMode=false;
  inside=0;roomEnemy=null;roomChest=null;
  pl=[];en=[];sh=[];pj=[];fx=[];hz=[];hr=[];ch=[];doors=[];ropeTraps=[];shopSpot=null;props=[];ambient=[];
  col=0;open=0;bd=0;boss=null;inv=0;flipTimer=0;walkCycle=0;slashDir=1;
@@ -826,7 +845,7 @@ function menu(){
   });
  };
  $('m3').onclick=()=>{
-  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Smooth Stride)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House / Chest: Tap House or Enter / F  |  Shop: Shop / E\nSword Left / Right: Sword / J (3-Hit Combo + Deflect)\nUpward Sword Slash: Hold Up/Jump + Sword (or W / ↑ + J)\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas = zoom in, enemy dur = zoom out\n\nTap "Customize Layout" below to drag any button anywhere!');
+  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Smooth Stride)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House / Chest: Tap House or Enter / F  |  Shop: Shop / E\nSword Left / Right: Sword / J (3-Hit Combo + Deflect)\nCombo (ground): Left→Right, Right→Left, Top→Down, repeat\nJump + Sword: top→down air slash   |   Up Slash: W / ↑ + J\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
   const tx=$('tx');
   const custBtn=document.createElement('button');
   custBtn.className='mp';
@@ -843,35 +862,27 @@ function next(){
  if(Z0==Z.length-1){st='win';ovl('Victory! (100%)','All 8 Realms saved and the Mageblade is restored!','Play again',()=>go(0));return}
  go(Z0+1);
 }
-// Distance to the nearest enemy/boss/guard (world units). Large number if none.
-function nearestThreat(){
+// Distance to the nearest enemy / boss / house guard (world units). 99 if none.
+function nearestEnemyDist(){
  let best=99;
  if(inside){
-  if(roomEnemy&&roomEnemy.alive)best=Math.hypot(roomEnemy.x-p.x,(roomEnemy.y-p.y)*0.6);
+  if(roomEnemy&&roomEnemy.alive)best=Math.hypot(roomEnemy.x-p.x,(roomEnemy.y-p.y)*0.5);
   return best;
  }
  for(const e of en){
-  const d=Math.hypot(e.x-p.x,(e.y-p.y)*0.6)-(e.t=='b'?1.2:0);
-  if(d<best)best=d;
- }
- for(const b of pj)if(!b.own){
-  const d=Math.abs(b.x-p.x)*0.8;
+  const d=Math.hypot(e.x-p.x,(e.y-p.y)*0.5)-(e.t=='b'?1.2:0);
   if(d<best)best=d;
  }
  return best;
 }
 function upd(dt){
  const q=Z[Z0];
- // AUTO ZOOM: enemy paas -> zoom IN, enemy dur -> zoom OUT (smooth)
- const nd=nearestThreat();
- const NEAR_D=4.5,FAR_D=15;
- const k=Math.max(0,Math.min(1,(nd-NEAR_D)/(FAR_D-NEAR_D)));
- const eased=k*k*(3-2*k);
- let targetZoom=ZOOM_NEAR-(ZOOM_NEAR-ZOOM_FAR)*eased;
- targetZoom-=Math.max(0,p.y)*0.012;
- if(inside)targetZoom=Math.max(0.9,targetZoom);
- targetZoom=Math.max(0.55,Math.min(1.1,targetZoom));
- camZoomMul+=(targetZoom-camZoomMul)*Math.min(1,dt*3.2);
+ // enemy paas aaya -> zoom IN, enemy dur gaya -> zoom OUT (hysteresis = no flicker)
+ const nd=nearestEnemyDist();
+ if(nearMode){if(nd>ZOOM_OUT_D)nearMode=false}
+ else{if(nd<ZOOM_IN_D)nearMode=true}
+ const targetZoom=nearMode?ZOOM_NEAR:ZOOM_FAR;
+ camZoomMul+=(targetZoom-camZoomMul)*Math.min(1,dt*2.6);
 
  const l=T.l||K.ArrowLeft||K.KeyA;
  const r=T.r||K.ArrowRight||K.KeyD;
@@ -903,7 +914,7 @@ function upd(dt){
  if(p.jb>0){
   if(p.coy>0){
    p.vy=floatMode?10.4:13.8;
-   p.j=1;p.jb=0;p.coy=0;p.sq=0.65;flipTimer=0.38;
+   p.j=1;p.jb=0;p.coy=0;p.sq=0.65;flipTimer=0;
    sfx(390,.11,'square',.045,660);
    burst(p.x,p.y+.15,'#c97cff',4);
   }else if(p.j<(floatMode?3:2)){
@@ -938,7 +949,7 @@ function upd(dt){
    if(Math.abs(p.x-rt.x)<rt.w*0.75&&p.vy<=0&&py>=ry-0.25&&p.y<=ry+0.35){
     p.y=ry+0.05;
     p.vy=jh?16.2:13.8;
-    p.j=1;p.coy=0;rt.bounce=1;p.sq=0.7;flipTimer=0.38;
+    p.j=1;p.coy=0;rt.bounce=1;p.sq=0.7;flipTimer=0;
     if(dir!==0)p.vx=dir*(p.spd+1.4);
     burst(rt.x,ry,'#f5c451',6);
     sfx(460,.14,'triangle',.055,880);
@@ -958,8 +969,8 @@ function upd(dt){
  if(T.sp){T.sp=0;openShop()}
  p.atk=Math.max(0,p.atk-dt);p.mc-=dt;inv-=dt;p.cc-=dt;p.sq=Math.max(0,p.sq-dt*5);
  if(T.ap){T.ap=0;if(p.atk<=.05){
-  p.upSlash=upAim?1:0;
-  p.cs=p.upSlash?0:(p.cc>0?(p.cs+1)%3:0);
+  p.upSlash=((K.ArrowUp||K.KeyW)&&p.g)?1:0;
+  p.cs=p.upSlash?0:(!p.g?2:(p.cc>0?(p.cs+1)%3:0));   // air = always top->down chop
   slashDir=(p.cs%2===0)?1:-1;
   p.cc=.78;p.atk=.28;
   if(p.g&&!p.upSlash)p.vx+=p.f*1.8;
@@ -1002,7 +1013,7 @@ function upd(dt){
      if(dx<1.55+e.r&&dy>-0.2&&dy<2.65+e.h)hit(e,1,p.f*0.4);
     }else{
      const dx=(e.x-p.x)*p.f,dy=e.y-(p.y+.95);
-     if(dx>-.3&&dx<(p.cs==2?2.6:2.05)+e.r&&Math.abs(dy)<1.45+e.h)hit(e,p.cs==2?2:1,p.f);
+     if(dx>-.3&&dx<(p.cs==2?2.6:2.05)+e.r&&dy>-(p.g?1.45:2.6)-e.h&&dy<1.45+e.h)hit(e,p.cs==2?2:1,p.f);
     }
    }
   }
@@ -1212,8 +1223,8 @@ function drawRealmProp(q,pr,sx,sy){
  ctx.restore();
 }
 
-// ===== HERO — Snowdigo style (video reference): spiky blue-black hair, dark outfit,
-// flame sword carried LOW & BEHIND (trailing), big overhead crescent slash arc =====
+// ===== HERO — Snowdigo style: spiky blue-black hair, dark outfit, flame sword carried LOW & BEHIND,
+// jump = sword up-forward, double jump = flip, combo = L->R, R->L, Top->Down =====
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
  ctx.save();
  ctx.translate(sx,sy);
@@ -1245,7 +1256,7 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  let bodyTilt=0.08,bobY=0,lHip=0.16,lKnee=0.14,rHip=-0.20,rKnee=0.20;
  let swAng=BACK-0.16+Math.sin(tt*3)*0.03;
  let handX=2,handY=-33;
- let lean=0;
+ let lean=0,slashS0=BACK;
 
  if(pose=='run'){
   const s=Math.sin(walkCycle),c=Math.cos(walkCycle);
@@ -1256,30 +1267,29 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   handX=0+s*2;handY=-32-Math.abs(c)*1.5;
   lean=0.06;
  }else if(pose=='jump'){
+  // Swordigo jump: sword raised UP-FORWARD. Double jump = full flip.
   if(flipProg>0){
-   bodyTilt=0.35;lHip=1.05;lKnee=1.25;rHip=0.85;rKnee=1.15;
-   swAng=BACK+0.55;handX=3;handY=-36;
+   bodyTilt=0.30;lHip=1.05;lKnee=1.25;rHip=0.85;rKnee=1.15;
+   swAng=3.65;handX=6;handY=-44;
   }else if(vy>0){
-   bodyTilt=0.14;bobY=2;lHip=0.7;lKnee=0.75;rHip=-0.35;rKnee=0.55;
-   swAng=BACK+0.65;handX=3;handY=-38;       // sword swings up-behind when rising
+   bodyTilt=0.12;bobY=2;lHip=0.7;lKnee=0.75;rHip=-0.35;rKnee=0.55;
+   swAng=3.75;handX=7;handY=-47;
   }else{
-   bodyTilt=0.18;lHip=0.45;lKnee=0.45;rHip=-0.45;rKnee=0.5;
-   swAng=BACK+0.30;handX=3;handY=-35;
+   bodyTilt=0.16;lHip=0.5;lKnee=0.5;rHip=-0.45;rKnee=0.55;
+   swAng=3.45;handX=6;handY=-44;
   }
  }else if(pose=='slash'){
   const ease=1-Math.pow(1-atkProg,2.0);
+  // [start,end] sword angle:  0 = Left->Right,  1 = Right->Left,  2 = Top->Down
+  const SWP=isUpSlash?[BACK,Math.PI]:[[1.55,4.75],[4.75,1.55],[3.05,5.45]][comboStep||0];
+  swAng=SWP[0]+(SWP[1]-SWP[0])*ease;
+  slashS0=SWP[0];
   if(isUpSlash){
-   bodyTilt=-0.08;lHip=0.3;lKnee=0.25;rHip=-0.35;rKnee=0.25;
-   swAng=BACK+ease*(Math.PI/2);            // back -> straight up
-   handX=5;handY=-46;
-  }else if(slashDir<0){
-   bodyTilt=0.24;lHip=0.52;lKnee=0.3;rHip=-0.5;rKnee=0.2;
-   swAng=Math.PI*1.5-ease*(Math.PI);       // forward -> over head -> back (reverse stroke)
-   handX=7;handY=-42;
+   bodyTilt=-0.08;lHip=0.3;lKnee=0.25;rHip=-0.35;rKnee=0.25;handX=5;handY=-46;
+  }else if(comboStep==2){
+   bodyTilt=0.30;lHip=0.5;lKnee=0.4;rHip=-0.5;rKnee=0.3;handX=8;handY=-46;
   }else{
-   bodyTilt=0.28;lHip=0.6;lKnee=0.34;rHip=-0.55;rKnee=0.2;
-   swAng=BACK+ease*(Math.PI);              // back -> over head -> forward (big overhead arc)
-   handX=7;handY=-43;
+   bodyTilt=0.24;lHip=0.58;lKnee=0.32;rHip=-0.55;rKnee=0.2;handX=7;handY=-42;
   }
  }else{
   bobY=Math.sin(tt*2.8)*1.6;
@@ -1399,10 +1409,7 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   ctx.translate(handX,handY);
   const fade=Math.max(0,1-atkProg*0.55);
   const rOuter=comboStep===2?96:88,rInner=30;
-  let a0,a1;
-  if(isUpSlash){a0=BACK;a1=swAng}
-  else if(slashDir<0){a0=swAng;a1=Math.PI*1.5}
-  else{a0=BACK;a1=swAng}
+  const a0=slashS0,a1=swAng;
   const c0=a0+Math.PI/2,c1=a1+Math.PI/2;
   if(Math.abs(c1-c0)>0.05){
    const g=ctx.createRadialGradient(0,0,rInner,0,0,rOuter);
@@ -1594,7 +1601,7 @@ function draw(){
  if(inv<=0||Math.floor(inv*14)%2==0){
   const pose=p.atk>0?'slash':(air?'jump':(sp>0.12?'run':'idle'));
   const atkProg=p.atk>0?(1-p.atk/.28):0;
-  const flipProg=air?(flipTimer>0?(1-flipTimer/0.45):((p.j>=2&&p.vy>1)?Math.min(1,(p.vy-1)/11):0)):0;
+  const flipProg=(air&&flipTimer>0)?(1-flipTimer/0.45):0;
   drawAnimeHero(toSX(p.x),toSY(p.y),ppm*1.12,p.f,pose,ph,atkProg,p.upSlash,p.cs,flipProg,p.vy);
  }
  const pctNow=getPlayedPercent();
@@ -1607,7 +1614,7 @@ let last=performance.now();
 function loop(n){
  requestAnimationFrame(loop);
  const dt=Math.min(.033,(n-last)/1000);last=n;tt+=dt;
- if(st=='play'&&innerWidth>innerHeight)upd(dt);
+ if(st=='play')upd(dt);
  draw();
 }
 setInterval(()=>{
@@ -1619,6 +1626,7 @@ mb.style.cssText='width:40px;height:40px;right:12px;top:calc(42px + env(safe-are
 mb.textContent='♪';
 mb.onclick=()=>{mute=!mute;mb.style.opacity=mute?.35:1};
 document.body.append(mb);
+document.addEventListener('pointerdown',()=>lockL(),{once:true});
 rs();
 loadCustomLayout();
 load(0);
