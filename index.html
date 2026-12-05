@@ -860,7 +860,7 @@ function menu(){
   });
  };
  $('m3').onclick=()=>{
-  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Smooth Stride)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House / Chest: Tap House or Enter / F  |  Shop: Shop / E\nSword: tap or HOLD (3-Hit Combo + Deflect)  |  Slide finger ◀ ▶ to change direction\nCombo (ground): Left→Right, Right→Left, Top→Down, repeat\nJump + Sword: top→down air slash   |   Up Slash: W / ↑ + J\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
+  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Full Sprint + Sword Back)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House / Chest: Tap House or Enter / F  |  Shop: Shop / E\nSword: tap or HOLD (3-Hit Combo + Deflect)  |  Slide finger ◀ ▶ to change direction\nCombo (ground): Left→Right, Right→Left, Top→Down, repeat\nJump + Sword: top→down air slash   |   Up Slash: W / ↑ + J\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
   const tx=$('tx');
   const custBtn=document.createElement('button');
   custBtn.className='mp';
@@ -906,7 +906,6 @@ function upd(dt){
  else{if(nd<ZOOM_IN_D)nearMode=true}
  const targetZoom=nearMode?ZOOM_NEAR:ZOOM_FAR;
  camZoomMul+=(targetZoom-camZoomMul)*Math.min(1,dt*2.6);
-
  const l=T.l||K.ArrowLeft||K.KeyA;
  const r=T.r||K.ArrowRight||K.KeyD;
  const jh=T.jh||K.Space||K.ArrowUp||K.KeyW;
@@ -927,7 +926,7 @@ function upd(dt){
  const targetVx=dir*p.spd;
  p.vx+=Math.max(-friction*dt,Math.min(friction*dt,targetVx-p.vx));
  if(p.g && Math.abs(p.vx)>0.35){
-  walkCycle+=dt*(7.4+Math.abs(p.vx)*0.78);
+  walkCycle+=dt*(11.2+Math.abs(p.vx)*1.15);
  }else if(p.g){
   walkCycle+=dt*2.0;
  }
@@ -1235,8 +1234,8 @@ function drawRealmProp(q,pr,sx,sy){
  }
  ctx.restore();
 }
-// ===== HERO — Swordigo style (chibi proportions, spiky blue hair, dark armor, flame sword held FORWARD at hip) =====
-// swing angle: blade dir = (-sin(a), cos(a)).  a=3PI/2 -> forward, PI -> up, PI/2 -> back
+// ===== LOCKED HERO — Swordigo style (chibi proportions, spiky blue hair, dark armor, flame sword) =====
+// Stop (idle): sword FORWARD. Run (bhagna): sword BEHIND with full sprinting body motion.
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
  ctx.save();
  ctx.translate(sx,sy);
@@ -1256,20 +1255,27 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.fillStyle='rgba(0,0,0,0.42)';
  ctx.beginPath();ctx.ellipse(0,2,26,6,0,0,Math.PI*2);ctx.fill();
  if(flipProg>0){ctx.translate(0,-40);ctx.rotate(flipProg*Math.PI*2);ctx.translate(0,40);}
-
- const REST=4.82,lerp=(a,b,t)=>a+(b-a)*t;
+ const REST=4.82,RUN_BACK=3.86,lerp=(a,b,t)=>a+(b-a)*t;
  let tilt=0.06,bob=0,crouch=0,lHip=0.14,lKnee=0.12,rHip=-0.18,rKnee=0.18;
  let swAng=REST,handX=10,handY=-33,bhx=-4,bhy=-30;
  let a0=REST,a1=REST,s=-1,cs=0;
  const wc=walkCycle;
-
  if(pose=='run'){
-  const sn=Math.sin(wc),c=Math.cos(wc);
-  tilt=0.22;bob=Math.abs(c)*3.5;
-  lHip=sn*0.95;lKnee=Math.max(0.1,-c*1.15);
-  rHip=-sn*0.95;rKnee=Math.max(0.1,c*1.15);
-  swAng=REST-0.04+sn*0.05;handX=9+sn;handY=-33-Math.abs(c)*1.2;
-  bhx=-5-sn*8;bhy=-30-Math.abs(c)*2;
+  const sn=Math.sin(wc),c=Math.cos(wc),stride=Math.max(0,sn),backStride=Math.max(0,-sn);
+  // Full sprinting forward lean + up/down sprint bounce + pumping legs & arms
+  tilt=0.34+Math.abs(sn)*0.08;
+  bob=Math.abs(c)*5.6;
+  crouch=3.2;
+  lHip=sn*1.22+0.12;
+  lKnee=0.18+backStride*1.35;
+  rHip=-sn*1.22+0.12;
+  rKnee=0.18+stride*1.35;
+  // Sword held behind while running, with dynamic trailing sweep
+  swAng=RUN_BACK-0.16*sn;
+  handX=-7-sn*3.5;
+  handY=-35-Math.abs(c)*2.5;
+  bhx=8+sn*9;
+  bhy=-31-Math.abs(c)*3;
  }else if(pose=='jump'){
   if(flipProg>0){
    tilt=0.3;lHip=1.05;lKnee=1.25;rHip=0.85;rKnee=1.15;swAng=4.1;handX=10;handY=-42;bhx=-2;bhy=-36;
@@ -1296,10 +1302,10 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
    handX=lerp(5,12,e);handY=lerp(-54,-30,e);bhy=-44;
   }else{tilt=-0.1;crouch=1;handX=6;handY=-48;}
  }else{
+  // Stop (idle): sword held forward
   bob=Math.sin(tt*2.8)*1.2;swAng=REST+Math.sin(tt*3)*0.03;
  }
  ctx.translate(0,-bob);
-
  const drawLeg=(hipX,hipA,kneeA,back)=>{
   ctx.save();ctx.translate(hipX,-28+crouch);ctx.rotate(hipA);
   ctx.fillStyle=back?'#171925':'#22263a';ctx.strokeStyle='#07080f';ctx.lineWidth=2.2;
@@ -1324,11 +1330,9 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   ctx.restore();
  };
  const shx=2*Math.cos(tilt)+23*Math.sin(tilt),shy=-28+crouch+2*Math.sin(tilt)-23*Math.cos(tilt);
-
  // back arm + back leg
  arm(shx-3,shy+1,bhx,bhy,'#1b1e2c',false);
  drawLeg(-5,rHip,rKnee,true);
-
  // torso + head
  ctx.save();ctx.translate(0,-28+crouch);ctx.rotate(tilt);
  ctx.fillStyle='#262938';ctx.strokeStyle='#07080f';ctx.lineWidth=2.2;
@@ -1343,7 +1347,6 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.fillStyle='#3a3e52';ctx.strokeStyle='#07080f';ctx.lineWidth=2;
  ctx.beginPath();ctx.ellipse(2,-23,8,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.strokeStyle='#8c93b4';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(2,-23,5,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
-
  // head (big, chibi)
  ctx.save();ctx.translate(4,-40);
  ctx.fillStyle='#c98f62';ctx.strokeStyle='#07080f';ctx.lineWidth=2.2;
@@ -1365,12 +1368,9 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.beginPath();ctx.moveTo(-14,-10);ctx.lineTo(-7,-20);ctx.moveTo(-5,-17);ctx.lineTo(-5,-28);ctx.moveTo(4,-16);ctx.lineTo(8,-25);ctx.stroke();
  ctx.restore();
  ctx.restore();
-
  drawLeg(5,lHip,lKnee,false);
-
  // front arm holds the sword
  arm(shx+1,shy+1,handX,handY,'#2b2e3d',true);
-
  // ---- FLAME SWORD ----
  ctx.save();
  ctx.translate(handX,handY);ctx.rotate(swAng);
@@ -1378,7 +1378,7 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.beginPath();ctx.roundRect(-3,-14,6,16,2.5);ctx.fill();ctx.stroke();
  ctx.fillStyle='#4de3ff';ctx.beginPath();ctx.arc(0,-15,3,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#eab338';ctx.beginPath();ctx.roundRect(-11,1,22,5,2);ctx.fill();ctx.stroke();
- const L=92,fl1=Math.sin(tt*26)*3.5,fl2=Math.cos(tt*22)*3.5,hot=pose=='slash'?0.75:0.5;
+ const L=92,fl1=Math.sin(tt*26)*3.5,fl2=Math.cos(tt*22)*3.5,hot=pose=='slash'?0.75:(pose=='run'?0.65:0.5);
  ctx.fillStyle='rgba(255,140,20,'+hot+')';
  ctx.beginPath();ctx.moveTo(-9,7);ctx.quadraticCurveTo(-15,L*.5+fl1,-2,L+8);ctx.quadraticCurveTo(14,L*.5+fl2,9,7);ctx.closePath();ctx.fill();
  const bg=ctx.createLinearGradient(0,6,0,L);
@@ -1391,7 +1391,21 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   ctx.beginPath();ctx.arc(fx,fy,2.6-i*0.5,0,Math.PI*2);ctx.fill();
  }
  ctx.restore();
-
+ // ---- SPRINT BACKWARD SWORD TRAIL ----
+ if(pose=='run'){
+  ctx.save();ctx.shadowBlur=0;
+  ctx.translate(handX,handY);
+  const trailG=ctx.createLinearGradient(0,0,-78,18);
+  trailG.addColorStop(0,'rgba(255,175,65,0.42)');
+  trailG.addColorStop(0.55,'rgba(255,105,190,0.20)');
+  trailG.addColorStop(1,'rgba(255,140,20,0)');
+  ctx.strokeStyle=trailG;ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(-12,18);
+  ctx.quadraticCurveTo(-45,42+Math.sin(wc)*5,-76,22);
+  ctx.stroke();
+  ctx.restore();
+ }
  // ---- SWING TRAIL ----
  if(pose=='slash'&&s>0){
   ctx.save();ctx.shadowBlur=0;
@@ -1435,7 +1449,6 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  }
  ctx.restore();
 }
-
 function draw(){
  const q=Z[Z0],sp=Math.min(1,Math.abs(p.vx)/p.spd),air=!p.g,ph=tt*(13+sp*6);
  shk=Math.max(0,shk-0.016);
