@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Snowdigo 2D — 8 Realms Anime Action Fantasy</title>
+<title>Snowdigo 2D — 18 Realms Anime Action Fantasy</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0d111a">
@@ -54,7 +54,6 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto}
 #A{right:88px;bottom:calc(18px + env(safe-area-inset-bottom,0px));border-color:#38e8ff}
 #M{right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:rgba(255,140,26,.45)}
 #SH{right:88px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:rgba(56,232,255,.32);font-size:12px}
-#EN{right:162px;bottom:calc(18px + env(safe-area-inset-bottom,0px));background:rgba(255,196,64,.36);font-size:12px}
 #SPBTN{
   position:fixed;right:58px;top:calc(42px + env(safe-area-inset-top,0px));z-index:16;
   height:36px;padding:0 12px;border-radius:18px;background:rgba(16,22,34,.82);
@@ -182,18 +181,17 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
   <button id="cancelLayoutBtn">Close</button>
 </div>
 <input type="file" id="spFile" accept="image/*" style="display:none">
-<button id="MAPBTN" title="Open Level Node Map">Map</button>
+<button id="MAPBTN" title="Open Adventure Node Map">Map</button>
 <button id="SPBTN" title="Optional: Load your 4-pose sprite sheet image">Load Sprite</button>
 <div class="b" id="L">◀</div>
 <div class="b" id="R">▶</div>
-<div class="b" id="EN">Enter</div>
 <div class="b" id="SH">Shop</div>
 <div class="b" id="M">Bolt</div>
 <div class="b" id="A">Sword</div>
 <div class="b" id="J">Jump</div>
 <div id="mapScreen">
   <div id="mapTop">
-    <div id="mapTitle">Portal Map — <span id="mapPct">0%</span> Played</div>
+    <div id="mapTitle">Portal Adventure Map — <span id="mapPct">0%</span> Played</div>
     <button id="mapClose">✕</button>
   </div>
   <div id="mapCanvasWrap"><canvas id="mapCv"></canvas></div>
@@ -202,8 +200,8 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
 <div id="ts">
  <div id="logo">
   <b>Snowdigo<u>2D</u></b>
-  <small>8 Realms • Seek the Mageblade • Master the Lightning</small>
-  <div id="progCard">Player (<span id="menuPct">0%</span>) • <span id="menuRealm">1. Forest Realm</span></div>
+  <small>18 Realms • Seek the Mageblade • Master the Lightning</small>
+  <div id="progCard">Player (<span id="menuPct">0%</span>) • <span id="menuRealm">1. World's End Keep</span></div>
  </div>
  <div id="menu">
   <button id="m1">▶ Start</button>
@@ -228,7 +226,7 @@ function LR(el){
  return PT?{left:r.top,top:window.innerWidth-r.right,w:r.height,h:r.width}:{left:r.left,top:r.top,w:r.width,h:r.height};
 }
 let editingControls=false,prevStateBeforeEdit='menu';
-const BTN_IDS=['L','R','EN','SH','M','A','J'];
+const BTN_IDS=['L','R','SH','M','A','J'];
 let customPositions={};
 function loadCustomLayout(){
  try{
@@ -344,7 +342,7 @@ addEventListener('keydown',e=>{
  if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault();
 });
 addEventListener('keyup',e=>K[e.code]=0);
-[['L','l'],['R','r'],['J','jh'],['A','ap'],['M','mp'],['SH','sp'],['EN','ep']].forEach(([id,k])=>{
+[['L','l'],['R','r'],['J','jh'],['A','ap'],['M','mp'],['SH','sp']].forEach(([id,k])=>{
  const el=$(id),hold=k=='l'||k=='r'||k=='jh'||k=='ap',pad=k=='l'||k=='r';
  let down=false;
  el.addEventListener('pointerdown',e=>{
@@ -409,16 +407,26 @@ function triggerFlash(strength=.55){
 let W=window.innerWidth||800,H=window.innerHeight||450,DPR=Math.min(window.devicePixelRatio||1,1.75);
 let mapNodes=[];
 const Z=[
- {id:'forest',n:'1. Dark Forest',m:'Enter houses, bounce on rope traps, & defeat Corruptor.',w:'Shards',k:3,e:4,autoZoom:0.74,sky:['#091417','#132c33','#1e474f'],mt:['#10262b','#081518'],c:'#2d1e14',cap:'#23693c',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
- {id:'desert',n:'2. Dark Desert',m:'Leap across desert sea & rope traps, & beat Sand Golem.',w:'Shards',k:3,e:5,autoZoom:0.70,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#5e3a16',cap:'#9e692c',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
- {id:'ice',n:'3. Dark Ice Peaks',m:'Cross frozen cliffs & rope traps, & defeat Ice Overseer.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#2c425c',cap:'#9ed8f5',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
- {id:'volcano',n:'4. Lava Cavern',m:'Bounce past molten lava & rope traps, & beat Flame King.',w:'Shards',k:4,e:6,autoZoom:0.68,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#1c1012',cap:'#8a2211',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
- {id:'ocean',n:'5. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#11313d',cap:'#22786d',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
- {id:'haunted',n:'6. Haunted Manor',m:'Brave the night manor & rope traps & beat Dread Lord.',w:'Shards',k:4,e:7,autoZoom:0.72,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#1b1726',cap:'#3b3352',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
- {id:'sky',n:'7. Storm Citadel',m:'Leap across storm clouds & rope traps & beat Sky Archon.',w:'Shards',k:4,e:7,autoZoom:0.66,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#3b2b1d',cap:'#368247',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
- {id:'dark',n:'8. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,autoZoom:0.70,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#120c1c',cap:'#471882',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
+ {id:'forest',n:"1. World's End Keep",m:'Tap houses to enter, cross stone towers & rope traps, or use the arrow to advance.',w:'Shards',k:3,e:4,autoZoom:0.74,sky:['#091417','#132c33','#1e474f'],mt:['#10262b','#081518'],c:'#2d1e14',cap:'#23693c',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
+ {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers toward the next arrow.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#23192e',cap:'#492966',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
+ {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes, bounce on rope traps, and survive the mire.',w:'Shards',k:3,e:5,autoZoom:0.71,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#291417',cap:'#6e212b',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
+ {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & rope traps, & beat Sand Golem.',w:'Shards',k:3,e:5,autoZoom:0.70,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#5e3a16',cap:'#9e692c',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
+ {id:'forgotten',n:'5. Forgotten Keep',m:'Enter stronghold houses & scale Forgotten Keep ruins.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0d1522','#1d2d45','#2d4466'],mt:['#152236','#0a101a'],c:'#282d3b',cap:'#4d6482',ec:'#3b6e8c',sc:'#78d8ff',f0:170,g:34,village:1,boss:{n:'Stone Warden',hp:11,c:'#253447',c2:'#7ce8ff'}},
+ {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite shelters & rope traps before the cliff.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#2b241b',cap:'#3b7353',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
+ {id:'kingsroad',n:"7. King's Road",m:"Battle down King's Road & push through to the next realm.",w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#1b1208','#422b12','#6e471e'],mt:['#2e1e0d','#170e05'],c:'#382616',cap:'#8a5a24',ec:'#9e3c1c',sc:'#ffd24c',f0:176,g:34,sp:1,boss:{n:'Fallen Vanguard',hp:12,c:'#422610',c2:'#ffd859'}},
+ {id:'ice',n:'8. Frostbite Peaks',m:'Cross frozen cliffs & rope traps, & defeat Ice Overseer.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#2c425c',cap:'#9ed8f5',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
+ {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout the Outskirts of Florennum & enter guard houses.',w:'Shards',k:4,e:6,autoZoom:0.72,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#2b2938',cap:'#4d6b8a',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
+ {id:'florennum',n:'10. City of Florennum',m:'Storm the City of Florennum & confront its dark guardian.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#171029','#2e1f52','#4a3282'],mt:['#21163d','#100a1f'],c:'#2a2238',cap:'#694da6',ec:'#8c2d68',sc:'#c48cff',f0:168,g:34,maw:1,boss:{n:'Archon of Florennum',hp:14,c:'#2b1947',c2:'#d48cff'}},
+ {id:'volcano',n:'11. Lava Cavern',m:'Bounce past molten lava & rope traps, & beat Flame King.',w:'Shards',k:4,e:6,autoZoom:0.68,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#1c1012',cap:'#8a2211',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
+ {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & dodge ember traps.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#241916',cap:'#6e3824',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
+ {id:'blighted',n:'13. Blighted Fen',m:'Cross Blighted Fen & clear toxic swamplands.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#091712','#143328','#215442'],mt:['#0e241c','#06120e'],c:'#1e2923',cap:'#2e7558',ec:'#6e3582',sc:'#5effb1',f0:162,g:34,sp:1,boss:{n:'Blight Hydra',hp:16,c:'#18382c',c2:'#66ffba'}},
+ {id:'ocean',n:'14. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#11313d',cap:'#22786d',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
+ {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & break ancient curses.',w:'Shards',k:4,e:7,autoZoom:0.71,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#211a33',cap:'#57399e',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
+ {id:'haunted',n:'16. Haunted Manor',m:'Brave the night manor & rope traps & beat Dread Lord.',w:'Shards',k:4,e:7,autoZoom:0.72,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#1b1726',cap:'#3b3352',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
+ {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & rope traps & beat Sky Archon.',w:'Shards',k:4,e:7,autoZoom:0.66,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#3b2b1d',cap:'#368247',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
+ {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,autoZoom:0.70,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#120c1c',cap:'#471882',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
-let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,shopSpot,doors,ropeTraps,inside,roomEnemy,roomChest,props,ambient;
+let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,shopSpot,doors,ropeTraps,inside,roomEnemy,roomChest,props,ambient;
 let Z0=0,col=0,coins=120,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
 let camZoomMul=1.2,flipTimer=0,walkCycle=0,slashDir=1,nearMode=false;
 const ZOOM_FAR=1.2,ZOOM_NEAR=1.6,ZOOM_IN_D=7,ZOOM_OUT_D=10.5;
@@ -446,22 +454,22 @@ function getPlayedPercent(){
 function updateProgressUI(){
  const pct=getPlayedPercent();
  const activeIdx=Math.min(Math.max(Z0,mx),Z.length-1);
- const realmLabel=Z[activeIdx]?Z[activeIdx].n:'1. Dark Forest';
+ const realmLabel=Z[activeIdx]?Z[activeIdx].n:"1. World's End Keep";
  if($('menuPct'))$('menuPct').textContent=pct+'%';
  if($('menuRealm'))$('menuRealm').textContent=realmLabel;
  if($('mapPct'))$('mapPct').textContent=pct+'%';
- if($('mapRealmName'))$('mapRealmName').textContent=Z[Z0]?Z[Z0].n.replace(/^\d+\.\s*/,''):'World\'s End Keep';
+ if($('mapRealmName'))$('mapRealmName').textContent=Z[Z0]?Z[Z0].n.replace(/^\d+\.\s*/,''):"World's End Keep";
 }
 const mapCv=$('mapCv'),mctx=mapCv.getContext('2d');
 function buildMapNodes(w,h){
  mapNodes=[];
- const padX=w*0.09,spanX=w*0.82;
+ const padX=w*0.07,spanX=w*0.86;
  const midY=h*0.52;
- const stepY=Math.min(h*0.18,62);
+ const stepY=Math.min(h*0.18,58);
  Z.forEach((realm,idx)=>{
   const realmIdx=idx;
   const unlocked=realmIdx<=mx;
-  const isBoss=(idx===Z.length-1||idx===3||idx===5);
+  const isBoss=(idx===Z.length-1||idx===7||idx===10||idx===15);
   const stars=realmIdx<mx?3:(realmIdx===mx?(col>=realm.k?2:(col>0?1:0)):0);
   const xNorm=(idx/(Z.length-1));
   const yOff=Math.sin(idx*1.45)*stepY*1.25;
@@ -477,7 +485,7 @@ function buildMapNodes(w,h){
   });
   if(idx<Z.length-1){
    const nextX=padX+((idx+1)/(Z.length-1))*spanX;
-   const subY=(yOff>0)?(midY-stepY*1.35):(midY+stepY*1.35);
+   const subY=(yOff>0)?(midY-stepY*1.32):(midY+stepY*1.32);
    mapNodes.push({
     id:'sub_'+idx,
     realmIdx:idx,
@@ -501,18 +509,18 @@ function drawMapScreen(){
   const sy=((i*53)%Math.max(80,h));
   mctx.fillRect(sx,sy,2,2);
  }
- mctx.lineWidth=3.5;
+ mctx.lineWidth=3.2;
  for(let i=0;i<mapNodes.length-1;i++){
   const a=mapNodes[i],b=mapNodes[i+1];
   mctx.strokeStyle=(a.unlocked&&b.unlocked)?'#e8b348':'#54486b';
   mctx.beginPath();mctx.moveTo(a.x,a.y);mctx.lineTo(b.x,b.y);mctx.stroke();
  }
  for(const nd of mapNodes){
-  const r=nd.isSub?16:23;
+  const r=nd.isSub?13:19;
   mctx.save();mctx.translate(nd.x,nd.y);
   if(!nd.isSub && nd.realmIdx===Z0){
    mctx.fillStyle='rgba(56,232,255,0.22)';
-   mctx.beginPath();mctx.arc(0,0,r+9,0,Math.PI*2);mctx.fill();
+   mctx.beginPath();mctx.arc(0,0,r+8,0,Math.PI*2);mctx.fill();
   }
   mctx.beginPath();
   for(let k=0;k<6;k++){
@@ -528,26 +536,26 @@ function drawMapScreen(){
   }else{
    mctx.fillStyle='#d99b38';mctx.strokeStyle='#ffe49e';
   }
-  mctx.lineWidth=2.5;
+  mctx.lineWidth=2.2;
   mctx.fill();mctx.stroke();
   if(!nd.unlocked){
-   mctx.fillStyle='#e5def5';mctx.font='bold 13px sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';
+   mctx.fillStyle='#e5def5';mctx.font='bold 11px sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';
    mctx.fillText('🔒',0,0);
   }else if(nd.isBoss){
-   mctx.fillStyle='#241208';mctx.font='bold 15px sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';
+   mctx.fillStyle='#241208';mctx.font='bold 13px sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';
    mctx.fillText('☠',0,-1);
   }else if(!nd.isSub){
-   mctx.fillStyle='#241208';mctx.font='bold 12px Georgia,serif';mctx.textAlign='center';mctx.textBaseline='middle';
+   mctx.fillStyle='#241208';mctx.font='bold 11px Georgia,serif';mctx.textAlign='center';mctx.textBaseline='middle';
    mctx.fillText(String(nd.realmIdx+1),0,0);
   }
   if(nd.unlocked && !nd.isSub){
    const stStr='★'.repeat(nd.stars)+'☆'.repeat(Math.max(0,3-nd.stars));
-   mctx.fillStyle='#ffe885';mctx.font='bold 11px sans-serif';mctx.textAlign='center';
-   mctx.fillText(stStr,0,r+12);
+   mctx.fillStyle='#ffe885';mctx.font='bold 10px sans-serif';mctx.textAlign='center';
+   mctx.fillText(stStr,0,r+10);
   }
   if(!nd.isSub){
-   mctx.fillStyle='#fff6e8';mctx.font='bold 10px Georgia,serif';mctx.textAlign='center';
-   mctx.fillText(nd.label,0,-r-8);
+   mctx.fillStyle='#fff6e8';mctx.font='bold 9px Georgia,serif';mctx.textAlign='center';
+   mctx.fillText(nd.label,0,-r-7);
   }
   mctx.restore();
  }
@@ -576,7 +584,7 @@ mapCv.addEventListener('pointerdown',e=>{
  const rect=LR(mapCv),lpm=LP(e);
  const mxPos=lpm.x-rect.left,myPos=lpm.y-rect.top;
  for(const nd of mapNodes){
-  const hitR=nd.isSub?22:30;
+  const hitR=nd.isSub?20:26;
   if(Math.hypot(mxPos-nd.x,myPos-nd.y)<=hitR){
    if(!nd.unlocked){
     banner('Locked! Complete earlier realms to unlock.');
@@ -623,19 +631,24 @@ cv.addEventListener('pointerdown',e=>{
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm;
  if(inside){
   const dx=toSX(-5.5),dy=toSY(0);
-  if(Math.abs(sx-dx)<42&&sy<dy+10&&sy>dy-85){exitRoom();return}
+  if(Math.abs(sx-dx)<46&&sy<dy+12&&sy>dy-95){exitRoom();return}
   if(roomChest&&roomChest.unlocked&&!roomChest.opened){
    const chx=toSX(roomChest.x),chy=toSY(0);
-   if(Math.hypot(sx-chx,sy-(chy-18))<36){
+   if(Math.hypot(sx-chx,sy-(chy-18))<40){
     p.x=roomChest.x;tryEnter();return;
    }
   }
  }else{
+  if(nextArrow){
+   const ax=toSX(nextArrow.x),ay=toSY(0);
+   if(Math.abs(sx-ax)<54&&sy<ay+14&&sy>ay-115){
+    next();return;
+   }
+  }
   for(const d of doors){
    const dx=toSX(d.x),dy=toSY(0);
-   if(Math.abs(sx-dx)<52&&sy<dy+10&&sy>dy-105){
-    if(Math.abs(p.x-d.x)<4.5)enterRoom();
-    else banner('Move closer to the house door or tap Enter!');
+   if(Math.abs(sx-dx)<54&&sy<dy+12&&sy>dy-115){
+    enterRoom();
     return;
    }
   }
@@ -701,8 +714,9 @@ function load(z){
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
  doors.push({x:1.5,y:0,roomIdx:0});
+ doors.push({x:11.5,y:0,roomIdx:1});
  if(q.village){
-  doors.push({x:11.5,y:0,roomIdx:1});
+  doors.push({x:18.5,y:0,roomIdx:2});
   shopSpot={x:7.8,y:0};
  }
  for(let i=0;i<gs.length-1;i++){
@@ -734,9 +748,10 @@ function load(z){
  if(q.sp||q.maw||q.lava)for(let i=2;i<n;i++)if(rn()<.75){
   const g=gs[i];hz.push({x:g.a+1.5+rn()*(g.b-g.a-3)});
  }
- boss={x:AR.b-8,y:1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2,t:'b',a:0,on:0,fl:0};
+ boss={x:AR.b-9.5,y:1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2,t:'b',a:0,on:0,fl:0};
  en.push(boss);
- portal={x:AR.b-3,y:1.5};
+ portal={x:AR.b-5.2,y:1.5};
+ nextArrow={x:AR.b-1.8,y:0,label:Z[(Z0+1)%Z.length].n.replace(/^\d+\.\s*/,'')};
  const sparkCol=q.id=='volcano'?'#ff8c1a':(q.id=='dark'?'#c96aff':(q.id=='ocean'?'#7cf9ff':'#38e8ff'));
  for(let i=0;i<42;i++){
   ambient.push({x:Math.random()*60-30,y:Math.random()*16-2,vx:(q.id=='volcano'||q.id=='ocean')?(Math.random()-.5)*1.2:1.4+Math.random()*2,vy:(q.id=='volcano'||q.id=='ocean')?1.2+Math.random()*1.8:(Math.random()-.5)*.6,sz:1.5+Math.random()*2.2,c:i%2==0?sparkCol:'#ffbe55'});
@@ -748,7 +763,7 @@ function enterRoom(){
  roomChest={x:5.5,y:0,opened:0,unlocked:0};
  roomEnemy={x:1.8,y:.6,hp:3+Z0,r:.6,h:.6,d:-1,x0:-2.5,x1:4.2,a:0,fl:0,alive:1};
  p.x=-4.5;p.y=0;p.vx=0;p.vy=0;p.sx=-4.5;flipTimer=0;
- banner('Inside House! Defeat the guard to unlock the Reward Chest.\nTap left door or press Enter to exit.');
+ banner('Inside House! Defeat the guard to unlock the Reward Chest.\nTap the Exit Arrow on the left door to step outside.');
 }
 function exitRoom(){
  inside=0;pj=[];fx=[];
@@ -765,12 +780,10 @@ function tryEnter(){
    banner('Reward Chest Opened! +60 Soul Shards, +2 HP & +25 XP');
   }else if(roomChest&&!roomChest.unlocked){
    banner('Defeat the guard first to unlock the chest!');
-  }else banner('Walk to the left door to exit.');
+  }else banner('Tap the left Exit Arrow to leave the house.');
   return;
  }
- const nearDoor=doors.find(d=>Math.abs(p.x-d.x)<2.5);
- if(nearDoor)enterRoom();
- else banner('Walk near a House door & tap House or press Enter.');
+ enterRoom();
 }
 function openShop(){
  if(inside){banner('Exit the room to visit the Shop.');return}
@@ -783,7 +796,7 @@ function openShop(){
 function go(z){load(z);st='play';banner(Z[z].n+'\n'+Z[z].m)}
 function chk(){
  if(!open&&col>=Z[Z0].k&&bd){
-  open=1;banner('Portal Gate open! Step inside.');sfx(660,.4,'triangle',.06,990);
+  open=1;banner('Portal Gate open! Step inside or use the Next Map Arrow.');sfx(660,.4,'triangle',.06,990);
  }
  updateProgressUI();
 }
@@ -819,7 +832,7 @@ function ovl(t,x,a,fa,b,fb){
  $('h').textContent=t;$('tx').textContent=x;
  const A=$('b1'),B=$('b2');
  A.textContent=a;A.onclick=()=>{lockL();ov.style.display='none';fa()};
- B.style.display=b?'':'none';
+ B.textContent=b?'':'none';
  if(b){B.textContent=b;B.onclick=()=>{lockL();ov.style.display='none';fb()}};
  ov.style.display='flex';
 }
@@ -845,7 +858,7 @@ function menu(){
   mapOpenBtn.className='mp';
   mapOpenBtn.style.background='rgba(242,184,75,.28)';
   mapOpenBtn.style.borderColor='#f2b84b';
-  mapOpenBtn.textContent='🗺 Open Portal Node Map';
+  mapOpenBtn.textContent='🗺 Open Portal Adventure Map (18 Realms)';
   mapOpenBtn.onclick=()=>{ov.style.display='none';openMapScreen()};
   tx.appendChild(mapOpenBtn);
   Z.forEach((q,i)=>{
@@ -856,7 +869,7 @@ function menu(){
   });
  };
  $('m3').onclick=()=>{
-  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Full Sprint + Sword Back)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House / Chest: Tap House or Enter / F  |  Shop: Shop / E\nSword: tap or HOLD (3-Hit Combo + Deflect)  |  Slide finger ◀ ▶ to change direction\nCombo (ground): Left→Right, Right→Left, Top→Down, repeat\nJump + Sword: top→down air slash   |   Up Slash: W / ↑ + J\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
+  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Full Sprint + Sword Back)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House: Tap House / "Tap to Enter"  |  Exit: Tap Exit Arrow\nNext Map Arrow: Walk or tap the leaf signboard arrow at the end of the map\nShop: Shop / E\nSword: tap or HOLD (3-Hit Combo + Deflect)  |  Slide finger ◀ ▶ to change direction\nCombo (ground): Left→Right, Right→Left, Top→Down, repeat\nJump + Sword: top→down air slash   |   Up Slash: W / ↑ + J\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
   const tx=$('tx');
   const custBtn=document.createElement('button');
   custBtn.className='mp';
@@ -866,11 +879,11 @@ function menu(){
   custBtn.onclick=()=>startControlEditor();
   tx.appendChild(custBtn);
  };
- $('m4').onclick=()=>info('Story','Journey across 8 dark realms, enter houses, bounce across rope traps, and restore the Mageblade!');
+ $('m4').onclick=()=>info('Story','Journey across 18 dark realms, enter houses, bounce across rope traps, use the next-map arrow signboards, and restore the Mageblade!');
 }
 function next(){
  mx=Math.max(mx,Z0+1);saveProg();
- if(Z0==Z.length-1){st='win';ovl('Victory! (100%)','All 8 Realms saved and the Mageblade is restored!','Play again',()=>go(0));return}
+ if(Z0==Z.length-1){st='win';ovl('Victory! (100%)','All 18 Realms saved and the Mageblade is restored!','Play again',()=>go(0));return}
  go(Z0+1);
 }
 function nearestEnemyDist(){
@@ -1011,7 +1024,7 @@ function upd(dt){
     shk=Math.max(shk,.15);burst(roomEnemy.x,roomEnemy.y,'#ffbe3b',6);sfx(240,.08,'sawtooth',.05);
     if(roomEnemy.hp<=0){
      roomEnemy.alive=0;coins+=25;gainXp(20);burst(roomEnemy.x,roomEnemy.y,'#ffd23a',12);
-     if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked — tap chest or Enter!')}
+     if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked — tap chest!')}
     }
    }
    if(!inside){
@@ -1097,6 +1110,7 @@ function upd(dt){
    hr.splice(hr.indexOf(h),1);p.hp++;burst(h.x,h.y,'#ff4a6a',8);sfx(600,.2,'sine',.06,900);
   }
   if(open&&Math.abs(p.x-portal.x)<1.3&&p.y<2.5)next();
+  if(nextArrow&&Math.abs(p.x-nextArrow.x)<1.25&&p.y<2.2)next();
  }
  for(const f of fx.slice()){
   f.l-=dt;f.vy-=15*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
@@ -1115,7 +1129,7 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
    ctx.beginPath();ctx.moveTo(rx,0);ctx.lineTo(rx+85,0);ctx.lineTo(rx+190,H*0.85);ctx.lineTo(rx+40,H*0.85);ctx.closePath();ctx.fill();
   }
   ctx.restore();
- }else if(q.id=='dark'){
+ }else if(q.id=='dark'||q.id=='darkroad'||q.id=='dreadspire'){
   if(Math.sin(tt*7.3)>0.82){
    ctx.save();ctx.strokeStyle='rgba(218,140,255,0.75)';ctx.lineWidth=3;
    const lx=W*0.65;ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx-25,H*0.18);ctx.lineTo(lx+12,H*0.26);ctx.lineTo(lx-18,H*0.46);ctx.stroke();
@@ -1147,7 +1161,7 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
  });
  ctx.save();
  const lmX=W*0.56-cx*ppm*0.18;
- if(q.id=='volcano'){
+ if(q.id=='volcano'||q.id=='ashfall'){
   ctx.fillStyle='#1a0609';
   ctx.beginPath();ctx.moveTo(lmX-230,floorY);ctx.lineTo(lmX-38,H*0.26);ctx.lineTo(lmX+38,H*0.26);ctx.lineTo(lmX+230,floorY);ctx.closePath();ctx.fill();
   const lg=ctx.createLinearGradient(lmX,H*0.24,lmX,floorY);
@@ -1156,7 +1170,7 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
   ctx.beginPath();ctx.moveTo(lmX-16,H*0.27);ctx.quadraticCurveTo(lmX-45,H*0.48,lmX-95,floorY);
   ctx.moveTo(lmX+12,H*0.27);ctx.quadraticCurveTo(lmX+35,H*0.46,lmX+75,floorY);ctx.stroke();
   ctx.fillStyle='#ff9a24';ctx.beginPath();ctx.ellipse(lmX,H*0.26,38,10,0,0,Math.PI*2);ctx.fill();
- }else if(q.id=='ice'||q.id=='haunted'||q.id=='dark'){
+ }else if(q.id=='ice'||q.id=='haunted'||q.id=='dark'||q.id=='darkroad'||q.id=='dreadspire'){
   const cyBase=floorY-35;
   ctx.fillStyle=q.id=='ice'?'#2c5882':(q.id=='haunted'?'#130e24':'#10061f');
   ctx.fillRect(lmX-75,cyBase-95,150,95);
@@ -1187,11 +1201,11 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
 function drawRealmProp(q,pr,sx,sy){
  ctx.save();ctx.translate(sx,sy);ctx.scale(pr.s,pr.s);
  ctx.strokeStyle='#090b10';ctx.lineWidth=2.4;
- if(q.id=='forest'||q.id=='sky'){
+ if(q.id=='forest'||q.id=='sky'||q.id=='wellcliff'||q.id=='blighted'){
   ctx.fillStyle='#2e1c10';ctx.fillRect(-7,-74,14,74);ctx.strokeRect(-7,-74,14,74);
   ctx.fillStyle=q.cap;ctx.beginPath();ctx.arc(0,-88,34,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.arc(-22,-72,23,0,Math.PI*2);ctx.arc(22,-72,23,0,Math.PI*2);ctx.fill();ctx.stroke();
- }else if(q.id=='desert'){
+ }else if(q.id=='desert'||q.id=='bloodmire'||q.id=='kingsroad'){
   if(pr.k%2==0){
    ctx.fillStyle='#1d5928';
    ctx.beginPath();ctx.roundRect(-8,-68,16,68,8);ctx.fill();ctx.stroke();
@@ -1208,13 +1222,13 @@ function drawRealmProp(q,pr,sx,sy){
    ctx.fillStyle='#193c59';ctx.beginPath();ctx.moveTo(-w,oy-12);ctx.lineTo(0,oy-46);ctx.lineTo(w,oy-12);ctx.closePath();ctx.fill();ctx.stroke();
    ctx.fillStyle='#a7dcf7';ctx.beginPath();ctx.moveTo(-w*.65,oy-24);ctx.lineTo(0,oy-46);ctx.lineTo(w*.65,oy-24);ctx.closePath();ctx.fill();
   });
- }else if(q.id=='volcano'){
+ }else if(q.id=='volcano'||q.id=='ashfall'){
   ctx.fillStyle='#140b0d';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-4,-72);ctx.lineTo(16,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle='#ff7b1a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-3,-10);ctx.lineTo(2,-45);ctx.stroke();
  }else if(q.id=='ocean'){
   ctx.fillStyle='#a83262';ctx.beginPath();ctx.arc(-10,-28,12,0,Math.PI*2);ctx.arc(8,-34,14,0,Math.PI*2);ctx.arc(0,-18,14,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#176e4e';ctx.fillRect(-18,-48,6,48);ctx.fillRect(14,-42,6,42);
- }else if(q.id=='haunted'){
+ }else if(q.id=='haunted'||q.id=='darkroad'||q.id=='dreadspire'||q.id=='forgotten'||q.id=='outskirts'||q.id=='florennum'){
   ctx.strokeStyle='#090712';ctx.lineWidth=7;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-66);ctx.moveTo(0,-42);ctx.lineTo(-24,-64);ctx.moveTo(0,-50);ctx.lineTo(22,-72);ctx.stroke();
  }else{
@@ -1258,7 +1272,6 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
   lKnee=0.18+backStride*1.32;
   rHip=-sn*1.20+0.12;
   rKnee=0.18+stride*1.32;
-  // Ek haath AAGE (bhx, bhy) + ek haath mein talwar PICHE ki taraf (handX, handY, swAng)
   bhx=20+sn*4.5;
   bhy=-36-Math.abs(c)*2.2;
   handX=-11-sn*2.5;
@@ -1290,7 +1303,6 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
    handX=lerp(5,12,e);handY=lerp(-54,-30,e);bhy=-44;
   }else{tilt=-0.1;crouch=1;handX=6;handY=-48;}
  }else{
-  // Standing (idle) — LOCKED
   bob=Math.sin(tt*2.8)*1.2;swAng=REST+Math.sin(tt*3)*0.03;
  }
  ctx.translate(0,-bob);
@@ -1354,7 +1366,6 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.restore();
  drawLeg(5,lHip,lKnee,false);
  arm(shx+1,shy+1,handX,handY,'#2b2e3d',true);
- // ---- FLAME SWORD (shorter: L = 68) ----
  ctx.save();
  ctx.translate(handX,handY);ctx.rotate(swAng);
  ctx.fillStyle='#2a1d15';ctx.strokeStyle='#07070d';ctx.lineWidth=1.8;
@@ -1428,6 +1439,50 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  }
  ctx.restore();
 }
+function drawTapBadge(sx,sy,text){
+ ctx.save();
+ ctx.font='bold 11px Georgia,serif';
+ const padX=9,tw=ctx.measureText(text).width+padX*2,bh=22;
+ ctx.fillStyle='rgba(12,16,28,0.92)';
+ ctx.strokeStyle='#ffd23a';
+ ctx.lineWidth=1.8;
+ ctx.beginPath();
+ ctx.roundRect(sx-tw*0.5,sy-bh*0.5,tw,bh,11);
+ ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff6d6';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(text,sx,sy+0.5);
+ ctx.restore();
+}
+function drawNextMapArrow(sx,sy,label){
+ const bob=Math.sin(tt*4.5)*4;
+ ctx.save();ctx.translate(sx,sy);
+ // Wooden signboard post + board
+ ctx.fillStyle='#4a2c14';ctx.strokeStyle='#140902';ctx.lineWidth=2.2;
+ ctx.fillRect(-4,-66,8,66);ctx.strokeRect(-4,-66,8,66);
+ ctx.fillStyle='#6b3e1d';
+ ctx.beginPath();ctx.roundRect(-42,-92,84,26,6);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffe5a3';ctx.font='bold 9.5px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText('NEXT AREA →',0,-79);
+ // Leaves around signboard & arrow
+ const leafCols=['#2f8f46','#45b55a','#1e6630'];
+ [[-44,-86,-0.5],[44,-84,0.6],[-14,-95,-0.2],[22,-94,0.35]].forEach(([lx,ly,rot],i)=>{
+  ctx.save();ctx.translate(lx,ly);ctx.rotate(rot+Math.sin(tt*3+i)*0.08);
+  ctx.fillStyle=leafCols[i%leafCols.length];ctx.strokeStyle='#0a1f0e';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(0,0,9,4.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.restore();
+ });
+ // Animated forward arrow on right side of post
+ ctx.save();ctx.translate(18+bob,-36);
+ ctx.fillStyle='#38e8ff';ctx.strokeStyle='#071621';ctx.lineWidth=2.2;
+ ctx.beginPath();
+ ctx.moveTo(-14,-7);ctx.lineTo(4,-7);ctx.lineTo(4,-14);ctx.lineTo(18,0);
+ ctx.lineTo(4,14);ctx.lineTo(4,7);ctx.lineTo(-14,7);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+ drawTapBadge(0,-108,'Tap → '+label.slice(0,14));
+ ctx.restore();
+}
 function draw(){
  const q=Z[Z0],sp=Math.min(1,Math.abs(p.vx)/p.spd),air=!p.g,ph=tt*(13+sp*6);
  shk=Math.max(0,shk-0.016);
@@ -1460,7 +1515,14 @@ function draw(){
   const dx=toSX(-5.5),dy=toSY(0);
   ctx.fillStyle='#4a2812';ctx.strokeStyle='#140a03';ctx.lineWidth=3;
   ctx.fillRect(dx-24,dy-74,48,74);ctx.strokeRect(dx-24,dy-74,48,74);
-  ctx.fillStyle='#ffe5a3';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('EXIT',dx,dy-80);
+  // Exit arrow on door inside house
+  const exBob=Math.sin(tt*4)*3;
+  ctx.save();ctx.translate(dx-exBob,dy-38);
+  ctx.fillStyle='#ffd23a';ctx.strokeStyle='#1c0d04';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(10,-6);ctx.lineTo(-2,-6);ctx.lineTo(-2,-12);ctx.lineTo(-14,0);ctx.lineTo(-2,12);ctx.lineTo(-2,6);ctx.lineTo(10,6);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.restore();
+  drawTapBadge(dx,dy-88,'← Exit');
   if(roomChest){
    const chx=toSX(roomChest.x),chy=toSY(0);
    ctx.fillStyle=roomChest.opened?'#7a4c20':'#5c2f10';ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
@@ -1492,12 +1554,22 @@ function draw(){
   ctx.globalAlpha=1;
   doors.forEach(d=>{
    const dx=toSX(d.x),dy=toSY(0);
-   ctx.fillStyle='#3b2515';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
+   // Stone tower accent behind alternating house
+   if(d.roomIdx===1){
+    ctx.fillStyle='#4b5263';ctx.strokeStyle='#0b0d12';ctx.lineWidth=2.6;
+    ctx.fillRect(dx+46,dy-112,34,112);ctx.strokeRect(dx+46,dy-112,34,112);
+    ctx.fillStyle='#191d26';ctx.fillRect(dx+54,dy-34,18,34);
+   }
+   ctx.fillStyle='#59524c';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
    ctx.fillRect(dx-44,dy-60,88,60);ctx.strokeRect(dx-44,dy-60,88,60);
-   ctx.fillStyle='#192a4a';ctx.beginPath();ctx.moveTo(dx-54,dy-60);ctx.lineTo(dx,dy-96);ctx.lineTo(dx+54,dy-60);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#1a243b';ctx.beginPath();ctx.moveTo(dx-54,dy-60);ctx.lineTo(dx,dy-96);ctx.lineTo(dx+54,dy-60);ctx.closePath();ctx.fill();ctx.stroke();
    ctx.fillStyle='#1f1006';ctx.fillRect(dx-12,dy-36,24,36);ctx.strokeRect(dx-12,dy-36,24,36);
-   ctx.fillStyle='#f5c451';ctx.fillRect(dx-32,dy-42,14,14);ctx.fillRect(dx+18,dy-42,14,14);
-   ctx.fillStyle='#aef7ff';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('HOUSE',dx,dy-102);
+   ctx.fillStyle='#ffae38';ctx.fillRect(dx-32,dy-42,14,14);ctx.fillRect(dx+18,dy-42,14,14);
+   if(Math.abs(p.x-d.x)<4.2){
+    drawTapBadge(dx,dy-110,'Tap to Enter');
+   }else{
+    ctx.fillStyle='#aef7ff';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('HOUSE',dx,dy-102);
+   }
   });
   if(shopSpot){
    const dx=toSX(shopSpot.x),dy=toSY(0);
@@ -1523,7 +1595,7 @@ function draw(){
    ctx.restore();
   }
   const pitY=toSY(-1.1);
-  if(q.id=='volcano'){
+  if(q.id=='volcano'||q.id=='ashfall'){
    const lg=ctx.createLinearGradient(0,pitY,0,H);
    lg.addColorStop(0,'#ff8c1a');lg.addColorStop(0.35,'#cc2b0e');lg.addColorStop(1,'#420604');
    ctx.fillStyle=lg;ctx.fillRect(0,pitY,W,H-pitY);
@@ -1540,7 +1612,7 @@ function draw(){
   }
   for(const h of hz){
    const sx=toSX(h.x),sy=toSY(0);
-   ctx.fillStyle=q.id=='volcano'?'#ff7714':'#d9385a';ctx.strokeStyle='#090b10';ctx.lineWidth=2;
+   ctx.fillStyle=q.id=='volcano'||q.id=='ashfall'?'#ff7714':'#d9385a';ctx.strokeStyle='#090b10';ctx.lineWidth=2;
    ctx.beginPath();
    ctx.moveTo(sx-12,sy);ctx.lineTo(sx-6,sy-20);ctx.lineTo(sx,sy);
    ctx.lineTo(sx+6,sy-22);ctx.lineTo(sx+12,sy);ctx.closePath();ctx.fill();ctx.stroke();
@@ -1570,6 +1642,9 @@ function draw(){
   ctx.beginPath();ctx.arc(0,0,28,0,Math.PI*2);ctx.stroke();
   if(open){ctx.fillStyle='rgba(56,232,255,0.28)';ctx.fill()}
   ctx.restore();
+  if(nextArrow){
+   drawNextMapArrow(toSX(nextArrow.x),toSY(0),nextArrow.label);
+  }
   for(const e of en){
    const ex=toSX(e.x),ey=toSY(e.y);
    ctx.save();ctx.translate(ex,ey);
@@ -1604,8 +1679,8 @@ function draw(){
  const pctNow=getPlayedPercent();
  $('h1').textContent='❤'.repeat(Math.max(0,p.hp))+'  Lv.'+lvl+' ('+pctNow+'%)  |  🪙 '+coins;
  $('h2').textContent=inside
-  ?(roomChest?.opened?'Chest Opened! Tap EXIT':roomChest?.unlocked?'Unlock Chest (Enter)!':'Defeat Guard!')
-  :(open?'Go to the portal ►':q.w+' '+col+'/'+q.k+(boss&&!bd?'  |  '+q.boss.n+' '+boss.hp+'/'+boss.mh:''));
+  ?(roomChest?.opened?'Chest Opened! Tap ← Exit':roomChest?.unlocked?'Unlock Chest!':'Defeat Guard!')
+  :(open?'Portal open or Next Arrow →':q.w+' '+col+'/'+q.k+(boss&&!bd?'  |  '+q.boss.n+' '+boss.hp+'/'+boss.mh:''));
 }
 let last=performance.now();
 function loop(n){
