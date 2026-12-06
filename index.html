@@ -431,7 +431,7 @@ let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambie
 let insideType=null,roomPlatforms=[],storeItems=[],healerSpeech='',healerSpeechTimer=0,keeperSpeech='',keeperSpeechTimer=0;
 let Z0=0,col=0,coins=150,potions=1,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
 let camZoomMul=1.2,flipTimer=0,walkCycle=0,slashDir=1,nearMode=false;
-const ZOOM_FAR=1.2,ZOOM_NEAR=1.6,ZOOM_IN_D=7,ZOOM_OUT_D=10.5;
+const ZOOM_FAR=1.2,ZOOM_NEAR=1.6,ZOOM_ROOM=1.48,ZOOM_IN_D=7,ZOOM_OUT_D=10.5;
 try{
  mx=+localStorage.getItem('sd3b')||0;
  coins=+localStorage.getItem('sd3c')||150;
@@ -632,7 +632,7 @@ cv.addEventListener('pointerdown',e=>{
  const toSX=wx=>W*0.5+(wx-cx)*ppm;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm;
  if(insideType){
-  const exitX=insideType==='healer'?-5.6:-6.8;
+  const exitX=insideType==='healer'?-5.8:-7.0;
   const exitY=insideType==='healer'?1.0:0;
   const dx=toSX(exitX),dy=toSY(exitY);
   if(Math.abs(sx-dx)<64&&sy<dy+20&&sy>dy-120){exitRoom();return}
@@ -713,6 +713,8 @@ function load(z){
   const w=gs.length==0?21:6.5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
   gs.push(g);pl.push({a:g.a,b:g.b,y:0});
   for(let c=g.a+w/2;c<g.b-3&&w>6;c+=8.5){
+   // Keep clear of front houses (x=2.2 and x=10.4) so floating ledges don't overlap houses
+   if(Math.abs(c-2.2)<4.2||Math.abs(c-10.4)<4.2)continue;
    const y=2.5+rn()*1.3;pl.push({a:c-1.6,b:c+1.6,y});g.fp=y;g.fx=c;
   }
   x+=w+2.1+rn()*1.1;
@@ -729,7 +731,7 @@ function load(z){
  gs.concat([AR]).forEach(g=>{
   for(let i=0,c=3+Math.floor(rn()*2);i<c;i++){
    const px=g.a+1.4+rn()*(g.b-g.a-2.8);
-   if(Math.abs(px-2.2)<3.6||Math.abs(px-10.4)<3.6)continue;
+   if(Math.abs(px-2.2)<3.8||Math.abs(px-10.4)<3.8)continue;
    const scaleBand=0.72+rn()*0.68;
    props.push({x:px,s:scaleBand,k:Math.floor(rn()*4),layer:i%2});
   }
@@ -767,6 +769,7 @@ let lastDoorX=2.2;
 function enterRoom(type,doorX){
  insideType=type||'healer';
  lastDoorX=doorX||2.2;
+ camZoomMul=ZOOM_ROOM;
  pj=[];fx=[];
  if(insideType==='healer'){
   roomPlatforms=[
@@ -795,6 +798,7 @@ function enterRoom(type,doorX){
 }
 function exitRoom(){
  insideType=null;roomPlatforms=[];pj=[];fx=[];
+ camZoomMul=ZOOM_FAR;nearMode=false;
  p.x=lastDoorX;p.y=0;p.vx=0;p.vy=0;p.sx=lastDoorX;flipTimer=0;
  banner('Returned to '+Z[Z0].n);
 }
@@ -979,8 +983,8 @@ function upd(dt){
  const nd=nearestEnemyDist();
  if(nearMode){if(nd>ZOOM_OUT_D)nearMode=false}
  else{if(nd<ZOOM_IN_D)nearMode=true}
- const targetZoom=nearMode?ZOOM_NEAR:ZOOM_FAR;
- camZoomMul+=(targetZoom-camZoomMul)*Math.min(1,dt*2.6);
+ const targetZoom=insideType?ZOOM_ROOM:(nearMode?ZOOM_NEAR:ZOOM_FAR);
+ camZoomMul+=(targetZoom-camZoomMul)*Math.min(1,dt*3.2);
  const l=T.l||K.ArrowLeft||K.KeyA;
  const r=T.r||K.ArrowRight||K.KeyD;
  const jh=T.jh||K.Space||K.ArrowUp||K.KeyW;
@@ -1044,7 +1048,6 @@ function upd(dt){
     p.y=f.y;p.vy=0;p.g=1;p.coy=.11;p.j=0;flipTimer=0;
    }
   }
-  // Exit arrow zone: walk or jump into the arrow to exit smoothly
   const exitX=insideType==='healer'?-5.8:-7.0;
   const exitY=insideType==='healer'?1.0:0.0;
   if(Math.abs(p.x-exitX)<1.15 && Math.abs(p.y-exitY)<1.8){
@@ -1187,7 +1190,6 @@ function upd(dt){
  }
 }
 
-// ===== AREA-WISE 2.5D HOUSE & ENCLOSED INTERIOR WITH GOODS =====
 function getAreaHouseTheme(zIdx){
  const realm=Z[zIdx]||Z[0];
  const id=realm.id;
@@ -1195,8 +1197,8 @@ function getAreaHouseTheme(zIdx){
   return {
    extWall:'#352a47',extBrickA:'#45375c',extBrickB:'#2c223b',
    clothA:'#6e2654',clothB:'#e8c882',woodDark:'#2b180e',woodLight:'#59341d',
-   trim:'#7a52a8',lampGlow:'rgba(214,125,255,0.24)',
-   roomBg:'#161121',tileA:'#2b223d',tileB:'#211a30',tileHi:'rgba(215,175,255,0.11)',
+   trim:'#7a52a8',lampGlow:'rgba(214,125,255,0.22)',
+   roomBg:'#161121',tileA:'#2b223d',tileB:'#211a30',tileHi:'rgba(215,175,255,0.10)',
    floorPlank:'#3a2542',floorTrim:'#6e477a',rug:'#691c4a',accent:'#c47aff'
   };
  }
@@ -1204,8 +1206,8 @@ function getAreaHouseTheme(zIdx){
   return {
    extWall:'#472624',extBrickA:'#5c322f',extBrickB:'#381d1b',
    clothA:'#8f2418',clothB:'#f0c97d',woodDark:'#33190c',woodLight:'#69391c',
-   trim:'#b85328',lampGlow:'rgba(255,145,55,0.26)',
-   roomBg:'#211110',tileA:'#3d211f',tileB:'#2e1817',tileHi:'rgba(255,175,130,0.11)',
+   trim:'#b85328',lampGlow:'rgba(255,145,55,0.22)',
+   roomBg:'#1e1211',tileA:'#38211f',tileB:'#291817',tileHi:'rgba(255,175,130,0.10)',
    floorPlank:'#4a2417',floorTrim:'#8c4327',rug:'#7a1b24',accent:'#ff8838'
   };
  }
@@ -1213,8 +1215,8 @@ function getAreaHouseTheme(zIdx){
   return {
    extWall:'#6e4b2a',extBrickA:'#825933',extBrickB:'#593c21',
    clothA:'#9e3224',clothB:'#f5deb0',woodDark:'#42230d',woodLight:'#7d4820',
-   trim:'#d49a48',lampGlow:'rgba(255,210,115,0.24)',
-   roomBg:'#261a0e',tileA:'#4a341e',tileB:'#382615',tileHi:'rgba(255,220,160,0.12)',
+   trim:'#d49a48',lampGlow:'rgba(255,210,115,0.22)',
+   roomBg:'#261a0e',tileA:'#4a341e',tileB:'#382615',tileHi:'rgba(255,220,160,0.11)',
    floorPlank:'#5c3818',floorTrim:'#a66b32',rug:'#872b22',accent:'#ffd259'
   };
  }
@@ -1222,8 +1224,8 @@ function getAreaHouseTheme(zIdx){
   return {
    extWall:'#3d4c63',extBrickA:'#4e607d',extBrickB:'#303c4f',
    clothA:'#265585',clothB:'#e6dec8',woodDark:'#2b1a0e',woodLight:'#5e3a20',
-   trim:'#78a8d9',lampGlow:'rgba(145,220,255,0.22)',
-   roomBg:'#111a26',tileA:'#22334a',tileB:'#192638',tileHi:'rgba(170,225,255,0.12)',
+   trim:'#78a8d9',lampGlow:'rgba(145,220,255,0.20)',
+   roomBg:'#111a26',tileA:'#22334a',tileB:'#192638',tileHi:'rgba(170,225,255,0.11)',
    floorPlank:'#3b322c',floorTrim:'#736256',rug:'#275973',accent:'#6ae8ff'
   };
  }
@@ -1231,7 +1233,7 @@ function getAreaHouseTheme(zIdx){
   return {
    extWall:'#2b4745',extBrickA:'#385c59',extBrickB:'#203635',
    clothA:'#1c695b',clothB:'#ebd8ab',woodDark:'#29190d',woodLight:'#5c391e',
-   trim:'#58b89c',lampGlow:'rgba(120,255,210,0.22)',
+   trim:'#58b89c',lampGlow:'rgba(120,255,210,0.20)',
    roomBg:'#0d1c1b',tileA:'#1c3836',tileB:'#142928',tileHi:'rgba(140,255,220,0.11)',
    floorPlank:'#3b3022',floorTrim:'#755f42',rug:'#1d6658',accent:'#5effc4'
   };
@@ -1239,7 +1241,7 @@ function getAreaHouseTheme(zIdx){
  return {
   extWall:'#4a4b54',extBrickA:'#5c5d69',extBrickB:'#3b3c42',
   clothA:'#8c2734',clothB:'#f2e2be',woodDark:'#2e180b',woodLight:'#663b1c',
-  trim:'#7d96bd',lampGlow:'rgba(255,205,120,0.22)',
+  trim:'#7d96bd',lampGlow:'rgba(255,205,120,0.20)',
   roomBg:'#161412',tileA:'#332c27',tileB:'#26211d',tileHi:'rgba(255,235,205,0.10)',
   floorPlank:'#5c3618',floorTrim:'#8c5327',rug:'#8c1f35',accent:'#38e8ff'
  };
@@ -1289,23 +1291,19 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme){
  ctx.strokeRect(x0,y0,w,h);
 }
 
-// 2.5D Front + Side Depth House (never plain square/box)
 function draw25DHouse(dx,dy,type){
  const t=getAreaHouseTheme(Z0);
  const mode=getHouseStyleMode(Z0,type);
  ctx.save();ctx.translate(dx,dy);
 
- // Ground shadow
  ctx.fillStyle='rgba(0,0,0,0.44)';
  ctx.beginPath();ctx.ellipse(6,3,96,13,0,0,Math.PI*2);ctx.fill();
 
- // 2.5D Stone plinth / step base
  ctx.fillStyle='#2b2f3a';ctx.strokeStyle='#0c0e14';ctx.lineWidth=2.2;
  ctx.beginPath();
  ctx.moveTo(-64,0);ctx.lineTo(62,0);ctx.lineTo(74,-8);ctx.lineTo(-56,-8);
  ctx.closePath();ctx.fill();ctx.stroke();
 
- // 2.5D Right extruded side wall (gives real 2.5D depth)
  ctx.fillStyle=mode==='wood'?t.woodDark:t.extBrickB;
  ctx.strokeStyle='#0c0f14';ctx.lineWidth=2.4;
  ctx.beginPath();
@@ -1313,7 +1311,6 @@ function draw25DHouse(dx,dy,type){
  ctx.closePath();ctx.fill();ctx.stroke();
 
  if(mode==='wood'){
-  // Front wooden cabin wall with planks & diagonal timber brace
   ctx.fillStyle=t.woodLight;
   ctx.fillRect(-58,-70,116,64);
   for(let py=-66;py<-6;py+=11){
@@ -1322,37 +1319,27 @@ function draw25DHouse(dx,dy,type){
    ctx.strokeStyle='rgba(14,7,2,0.5)';ctx.lineWidth=1.2;
    ctx.beginPath();ctx.moveTo(-56,py+9);ctx.lineTo(56,py+9);ctx.stroke();
   }
-  // Timber corner & cross beams
   ctx.fillStyle=t.woodDark;ctx.strokeStyle='#120803';ctx.lineWidth=2.2;
   ctx.fillRect(-62,-74,9,68);ctx.strokeRect(-62,-74,9,68);
   ctx.fillRect(53,-74,9,68);ctx.strokeRect(53,-74,9,68);
   ctx.strokeRect(-58,-70,116,64);
 
-  // Arched front door
   ctx.fillStyle='#211006';
-  ctx.beginPath();
-  ctx.roundRect(-16,-44,32,38,[12,12,0,0]);
-  ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(-16,-44,32,38,[12,12,0,0]);ctx.fill();ctx.stroke();
   ctx.fillStyle='#d99b38';
   ctx.beginPath();ctx.arc(9,-24,2.5,0,Math.PI*2);ctx.fill();
 
-  // Warm glowing window with flower box
   ctx.fillStyle='#ffbe42';ctx.fillRect(24,-44,18,16);ctx.strokeRect(24,-44,18,16);
   ctx.strokeStyle='#241307';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.moveTo(33,-44);ctx.lineTo(33,-28);ctx.moveTo(24,-36);ctx.lineTo(42,-36);ctx.stroke();
   ctx.fillStyle=t.woodDark;ctx.fillRect(22,-28,22,5);
   ctx.fillStyle='#39b54a';ctx.fillRect(24,-31,18,3);
 
-  // 2.5D Pitched gable & side roof slope
   ctx.fillStyle=t.woodDark;ctx.strokeStyle='#0d0602';ctx.lineWidth=2.6;
   ctx.beginPath();
-  ctx.moveTo(-74,-66);
-  ctx.lineTo(-28,-122);
-  ctx.lineTo(28,-122);
-  ctx.lineTo(74,-66);
+  ctx.moveTo(-74,-66);ctx.lineTo(-28,-122);ctx.lineTo(28,-122);ctx.lineTo(74,-66);
   ctx.closePath();ctx.fill();ctx.stroke();
 
-  // 2.5D Right roof slope
   ctx.fillStyle='#3b1f0e';
   ctx.beginPath();
   ctx.moveTo(28,-122);ctx.lineTo(48,-130);ctx.lineTo(88,-76);ctx.lineTo(74,-66);
@@ -1363,7 +1350,6 @@ function draw25DHouse(dx,dy,type){
    ctx.beginPath();ctx.moveTo(-60,r);ctx.lineTo(60,r);ctx.stroke();
   }
  }else{
-  // Old-fashioned cloth / tent / striped awning house with 2.5D depth
   ctx.fillStyle=t.extWall;ctx.strokeStyle='#0d1017';ctx.lineWidth=2.4;
   ctx.fillRect(-56,-68,112,62);
   for(let r=0;r<3;r++){
@@ -1375,7 +1361,6 @@ function draw25DHouse(dx,dy,type){
   }
   ctx.strokeRect(-56,-68,112,62);
 
-  // Front doorway & warm window
   ctx.fillStyle='#1f1108';
   ctx.beginPath();ctx.roundRect(-16,-44,32,38,[10,10,0,0]);ctx.fill();ctx.stroke();
   ctx.fillStyle=t.clothA;ctx.fillRect(-12,-40,24,34);
@@ -1383,16 +1368,11 @@ function draw25DHouse(dx,dy,type){
   ctx.strokeStyle='#241307';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.moveTo(33,-43);ctx.lineTo(33,-27);ctx.moveTo(24,-35);ctx.lineTo(42,-35);ctx.stroke();
 
-  // 2.5D Old-fashioned striped cloth roof + angled awning canopy
   const sway=Math.sin(tt*2.4)*2.0;
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(-76,-64);
-  ctx.lineTo(-34,-120);
-  ctx.lineTo(34,-120);
-  ctx.lineTo(76,-64);
-  ctx.closePath();
-  ctx.clip();
+  ctx.moveTo(-76,-64);ctx.lineTo(-34,-120);ctx.lineTo(34,-120);ctx.lineTo(76,-64);
+  ctx.closePath();ctx.clip();
   const stripes=8;
   for(let i=0;i<stripes;i++){
    const sx0=-78+i*(156/stripes);
@@ -1406,13 +1386,11 @@ function draw25DHouse(dx,dy,type){
   ctx.moveTo(-76,-64);ctx.lineTo(-34,-120);ctx.lineTo(34,-120);ctx.lineTo(76,-64);
   ctx.closePath();ctx.stroke();
 
-  // 2.5D Side cloth canopy extension
   ctx.fillStyle=t.clothA;
   ctx.beginPath();
   ctx.moveTo(34,-120);ctx.lineTo(52,-128);ctx.lineTo(88,-74);ctx.lineTo(76,-64);
   ctx.closePath();ctx.fill();ctx.stroke();
 
-  // Scalloped awning hem
   const scallops=7,scW=144/scallops;
   for(let s=0;s<scallops;s++){
    const cx0=-72+s*scW+scW*0.5;
@@ -1427,7 +1405,6 @@ function draw25DHouse(dx,dy,type){
   ctx.fillRect(67.5,-64,4.5,58);
  }
 
- // Signpost on right side
  ctx.fillStyle=t.woodDark;ctx.fillRect(82,-42,5.5,42);
  ctx.fillStyle=t.woodLight;ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(68,-60,34,22,4);ctx.fill();ctx.stroke();
@@ -1488,7 +1465,6 @@ function drawSpeechBubble(sx,sy,text){
  ctx.restore();
 }
 
-// Exit Arrow inside house (replaces exit door; walk or tap to step out)
 function drawExitArrow(sx,sy){
  const pulse=Math.sin(tt*4.8)*3.5;
  ctx.save();ctx.translate(sx,sy);
@@ -1505,22 +1481,18 @@ function drawExitArrow(sx,sy){
  ctx.restore();
 }
 
-// 2.5D Room Goods: Wooden Crate, Clay Jar / Barrel, Bookshelf
 function drawRoomCrate(sx,sy,sz,t){
  ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='rgba(0,0,0,0.38)';
  ctx.beginPath();ctx.ellipse(4,2,sz*0.65,7,0,0,Math.PI*2);ctx.fill();
- // Top 2.5D face
  ctx.fillStyle=t.woodLight;ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.beginPath();
  ctx.moveTo(-sz*0.45,-sz);ctx.lineTo(sz*0.45,-sz);ctx.lineTo(sz*0.65,-sz*1.22);ctx.lineTo(-sz*0.25,-sz*1.22);
  ctx.closePath();ctx.fill();ctx.stroke();
- // Right 2.5D face
  ctx.fillStyle=t.woodDark;
  ctx.beginPath();
  ctx.moveTo(sz*0.45,-sz);ctx.lineTo(sz*0.65,-sz*1.22);ctx.lineTo(sz*0.65,-sz*0.22);ctx.lineTo(sz*0.45,0);
  ctx.closePath();ctx.fill();ctx.stroke();
- // Front face
  ctx.fillStyle=t.floorPlank;
  ctx.fillRect(-sz*0.45,-sz,sz*0.9,sz);ctx.strokeRect(-sz*0.45,-sz,sz*0.9,sz);
  ctx.strokeStyle=t.woodDark;ctx.lineWidth=1.8;
@@ -1552,7 +1524,6 @@ function drawRoomBookshelf(sx,sy,t){
  ctx.beginPath();ctx.ellipse(4,2,34,7,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=t.woodDark;ctx.strokeStyle='#120802';ctx.lineWidth=2.2;
  ctx.fillRect(-26,-68,52,68);ctx.strokeRect(-26,-68,52,68);
- // 2.5D side depth
  ctx.fillStyle='#1c0e06';
  ctx.beginPath();ctx.moveTo(26,-68);ctx.lineTo(35,-75);ctx.lineTo(35,-7);ctx.lineTo(26,0);ctx.closePath();
  ctx.fill();ctx.stroke();
@@ -1630,7 +1601,6 @@ function drawWoodenPedestal(sx,sy,item){
  pg.addColorStop(0,t.roomBg);pg.addColorStop(0.5,t.floorPlank);pg.addColorStop(1,'#140902');
  ctx.fillStyle=pg;ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.fillRect(-14,-44,28,44);ctx.strokeRect(-14,-44,28,44);
- // 2.5D top cap
  ctx.fillStyle=t.floorTrim;
  ctx.beginPath();ctx.moveTo(-18,-48);ctx.lineTo(18,-48);ctx.lineTo(24,-54);ctx.lineTo(-12,-54);ctx.closePath();
  ctx.fill();ctx.stroke();
@@ -1664,41 +1634,41 @@ function drawInteriorScene(ppm,toSX,toSY){
  const mode=getHouseStyleMode(Z0,insideType);
  const isHealer=insideType==='healer';
  const floor0=toSY(0);
- const ceilY=Math.max(44,floor0-ppm*5.2);
+ const ceilY=Math.max(48,floor0-ppm*4.3);
 
+ // Full-screen tiled/brick interior wall (no flat unpatterned color patch at top)
  drawCobblestoneWall(0,0,W,H,t.tileA,null,t);
 
  const warmG=ctx.createRadialGradient(W*0.5,(ceilY+floor0)*0.45,10,W*0.5,(ceilY+floor0)*0.45,Math.max(W,H)*0.55);
  warmG.addColorStop(0,t.lampGlow);
- warmG.addColorStop(1,'rgba(0,0,0,0.42)');
+ warmG.addColorStop(1,'rgba(0,0,0,0.38)');
  ctx.fillStyle=warmG;
  ctx.fillRect(0,0,W,H);
 
- // Back wall shelves & goods
- const shelfY=ceilY+ppm*1.45;
+ const shelfY=ceilY+ppm*1.35;
  ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#140902';ctx.lineWidth=2.2;
- ctx.fillRect(36,shelfY,W-72,11);ctx.strokeRect(36,shelfY,W-72,11);
+ ctx.fillRect(28,shelfY,W-56,11);ctx.strokeRect(28,shelfY,W-56,11);
  for(let j=0;j<6;j++){
-  const jx=84+j*((W-168)/5);
+  const jx=76+j*((W-152)/5);
   ctx.fillStyle=j%2===0?t.accent:'#ff6b8b';
   ctx.beginPath();ctx.roundRect(jx-7,shelfY-16,14,16,4);ctx.fill();ctx.stroke();
   ctx.fillStyle=t.floorTrim;ctx.fillRect(jx-4,shelfY-20,8,4);
  }
 
- // Ceiling & side walls
- ctx.fillStyle=mode==='wood'?t.woodDark:t.clothA;
- ctx.strokeStyle='#090d17';ctx.lineWidth=2.6;
- ctx.fillRect(0,0,W,ceilY);ctx.strokeRect(0,0,W,ceilY);
- ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#120802';ctx.lineWidth=2.6;
- ctx.fillRect(0,ceilY-14,W,20);ctx.strokeRect(0,ceilY-14,W,20);
+ // Ceiling beam & rafters over tiled wall (instead of a solid pink/maroon band)
+ ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
+ ctx.fillRect(0,ceilY-12,W,18);ctx.strokeRect(0,ceilY-12,W,18);
+ for(let bx=40;bx<W;bx+=130){
+  ctx.fillStyle=mode==='wood'?t.woodDark:t.roomBg;
+  ctx.fillRect(bx,0,18,ceilY-12);ctx.strokeRect(bx,0,18,ceilY-12);
+ }
 
- const sideW=Math.max(24,Math.min(72,W*0.045));
+ const sideW=Math.max(22,Math.min(64,W*0.04));
  ctx.fillStyle=mode==='wood'?t.woodLight:t.extWall;
- ctx.strokeStyle='#0b0a0d';ctx.lineWidth=2.6;
+ ctx.strokeStyle='#0b0a0d';ctx.lineWidth=2.5;
  ctx.fillRect(0,0,sideW,H);ctx.strokeRect(0,0,sideW,H);
  ctx.fillRect(W-sideW,0,sideW,H);ctx.strokeRect(W-sideW,0,sideW,H);
 
- // Hanging lanterns
  const lanternXs=isHealer?[-4.8,-0.8,2.6]:[-6.0,-1.5,3.2,7.2];
  lanternXs.forEach(lxPos=>{
   const sx=toSX(lxPos);
@@ -1721,7 +1691,6 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.fillStyle=t.floorPlank;ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
   drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,t.extBrickA,null,t);
 
-  // Room goods (bookshelf, crates, jars)
   drawRoomBookshelf(toSX(-2.4),yUpper,t);
   drawRoomCrate(toSX(0.4),floor0,26,t);
   drawRoomJar(toSX(1.4),floor0,'#b85328',t);
@@ -1731,7 +1700,6 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
   ctx.fillRect(tblX,floor0-26,tblW,26);ctx.strokeRect(tblX,floor0-26,tblW,26);
 
-  // Exit arrow instead of exit gate
   drawExitArrow(toSX(-5.8),yUpper);
 
   const hx=toSX(2.6),hy=floor0;
@@ -1745,7 +1713,6 @@ function drawInteriorScene(ppm,toSX,toSY){
    ctx.fillStyle=t.rug;ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
   });
 
-  // Store goods (crates, jars, bookshelf)
   drawRoomBookshelf(toSX(-2.0),floor0,t);
   drawRoomCrate(toSX(-5.4),floor0,26,t);
   drawRoomJar(toSX(-1.1),floor0,'#b85328',t);
@@ -1755,7 +1722,6 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
   ctx.fillRect(cntX,floor0-28,cntW,28);ctx.strokeRect(cntX,floor0-28,cntW,28);
 
-  // Exit arrow instead of exit gate
   drawExitArrow(toSX(-7.0),floor0);
 
   const kx=toSX(-3.5);
@@ -2003,7 +1969,7 @@ function draw(){
  shk=Math.max(0,shk-0.016);
  const kx=shk>0.01?(Math.random()-.5)*shk*24:0,ky=shk>0.01?(Math.random()-.5)*shk*24:0;
  const targetX=insideType?p.x*.55:p.x+p.f*2.6;
- const targetY=insideType?1.5:Math.max(p.y,0)*.45+2.0;
+ const targetY=insideType?1.2:Math.max(p.y,0)*.45+2.0;
  cx+=(targetX-cx)*.14;
  cy+=(targetY-cy)*.12;
  const ppm=getPpm();
