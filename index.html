@@ -399,7 +399,6 @@ let envSheet=null;
    const idata=oc.getImageData(0,0,off.width,off.height),d=idata.data;
    for(let i=0;i<d.length;i+=4){
     const r=d[i],g=d[i+1],b=d[i+2];
-    // Remove baked dark checkerboard gray pixels while keeping warm/dark-blue/stone art
     const maxC=Math.max(r,g,b),minC=Math.min(r,g,b);
     const sat=maxC-minC;
     if(sat<=8 && r>=26 && r<=86){
@@ -414,7 +413,6 @@ let envSheet=null;
  };
  img.src='assets_sheet.png';
 })();
-// Normalized [rx, ry, rw, rh] crop boxes inside assets_sheet.png
 const ENV_SPR={
  house:[0.030,0.015,0.395,0.525],
  stoneBlock:[0.435,0.065,0.105,0.315],
@@ -456,24 +454,24 @@ function triggerFlash(strength=.55){
 let W=window.innerWidth||800,H=window.innerHeight||450,DPR=Math.min(window.devicePixelRatio||1,1.75);
 let mapNodes=[];
 const Z=[
- {id:'forest',n:"1. World's End Keep",m:'Tap houses to enter, cross stone towers & rope traps, or use the arrow to advance.',w:'Shards',k:3,e:4,autoZoom:0.74,sky:['#091417','#132c33','#1e474f'],mt:['#10262b','#081518'],c:'#2d1e14',cap:'#23693c',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
- {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers toward the next arrow.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#23192e',cap:'#492966',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
- {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes, bounce on rope traps, and survive the mire.',w:'Shards',k:3,e:5,autoZoom:0.71,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#291417',cap:'#6e212b',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
- {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & rope traps, & beat Sand Golem.',w:'Shards',k:3,e:5,autoZoom:0.70,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#5e3a16',cap:'#9e692c',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
- {id:'forgotten',n:'5. Forgotten Keep',m:'Enter stronghold houses & scale Forgotten Keep ruins.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0d1522','#1d2d45','#2d4466'],mt:['#152236','#0a101a'],c:'#282d3b',cap:'#4d6482',ec:'#3b6e8c',sc:'#78d8ff',f0:170,g:34,village:1,boss:{n:'Stone Warden',hp:11,c:'#253447',c2:'#7ce8ff'}},
- {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite shelters & rope traps before the cliff.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#2b241b',cap:'#3b7353',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
- {id:'kingsroad',n:"7. King's Road",m:"Battle down King's Road & push through to the next realm.",w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#1b1208','#422b12','#6e471e'],mt:['#2e1e0d','#170e05'],c:'#382616',cap:'#8a5a24',ec:'#9e3c1c',sc:'#ffd24c',f0:176,g:34,sp:1,boss:{n:'Fallen Vanguard',hp:12,c:'#422610',c2:'#ffd859'}},
- {id:'ice',n:'8. Frostbite Peaks',m:'Cross frozen cliffs & rope traps, & defeat Ice Overseer.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#2c425c',cap:'#9ed8f5',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
- {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout the Outskirts of Florennum & enter guard houses.',w:'Shards',k:4,e:6,autoZoom:0.72,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#2b2938',cap:'#4d6b8a',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
- {id:'florennum',n:'10. City of Florennum',m:'Storm the City of Florennum & confront its dark guardian.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#171029','#2e1f52','#4a3282'],mt:['#21163d','#100a1f'],c:'#2a2238',cap:'#694da6',ec:'#8c2d68',sc:'#c48cff',f0:168,g:34,maw:1,boss:{n:'Archon of Florennum',hp:14,c:'#2b1947',c2:'#d48cff'}},
- {id:'volcano',n:'11. Lava Cavern',m:'Bounce past molten lava & rope traps, & beat Flame King.',w:'Shards',k:4,e:6,autoZoom:0.68,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#1c1012',cap:'#8a2211',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
- {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & dodge ember traps.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#241916',cap:'#6e3824',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
- {id:'blighted',n:'13. Blighted Fen',m:'Cross Blighted Fen & clear toxic swamplands.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#091712','#143328','#215442'],mt:['#0e241c','#06120e'],c:'#1e2923',cap:'#2e7558',ec:'#6e3582',sc:'#5effb1',f0:162,g:34,sp:1,boss:{n:'Blight Hydra',hp:16,c:'#18382c',c2:'#66ffba'}},
- {id:'ocean',n:'14. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#11313d',cap:'#22786d',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
- {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & break ancient curses.',w:'Shards',k:4,e:7,autoZoom:0.71,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#211a33',cap:'#57399e',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
- {id:'haunted',n:'16. Haunted Manor',m:'Brave the night manor & rope traps & beat Dread Lord.',w:'Shards',k:4,e:7,autoZoom:0.72,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#1b1726',cap:'#3b3352',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
- {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & rope traps & beat Sky Archon.',w:'Shards',k:4,e:7,autoZoom:0.66,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#3b2b1d',cap:'#368247',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
- {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,autoZoom:0.70,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#120c1c',cap:'#471882',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
+ {id:'forest',n:"1. World's End Keep",m:'Tap houses to enter, cross stone towers & rope traps, or use the arrow to advance.',w:'Shards',k:3,e:4,autoZoom:0.74,sky:['#091417','#132c33','#1e474f'],mt:['#10262b','#081518'],c:'#2b1c12',cap:'#296e3f',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
+ {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers toward the next arrow.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#21182b',cap:'#4d2b6b',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
+ {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes, bounce on rope traps, and survive the mire.',w:'Shards',k:3,e:5,autoZoom:0.71,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#261215',cap:'#73222d',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
+ {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & rope traps, & beat Sand Golem.',w:'Shards',k:3,e:5,autoZoom:0.70,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#593614',cap:'#a66d2e',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
+ {id:'forgotten',n:'5. Forgotten Keep',m:'Enter stronghold houses & scale Forgotten Keep ruins.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0d1522','#1d2d45','#2d4466'],mt:['#152236','#0a101a'],c:'#262b38',cap:'#526b8a',ec:'#3b6e8c',sc:'#78d8ff',f0:170,g:34,village:1,boss:{n:'Stone Warden',hp:11,c:'#253447',c2:'#7ce8ff'}},
+ {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite shelters & rope traps before the cliff.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#292219',cap:'#3d7856',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
+ {id:'kingsroad',n:"7. King's Road",m:"Battle down King's Road & push through to the next realm.",w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#1b1208','#422b12','#6e471e'],mt:['#2e1e0d','#170e05'],c:'#362414',cap:'#8f5e26',ec:'#9e3c1c',sc:'#ffd24c',f0:176,g:34,sp:1,boss:{n:'Fallen Vanguard',hp:12,c:'#422610',c2:'#ffd859'}},
+ {id:'ice',n:'8. Frostbite Peaks',m:'Cross frozen cliffs & rope traps, & defeat Ice Overseer.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#283e57',cap:'#a6dff7',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
+ {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout the Outskirts of Florennum & enter guard houses.',w:'Shards',k:4,e:6,autoZoom:0.72,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#292736',cap:'#52708f',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
+ {id:'florennum',n:'10. City of Florennum',m:'Storm the City of Florennum & confront its dark guardian.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#171029','#2e1f52','#4a3282'],mt:['#21163d','#100a1f'],c:'#282036',cap:'#6e51ad',ec:'#8c2d68',sc:'#c48cff',f0:168,g:34,maw:1,boss:{n:'Archon of Florennum',hp:14,c:'#2b1947',c2:'#d48cff'}},
+ {id:'volcano',n:'11. Lava Cavern',m:'Bounce past molten lava & rope traps, & beat Flame King.',w:'Shards',k:4,e:6,autoZoom:0.68,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#1a0e10',cap:'#942412',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
+ {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & dodge ember traps.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#211714',cap:'#753c27',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
+ {id:'blighted',n:'13. Blighted Fen',m:'Cross Blighted Fen & clear toxic swamplands.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#091712','#143328','#215442'],mt:['#0e241c','#06120e'],c:'#1c2620',cap:'#307a5c',ec:'#6e3582',sc:'#5effb1',f0:162,g:34,sp:1,boss:{n:'Blight Hydra',hp:16,c:'#18382c',c2:'#66ffba'}},
+ {id:'ocean',n:'14. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#0f2e3b',cap:'#248074',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
+ {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & break ancient curses.',w:'Shards',k:4,e:7,autoZoom:0.71,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#1f1830',cap:'#5c3ca6',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
+ {id:'haunted',n:'16. Haunted Manor',m:'Brave the night manor & rope traps & beat Dread Lord.',w:'Shards',k:4,e:7,autoZoom:0.72,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#191524',cap:'#403759',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
+ {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & rope traps & beat Sky Archon.',w:'Shards',k:4,e:7,autoZoom:0.66,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#38281a',cap:'#3a8a4c',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
+ {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,autoZoom:0.70,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#100a1a',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
 let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,shopSpot,doors,ropeTraps,inside,roomEnemy,roomChest,props,ambient;
 let Z0=0,col=0,coins=120,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
@@ -759,7 +757,7 @@ function load(z){
  cx=0;cy=1.6;
  const gs=[],Lm=50+z*5;let x=-6;
  while(x<Lm){
-  const w=gs.length==0?16:5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
+  const w=gs.length==0?18:5.5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
   gs.push(g);pl.push({a:g.a,b:g.b,y:0});
   for(let c=g.a+w/2;c<g.b-3&&w>6;c+=8.5){
    const y=2.5+rn()*1.3;pl.push({a:c-1.6,b:c+1.6,y});g.fp=y;g.fx=c;
@@ -768,8 +766,9 @@ function load(z){
  }
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
- doors.push({x:1.5,y:0,roomIdx:0});
- doors.push({x:13.2,y:0,roomIdx:1});
+ // Spaced outdoor landmarks: House 1 at x=1.2, Shop at x=7.4, House 2 further down at x=16.5
+ doors.push({x:1.2,y:0,roomIdx:0});
+ doors.push({x:16.5,y:0,roomIdx:1});
  if(q.village){
   shopSpot={x:7.4,y:0};
  }
@@ -779,8 +778,12 @@ function load(z){
   ropeTraps.push({x:gapMid,y:ropeY,w:1.5,bounce:0,swingPhase:i*1.3});
  }
  gs.concat([AR]).forEach(g=>{
-  for(let i=0,c=2+Math.floor(rn()*2);i<c;i++){
-   props.push({x:g.a+1+rn()*(g.b-g.a-2),s:.85+rn()*.65,k:Math.floor(rn()*3)});
+  for(let i=0,c=3+Math.floor(rn()*2);i<c;i++){
+   const px=g.a+1.2+rn()*(g.b-g.a-2.4);
+   // Keep clear spacing around houses and shop
+   if(Math.abs(px-1.2)<2.4||(shopSpot&&Math.abs(px-shopSpot.x)<2.5)||Math.abs(px-16.5)<2.2)continue;
+   const scaleBand=0.68+rn()*0.72; // Varied sizes (maap): small, medium, tall
+   props.push({x:px,s:scaleBand,k:Math.floor(rn()*4),layer:i%2});
   }
  });
  for(let i=0;i<q.k;i++){
@@ -821,7 +824,7 @@ function enterRoom(){
 }
 function exitRoom(){
  inside=0;pj=[];fx=[];
- const d=doors[0]||{x:1.5,y:0};
+ const d=doors[0]||{x:1.2,y:0};
  p.x=d.x;p.y=0;p.vx=0;p.vy=0;p.sx=d.x;flipTimer=0;
  banner('Returned to '+Z[Z0].n);
 }
@@ -1252,13 +1255,22 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
  }
  ctx.restore();
 }
+// ===== IMPROVED OUTDOOR PROPS (Varied Scales + Weather-Matched Trees/Rocks/Cacti) =====
 function drawRealmProp(q,pr,sx,sy){
  ctx.save();ctx.translate(sx,sy);ctx.scale(pr.s,pr.s);
- ctx.strokeStyle='#090b10';ctx.lineWidth=2.4;
+ ctx.strokeStyle='#090b10';ctx.lineWidth=2.3;
  if(q.id=='forest'||q.id=='sky'||q.id=='wellcliff'||q.id=='blighted'){
-  ctx.fillStyle='#2e1c10';ctx.fillRect(-7,-74,14,74);ctx.strokeRect(-7,-74,14,74);
-  ctx.fillStyle=q.cap;ctx.beginPath();ctx.arc(0,-88,34,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.arc(-22,-72,23,0,Math.PI*2);ctx.arc(22,-72,23,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Gnarled ancient forest tree with layered foliage & root base
+  ctx.fillStyle='#2b190e';
+  ctx.beginPath();
+  ctx.moveTo(-11,0);ctx.quadraticCurveTo(-7,-38,-6,-76);
+  ctx.lineTo(6,-76);ctx.quadraticCurveTo(7,-38,12,0);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#2b190e';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(-4,-52);ctx.lineTo(-22,-72);ctx.moveTo(4,-58);ctx.lineTo(24,-76);ctx.stroke();
+  ctx.strokeStyle='#090b10';ctx.lineWidth=2.2;
+  ctx.fillStyle=q.cap;
+  ctx.beginPath();ctx.arc(-22,-76,22,0,Math.PI*2);ctx.arc(24,-80,21,0,Math.PI*2);ctx.arc(0,-94,32,0,Math.PI*2);ctx.fill();ctx.stroke();
  }else if(q.id=='desert'||q.id=='bloodmire'||q.id=='kingsroad'){
   if(pr.k%2==0){
    ctx.fillStyle='#1d5928';
@@ -1278,21 +1290,72 @@ function drawRealmProp(q,pr,sx,sy){
   });
  }else if(q.id=='volcano'||q.id=='ashfall'){
   ctx.fillStyle='#140b0d';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-4,-72);ctx.lineTo(16,0);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#ff7b1a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-3,-10);ctx.lineTo(2,-45);ctx.stroke();
+  ctx.strokeStyle='#ff7b1a';ctx.lineWidth=2.5;beginPath();ctx.moveTo(-3,-10);ctx.lineTo(2,-45);ctx.stroke();
  }else if(q.id=='ocean'){
   ctx.fillStyle='#a83262';ctx.beginPath();ctx.arc(-10,-28,12,0,Math.PI*2);ctx.arc(8,-34,14,0,Math.PI*2);ctx.arc(0,-18,14,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#176e4e';ctx.fillRect(-18,-48,6,48);ctx.fillRect(14,-42,6,42);
  }else if(q.id=='haunted'||q.id=='darkroad'||q.id=='dreadspire'||q.id=='forgotten'||q.id=='outskirts'||q.id=='florennum'){
-  ctx.strokeStyle='#090712';ctx.lineWidth=7;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-66);ctx.moveTo(0,-42);ctx.lineTo(-24,-64);ctx.moveTo(0,-50);ctx.lineTo(22,-72);ctx.stroke();
+  ctx.strokeStyle='#090712';ctx.lineWidth=7.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-72);ctx.moveTo(0,-44);ctx.lineTo(-26,-68);ctx.moveTo(0,-54);ctx.lineTo(24,-76);ctx.stroke();
  }else{
   ctx.fillStyle='#6b1ec2';ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(-2,-56);ctx.lineTo(12,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#b66eff';ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(16,-38);ctx.lineTo(24,0);ctx.closePath();ctx.fill();ctx.stroke();
  }
  ctx.restore();
 }
+// ===== WEATHER-MATCHED GROUND / LAND RENDERER =====
+function drawWeatherLand(q,f,x0,x1,y0,h){
+ const w=x1-x0;
+ if(w<=0)return;
+ ctx.fillStyle=q.c;
+ ctx.fillRect(x0,y0,w,h);
+ // Sub-surface land layers according to realm & weather
+ if(q.id=='desert'){
+  ctx.fillStyle='#42260d';
+  ctx.fillRect(x0,y0+16,w,Math.max(0,h-16));
+  ctx.fillStyle='#b57c38';
+  ctx.fillRect(x0-2,y0-2,w+4,11);
+ }else if(q.id=='ice'){
+  ctx.fillStyle='#1c2d42';
+  ctx.fillRect(x0,y0+18,w,Math.max(0,h-18));
+  ctx.fillStyle='#c4ebff';
+  ctx.fillRect(x0-2,y0-3,w+4,12);
+  // Hanging icicles along ledge
+  ctx.fillStyle='#8fd5f5';
+  for(let ix=x0+14;ix<x1-10;ix+=28){
+   ctx.beginPath();ctx.moveTo(ix-5,y0+9);ctx.lineTo(ix,y0+22);ctx.lineTo(ix+5,y0+9);ctx.closePath();ctx.fill();
+  }
+ }else if(q.id=='volcano'||q.id=='ashfall'){
+  ctx.fillStyle='#120709';
+  ctx.fillRect(x0,y0+15,w,Math.max(0,h-15));
+  ctx.fillStyle=q.cap;
+  ctx.fillRect(x0-2,y0-2,w+4,9);
+  // Glowing magma crack veins inside lower ground
+  ctx.strokeStyle='#ff6a1a';ctx.lineWidth=2.4;
+  for(let gx=x0+24;gx<x1-20;gx+=68){
+   ctx.beginPath();ctx.moveTo(gx,y0+28);ctx.lineTo(gx+14,y0+44);ctx.lineTo(gx+4,y0+62);ctx.stroke();
+  }
+ }else if(q.id=='ocean'){
+  ctx.fillStyle='#091d26';
+  ctx.fillRect(x0,y0+14,w,Math.max(0,h-14));
+  ctx.fillStyle='#2c9487';
+  ctx.fillRect(x0-2,y0-2,w+4,9);
+ }else if(q.id=='sky'){
+  ctx.fillStyle='#291b10';
+  ctx.fillRect(x0,y0+12,w,Math.max(0,h-12));
+  ctx.fillStyle='#46a35a';
+  ctx.fillRect(x0-2,y0-3,w+4,11);
+ }else{
+  // Forest / Dark / Haunted / Ruins earthy soil & top crust
+  ctx.fillStyle='rgba(0,0,0,0.28)';
+  ctx.fillRect(x0,y0+18,w,Math.max(0,h-18));
+  ctx.fillStyle=q.cap;
+  ctx.fillRect(x0-2,y0-2,w+4,9);
+ }
+ ctx.strokeStyle='#0a0d12';ctx.lineWidth=2.2;
+ ctx.strokeRect(x0,y0,w,h);
+}
 // ===== LOCKED HERO — Swordigo style =====
-// Standing (idle): sword FORWARD. Running (run): one hand FORWARD, sword hand BACK pointing BEHIND.
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
  ctx.save();
  ctx.translate(sx,sy);
@@ -1557,7 +1620,6 @@ function draw(){
   const roomW=rx1-rx0,roomH=ryFloor-ryTop;
   ctx.fillStyle='#16101f';ctx.fillRect(rx0,ryTop,roomW,roomH);
   ctx.strokeStyle='#362645';ctx.lineWidth=4;ctx.strokeRect(rx0,ryTop,roomW,roomH);
-  // Draw inside room stone pillar, vaulted alcove with blue potion & bedroll, and fireplace from assets_sheet.png
   if(envSheet){
    drawEnvCrop('roomAlcove',rx0+roomW*0.24,ryTop+roomH*0.14,roomW*0.42,roomH*0.86);
    drawEnvCrop('roomPillar',rx0+roomW*0.16,ryTop+roomH*0.12,roomW*0.12,roomH*0.88);
@@ -1604,7 +1666,7 @@ function draw(){
   drawRealmBackdrop(q,ppm,toSX,toSY);
   for(const a of ambient){
    a.x+=a.vx*0.016;a.y+=a.vy*0.016;
-   if(a.x>cx+32)a.x-=64;if(a.x<cx-32)a.x+=64;
+   if(a.x>cx+32)a.x-=64;if(a.x<-32)a.x+=64;
    if(a.y>16)a.y=-2;if(a.y<-2)a.y=16;
    const sx=toSX(a.x),sy=toSY(a.y);
    ctx.fillStyle=a.c;ctx.globalAlpha=0.55;
@@ -1614,16 +1676,17 @@ function draw(){
    ctx.fill();
   }
   ctx.globalAlpha=1;
+  // Back layer props (smaller/distant depth)
+  for(const pr of props){
+   if(pr.layer!==0)continue;
+   const sx=toSX(pr.x),sy=toSY(0);
+   if(sx<-140||sx>W+140)continue;
+   drawRealmProp(q,{...pr,s:pr.s*0.82},sx,sy);
+  }
   doors.forEach(d=>{
    const dx=toSX(d.x),dy=toSY(0);
-   if(d.roomIdx===1){
-    const drewTower=envSheet&&drawEnvCrop('stoneBlock',dx+48,dy-118,46,120);
-    if(!drewTower){
-     ctx.fillStyle='#4b5263';ctx.strokeStyle='#0b0d12';ctx.lineWidth=2.6;
-     ctx.fillRect(dx+46,dy-112,34,112);ctx.strokeRect(dx+46,dy-112,34,112);
-    }
-   }
-   const drewHouse=envSheet&&drawEnvCrop('house',dx-86,dy-136,172,140);
+   const hScale=(d.roomIdx===0)?1.0:0.88;
+   const drewHouse=envSheet&&drawEnvCrop('house',dx-86*hScale,dy-134*hScale,172*hScale,136*hScale);
    if(!drewHouse){
     ctx.fillStyle='#59524c';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
     ctx.fillRect(dx-44,dy-60,88,60);ctx.strokeRect(dx-44,dy-60,88,60);
@@ -1631,25 +1694,27 @@ function draw(){
     ctx.fillStyle='#1f1006';ctx.fillRect(dx-12,dy-36,24,36);ctx.strokeRect(dx-12,dy-36,24,36);
     ctx.fillStyle='#ffae38';ctx.fillRect(dx-32,dy-42,14,14);ctx.fillRect(dx+18,dy-42,14,14);
    }
-   if(Math.abs(p.x-d.x)<4.5){
-    drawTapBadge(dx,dy-(drewHouse?144:110),'Tap to Enter');
-   }else{
-    ctx.fillStyle='#aef7ff';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('HOUSE',dx,dy-(drewHouse?138:102));
+   if(Math.abs(p.x-d.x)<3.6){
+    drawTapBadge(dx,dy-(drewHouse?142*hScale:110),'Tap to Enter');
    }
   });
   if(shopSpot){
    const dx=toSX(shopSpot.x),dy=toSY(0);
-   const drewShop=envSheet&&drawEnvCrop('shopStall',dx-105,dy-118,210,122);
+   const drewShop=envSheet&&drawEnvCrop('shopStall',dx-96,dy-108,192,110);
    if(!drewShop){
     ctx.fillStyle='#332216';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
     ctx.fillRect(dx-48,dy-64,96,64);ctx.strokeRect(dx-48,dy-64,96,64);
     ctx.fillStyle='#154061';ctx.beginPath();ctx.moveTo(dx-58,dy-64);ctx.lineTo(dx,dy-102);ctx.lineTo(dx+58,dy-64);ctx.closePath();ctx.fill();ctx.stroke();
    }
-   drawTapBadge(dx,dy-(drewShop?124:86),'SHOP');
+   if(Math.abs(p.x-shopSpot.x)<3.6){
+    drawTapBadge(dx,dy-(drewShop?116:86),'Tap Shop');
+   }
   }
+  // Front layer props (varied sizes)
   for(const pr of props){
+   if(pr.layer===0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
-   if(sx<-120||sx>W+120)continue;
+   if(sx<-140||sx>W+140)continue;
    drawRealmProp(q,pr,sx,sy);
   }
   for(const rt of ropeTraps){
@@ -1675,9 +1740,7 @@ function draw(){
    const x0=toSX(f.a),x1=toSX(f.b),y0=toSY(f.y);
    if(x1<-40||x0>W+40)continue;
    const h=(f.y<=0&&q.id!='sky')?H-y0:22;
-   ctx.fillStyle=q.c;ctx.fillRect(x0,y0,x1-x0,h);
-   ctx.fillStyle=q.cap;ctx.fillRect(x0-2,y0-2,x1-x0+4,9);
-   ctx.strokeStyle='#0a0d12';ctx.lineWidth=2.2;ctx.strokeRect(x0,y0,x1-x0,h);
+   drawWeatherLand(q,f,x0,x1,y0,h);
   }
   for(const h of hz){
    const sx=toSX(h.x),sy=toSY(0);
