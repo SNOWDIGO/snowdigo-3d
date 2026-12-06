@@ -1180,12 +1180,70 @@ function upd(dt){
  }
 }
 
-// ===== PURE 2.5D CODED GRAPHICS =====
-function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
+// ===== AREA-WISE HOUSE & ENCLOSED INTERIOR GRAPHICS =====
+function getAreaHouseTheme(zIdx){
+ const realm=Z[zIdx]||Z[0];
+ const id=realm.id;
+ if(id==='darkroad'||id==='dreadspire'||id==='haunted'||id==='dark'){
+  return {
+   extWall:'#352a47',extBrickA:'#45375c',extBrickB:'#2c223b',
+   roofTop:'#3c215e',roofMid:'#26133d',roofBot:'#150924',
+   trim:'#7a52a8',lampGlow:'rgba(214,125,255,0.22)',
+   roomBg:'#161121',tileA:'#2b223d',tileB:'#211a30',tileHi:'rgba(215,175,255,0.11)',
+   floorPlank:'#3a2542',floorTrim:'#6e477a',rug:'#691c4a',accent:'#c47aff'
+  };
+ }
+ if(id==='bloodmire'||id==='volcano'||id==='ashfall'){
+  return {
+   extWall:'#472624',extBrickA:'#5c322f',extBrickB:'#381d1b',
+   roofTop:'#78261a',roofMid:'#4f160e',roofBot:'#2b0a06',
+   trim:'#b85328',lampGlow:'rgba(255,145,55,0.24)',
+   roomBg:'#211110',tileA:'#3d211f',tileB:'#2e1817',tileHi:'rgba(255,175,130,0.11)',
+   floorPlank:'#4a2417',floorTrim:'#8c4327',rug:'#7a1b24',accent:'#ff8838'
+  };
+ }
+ if(id==='desert'||id==='kingsroad'){
+  return {
+   extWall:'#6e4b2a',extBrickA:'#825933',extBrickB:'#593c21',
+   roofTop:'#9e5d24',roofMid:'#703e14',roofBot:'#422309',
+   trim:'#d49a48',lampGlow:'rgba(255,210,115,0.22)',
+   roomBg:'#261a0e',tileA:'#4a341e',tileB:'#382615',tileHi:'rgba(255,220,160,0.12)',
+   floorPlank:'#5c3818',floorTrim:'#a66b32',rug:'#872b22',accent:'#ffd259'
+  };
+ }
+ if(id==='ice'||id==='forgotten'||id==='outskirts'||id==='florennum'){
+  return {
+   extWall:'#3d4c63',extBrickA:'#4e607d',extBrickB:'#303c4f',
+   roofTop:'#2c5482',roofMid:'#1b3759',roofBot:'#0f2036',
+   trim:'#78a8d9',lampGlow:'rgba(145,220,255,0.20)',
+   roomBg:'#111a26',tileA:'#22334a',tileB:'#192638',tileHi:'rgba(170,225,255,0.12)',
+   floorPlank:'#3b322c',floorTrim:'#736256',rug:'#275973',accent:'#6ae8ff'
+  };
+ }
+ if(id==='ocean'||id==='blighted'||id==='wellcliff'||id==='sky'){
+  return {
+   extWall:'#2b4745',extBrickA:'#385c59',extBrickB:'#203635',
+   roofTop:'#1f6b5c',roofMid:'#13473d',roofBot:'#092923',
+   trim:'#58b89c',lampGlow:'rgba(120,255,210,0.20)',
+   roomBg:'#0d1c1b',tileA:'#1c3836',tileB:'#142928',tileHi:'rgba(140,255,220,0.11)',
+   floorPlank:'#3b3022',floorTrim:'#755f42',rug:'#1d6658',accent:'#5effc4'
+  };
+ }
+ return {
+  extWall:'#4a4b54',extBrickA:'#5c5d69',extBrickB:'#3b3c42',
+  roofTop:'#2c4269',roofMid:'#1b2a45',roofBot:'#0e1726',
+  trim:'#7d96bd',lampGlow:'rgba(255,205,120,0.20)',
+  roomBg:'#161412',tileA:'#332c27',tileB:'#26211d',tileHi:'rgba(255,235,205,0.10)',
+  floorPlank:'#5c3618',floorTrim:'#8c5327',rug:'#8c1f35',accent:'#38e8ff'
+ };
+}
+
+function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme){
  if(w<=0||h<=0)return;
+ const t=theme||getAreaHouseTheme(Z0);
  ctx.save();
  ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
- ctx.fillStyle=isInterior?'#1a1412':'#1f2024';
+ ctx.fillStyle=t.roomBg;
  ctx.fillRect(x0,y0,w,h);
  const rowH=24,colW=36;
  const startCol=Math.floor(x0/colW)*colW;
@@ -1193,11 +1251,11 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
   const shift=(rIdx%2)*(colW*0.5);
   for(let bx=startCol-colW+shift;bx<x0+w+colW;bx+=colW){
    const shade=((Math.abs(Math.floor(bx*0.13+rIdx*7))%3)-1)*10;
-   ctx.fillStyle=isInterior?'#332824':baseCol;
+   ctx.fillStyle=(rIdx+Math.floor(bx/colW))%2===0?t.tileA:t.tileB;
    ctx.beginPath();
    ctx.roundRect(bx+1.5,ry+1.5,colW-3,rowH-3,6);
    ctx.fill();
-   ctx.fillStyle='rgba(255,235,205,'+(0.09+shade*0.002)+')';
+   ctx.fillStyle=t.tileHi;
    ctx.beginPath();ctx.roundRect(bx+3,ry+2.5,colW-6,5,3);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,0.36)';
    ctx.beginPath();ctx.roundRect(bx+3,ry+rowH-6.5,colW-6,4,3);ctx.fill();
@@ -1219,28 +1277,29 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
 }
 
 function draw25DHouse(dx,dy,type){
+ const t=getAreaHouseTheme(Z0);
  ctx.save();ctx.translate(dx,dy);
  ctx.fillStyle='rgba(0,0,0,0.45)';
  ctx.beginPath();ctx.ellipse(0,2,88,12,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#4a4b52';ctx.strokeStyle='#0d1017';ctx.lineWidth=2.6;
+ ctx.fillStyle=t.extWall;ctx.strokeStyle='#0d1017';ctx.lineWidth=2.6;
  ctx.fillRect(-62,-76,124,76);
  for(let r=0;r<4;r++){
   for(let c=0;c<4;c++){
    const bx=-58+c*29+(r%2)*6,by=-72+r*18;
-   ctx.fillStyle=(r+c)%2===0?'#5a5b63':'#46474f';
+   ctx.fillStyle=(r+c)%2===0?t.extBrickA:t.extBrickB;
    ctx.beginPath();ctx.roundRect(bx,by,26,15,3);ctx.fill();
   }
  }
  ctx.strokeRect(-62,-76,124,76);
  ctx.fillStyle='#1f1108';ctx.fillRect(-18,-48,36,48);ctx.strokeRect(-18,-48,36,48);
- ctx.fillStyle='#3b200e';ctx.fillRect(-14,-44,28,44);
+ ctx.fillStyle=t.floorPlank;ctx.fillRect(-14,-44,28,44);
  ctx.fillStyle='#ffbe42';ctx.fillRect(28,-46,16,18);ctx.strokeRect(28,-46,16,18);
  ctx.strokeStyle='#241307';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(36,-46);ctx.lineTo(36,-28);ctx.moveTo(28,-37);ctx.lineTo(44,-37);ctx.stroke();
  const roofG=ctx.createLinearGradient(0,-136,0,-70);
- roofG.addColorStop(0,'#273654');
- roofG.addColorStop(0.55,'#19243b');
- roofG.addColorStop(1,'#0e1524');
+ roofG.addColorStop(0,t.roofTop);
+ roofG.addColorStop(0.55,t.roofMid);
+ roofG.addColorStop(1,t.roofBot);
  ctx.fillStyle=roofG;ctx.strokeStyle='#090d17';ctx.lineWidth=2.8;
  ctx.beginPath();
  ctx.moveTo(-78,-70);
@@ -1249,14 +1308,14 @@ function draw25DHouse(dx,dy,type){
  ctx.lineTo(78,-70);
  ctx.closePath();
  ctx.fill();ctx.stroke();
- ctx.strokeStyle='#394d75';ctx.lineWidth=3;
+ ctx.strokeStyle=t.trim;ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(-40,-128);ctx.lineTo(42,-128);ctx.stroke();
  ctx.strokeStyle='rgba(10,16,28,0.55)';ctx.lineWidth=1.8;
  [-112,-94,-78].forEach(ry=>{
   ctx.beginPath();ctx.moveTo(-66,ry);ctx.lineTo(66,ry);ctx.stroke();
  });
- ctx.fillStyle='#4a2c14';ctx.fillRect(68,-44,6,44);
- ctx.fillStyle='#734520';ctx.strokeStyle='#140902';ctx.lineWidth=2;
+ ctx.fillStyle=t.floorPlank;ctx.fillRect(68,-44,6,44);
+ ctx.fillStyle=t.floorTrim;ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(54,-62,34,22,4);ctx.fill();ctx.stroke();
  if(type==='healer'){
   ctx.fillStyle='#ff3b5c';
@@ -1372,12 +1431,13 @@ function drawShopkeeper(sx,sy,scale){
 }
 
 function drawWoodenPedestal(sx,sy,item){
+ const t=getAreaHouseTheme(Z0);
  ctx.save();ctx.translate(sx,sy);
  const pg=ctx.createLinearGradient(-16,0,16,0);
- pg.addColorStop(0,'#452610');pg.addColorStop(0.5,'#78451e');pg.addColorStop(1,'#361c0a');
+ pg.addColorStop(0,t.roomBg);pg.addColorStop(0.5,t.floorPlank);pg.addColorStop(1,'#140902');
  ctx.fillStyle=pg;ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.fillRect(-14,-44,28,44);ctx.strokeRect(-14,-44,28,44);
- ctx.fillStyle='#8c5327';ctx.fillRect(-18,-48,36,6);ctx.strokeRect(-18,-48,36,6);
+ ctx.fillStyle=t.floorTrim;ctx.fillRect(-18,-48,36,6);ctx.strokeRect(-18,-48,36,6);
  if(!item.bought){
   const bob=Math.sin(tt*3.5+item.x)*3;
   ctx.translate(0,-64+bob);
@@ -1404,82 +1464,70 @@ function drawWoodenPedestal(sx,sy,item){
 }
 
 function drawInteriorScene(ppm,toSX,toSY){
+ const t=getAreaHouseTheme(Z0);
  const isHealer=insideType==='healer';
- const roomMinWX=isHealer?-7.6:-8.8;
- const roomMaxWX=isHealer?6.2:9.8;
- const rx0=toSX(roomMinWX),rx1=toSX(roomMaxWX);
- const roomW=Math.max(80,rx1-rx0);
  const floor0=toSY(0);
- const ceilY=Math.max(36,floor0-ppm*5.2);
+ const ceilY=Math.max(44,floor0-ppm*5.2);
 
- // Outer dark room frame so it never feels open to outside sky
- ctx.fillStyle='#090b10';
- ctx.fillRect(0,0,W,H);
-
- // Enclosed room back wall
- drawCobblestoneWall(rx0,ceilY,roomW,H-ceilY,'#332824',null,true);
+ // Full-screen enclosed interior back wall with tiles/bricks (zero outside sky visible)
+ drawCobblestoneWall(0,0,W,H,t.tileA,null,t);
 
  // Warm interior lamp glow
- const warmG=ctx.createRadialGradient((rx0+rx1)*0.5,(ceilY+floor0)*0.45,10,(rx0+rx1)*0.5,(ceilY+floor0)*0.45,roomW*0.52);
- warmG.addColorStop(0,isHealer?'rgba(255,195,180,0.18)':'rgba(255,205,120,0.20)');
- warmG.addColorStop(1,'rgba(0,0,0,0)');
+ const warmG=ctx.createRadialGradient(W*0.5,(ceilY+floor0)*0.45,10,W*0.5,(ceilY+floor0)*0.45,Math.max(W,H)*0.55);
+ warmG.addColorStop(0,t.lampGlow);
+ warmG.addColorStop(1,'rgba(0,0,0,0.42)');
  ctx.fillStyle=warmG;
- ctx.fillRect(rx0,ceilY,roomW,floor0-ceilY);
+ ctx.fillRect(0,0,W,H);
 
  // Back wall shelves & decor
  const shelfY=ceilY+ppm*1.45;
- ctx.fillStyle='#5c3618';ctx.strokeStyle='#1a0d04';ctx.lineWidth=2.2;
- ctx.fillRect(rx0+28,shelfY,roomW-56,11);ctx.strokeRect(rx0+28,shelfY,roomW-56,11);
- for(let j=0;j<5;j++){
-  const jx=rx0+64+j*((roomW-128)/4);
-  if(jx<rx0+36||jx>rx1-36)continue;
-  ctx.fillStyle=isHealer?(j%2===0?'#ff5c7c':'#58e8b0'):(j%2===0?'#ff9e2c':'#42c8ff');
+ ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#140902';ctx.lineWidth=2.2;
+ ctx.fillRect(36,shelfY,W-72,11);ctx.strokeRect(36,shelfY,W-72,11);
+ for(let j=0;j<6;j++){
+  const jx=84+j*((W-168)/5);
+  ctx.fillStyle=j%2===0?t.accent:'#ff6b8b';
   ctx.beginPath();ctx.roundRect(jx-7,shelfY-16,14,16,4);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#8c5327';ctx.fillRect(jx-4,shelfY-20,8,4);
+  ctx.fillStyle=t.floorTrim;ctx.fillRect(jx-4,shelfY-20,8,4);
  }
 
- // Ceiling timber beam & pitched inner roof cap
- ctx.fillStyle='#3d220e';ctx.strokeStyle='#120802';ctx.lineWidth=2.6;
- ctx.fillRect(rx0-14,ceilY-18,roomW+28,22);ctx.strokeRect(rx0-14,ceilY-18,roomW+28,22);
- ctx.fillStyle='#1b2436';
- ctx.beginPath();
- ctx.moveTo(rx0-24,ceilY-16);
- ctx.lineTo((rx0+rx1)*0.5,ceilY-54);
- ctx.lineTo(rx1+24,ceilY-16);
- ctx.closePath();
- ctx.fill();ctx.stroke();
+ // Full-width ceiling roof cap & timber beam
+ ctx.fillStyle=t.roofMid;ctx.strokeStyle='#090d17';ctx.lineWidth=2.6;
+ ctx.fillRect(0,0,W,ceilY);ctx.strokeRect(0,0,W,ceilY);
+ ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#120802';ctx.lineWidth=2.6;
+ ctx.fillRect(0,ceilY-14,W,20);ctx.strokeRect(0,ceilY-14,W,20);
 
- // Left & right enclosing walls
- ctx.fillStyle='#2b2226';ctx.strokeStyle='#0d0b0e';ctx.lineWidth=2.6;
- ctx.fillRect(rx0-22,ceilY-16,22,H-ceilY+16);ctx.strokeRect(rx0-22,ceilY-16,22,H-ceilY+16);
- ctx.fillRect(rx1,ceilY-16,22,H-ceilY+16);ctx.strokeRect(rx1,ceilY-16,22,H-ceilY+16);
+ // Left & right enclosing side walls
+ const sideW=Math.max(24,Math.min(72,W*0.045));
+ ctx.fillStyle=t.extWall;ctx.strokeStyle='#0b0a0d';ctx.lineWidth=2.6;
+ ctx.fillRect(0,0,sideW,H);ctx.strokeRect(0,0,sideW,H);
+ ctx.fillRect(W-sideW,0,sideW,H);ctx.strokeRect(W-sideW,0,sideW,H);
 
  // Hanging lanterns along ceiling
  const lanternXs=isHealer?[-4.8,-0.8,2.6]:[-6.0,-1.5,3.2,7.2];
  lanternXs.forEach(lxPos=>{
   const sx=toSX(lxPos);
-  ctx.strokeStyle='#241408';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(sx,ceilY+4);ctx.lineTo(sx,ceilY+28);ctx.stroke();
-  const lg=ctx.createRadialGradient(sx,ceilY+36,2,sx,ceilY+36,44);
-  lg.addColorStop(0,'rgba(255,220,120,0.85)');
-  lg.addColorStop(0.55,'rgba(255,145,35,0.25)');
-  lg.addColorStop(1,'rgba(255,145,35,0)');
-  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(sx,ceilY+36,44,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#1c0f06';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(sx,ceilY+6);ctx.lineTo(sx,ceilY+30);ctx.stroke();
+  const lg=ctx.createRadialGradient(sx,ceilY+38,2,sx,ceilY+38,46);
+  lg.addColorStop(0,'rgba(255,225,130,0.88)');
+  lg.addColorStop(0.55,'rgba(255,150,40,0.24)');
+  lg.addColorStop(1,'rgba(255,150,40,0)');
+  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(sx,ceilY+38,46,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#ffbe3b';ctx.strokeStyle='#2b1706';ctx.lineWidth=1.8;
-  ctx.beginPath();ctx.roundRect(sx-6,ceilY+27,12,15,4);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(sx-6,ceilY+29,12,15,4);ctx.fill();ctx.stroke();
  });
 
  if(isHealer){
-  const xL0=toSX(-7.5),xMid=toSX(-0.8),xR1=toSX(6.2),yUpper=toSY(1.0);
-  drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,'#47454d',null,false);
-  ctx.fillStyle='#6b4222';ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
-  ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
-  ctx.fillStyle='#6b4222';ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
-  drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,'#47454d',null,false);
+  const xL0=0,xMid=toSX(-0.8),xR1=W,yUpper=toSY(1.0);
+  drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,t.extBrickA,null,t);
+  ctx.fillStyle=t.floorPlank;ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
+  ctx.fillStyle=t.rug;ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
+  ctx.fillStyle=t.floorPlank;ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
+  drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,t.extBrickA,null,t);
 
   // Healer counter table
   const tblX=toSX(1.3),tblW=ppm*1.35;
-  ctx.fillStyle='#5c3618';ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
+  ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
   ctx.fillRect(tblX,floor0-26,tblW,26);ctx.strokeRect(tblX,floor0-26,tblW,26);
 
   const dx=toSX(-5.6),dy=yUpper;
@@ -1491,16 +1539,16 @@ function drawInteriorScene(ppm,toSX,toSY){
   drawFemaleHealer(hx,hy,ppm*1.32);
   if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-ppm*1.35,healerSpeech);
  }else{
-  const x0=toSX(-8.5),x1=toSX(9.5);
-  ctx.fillStyle='#6b4222';ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
-  drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,'#47454d',null,false);
+  const x0=0,x1=W;
+  ctx.fillStyle=t.floorPlank;ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
+  drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,t.extBrickA,null,t);
   [-4.5,1.8,6.5].forEach(rx=>{
-   ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
+   ctx.fillStyle=t.rug;ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
   });
 
   // Shop counter behind shopkeeper
   const cntX=toSX(-4.8),cntW=ppm*2.1;
-  ctx.fillStyle='#633a1a';ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
+  ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
   ctx.fillRect(cntX,floor0-28,cntW,28);ctx.strokeRect(cntX,floor0-28,cntW,28);
 
   const dx=toSX(-6.8);
@@ -1759,12 +1807,12 @@ function draw(){
  const ppm=getPpm();
  const toSX=wx=>W*0.5+(wx-cx)*ppm+kx;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm+ky;
- const sg=ctx.createLinearGradient(0,0,0,H);
- sg.addColorStop(0,q.sky[0]);sg.addColorStop(.55,q.sky[1]);sg.addColorStop(1,q.sky[2]);
- ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
  if(insideType){
   drawInteriorScene(ppm,toSX,toSY);
  }else{
+  const sg=ctx.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,q.sky[0]);sg.addColorStop(.55,q.sky[1]);sg.addColorStop(1,q.sky[2]);
+  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
   drawRealmBackdrop(q,ppm,toSX,toSY);
   for(const a of ambient){
    a.x+=a.vx*0.016;a.y+=a.vy*0.016;
@@ -1809,7 +1857,7 @@ function draw(){
    const x0=toSX(f.a),x1=toSX(f.b),y0=toSY(f.y);
    if(x1<-40||x0>W+40)continue;
    const h=(f.y<=0&&q.id!='sky')?H-y0:24;
-   drawCobblestoneWall(x0,y0,x1-x0,h,q.c,q.cap,false);
+   drawCobblestoneWall(x0,y0,x1-x0,h,q.c,q.cap,null);
   }
   for(const h of hz){
    const sx=toSX(h.x),sy=toSY(0);
