@@ -427,6 +427,8 @@ const Z=[
  {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & beat Sky Archon.',w:'Shards',k:4,e:7,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#4a3b2c',cap:'#3a8a4c',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
  {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
+// Store & Healer houses appear only at 4 realm locations
+const SANCTUARY_REALMS=new Set([0,4,9,15]);
 let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambient;
 let insideType=null,roomPlatforms=[],storeItems=[],healerSpeech='',healerSpeechTimer=0,keeperSpeech='',keeperSpeechTimer=0;
 let Z0=0,col=0,coins=150,potions=1,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
@@ -602,10 +604,10 @@ mapCv.addEventListener('pointerdown',e=>{
 });
 function getPpm(){
  if(insideType){
-  const spanWorldX=insideType==='healer'?12.6:19.5;
+  const spanWorldX=insideType==='healer'?11.2:14.2;
   const fitX=W/spanWorldX;
-  const fitY=H/6.4;
-  return Math.max(fitX,fitY)*0.86*camZoomMul;
+  const fitY=H/5.8;
+  return Math.max(fitX,fitY)*0.92*camZoomMul;
  }
  return Math.min(W,H)*0.072*camZoomMul;
 }
@@ -715,15 +717,17 @@ function load(z){
   const w=gs.length==0?21:6.5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
   gs.push(g);pl.push({a:g.a,b:g.b,y:0});
   for(let c=g.a+w/2;c<g.b-3&&w>6;c+=8.5){
-   if(Math.abs(c-2.2)<4.2||Math.abs(c-10.4)<4.2)continue;
+   if(SANCTUARY_REALMS.has(z)&&(Math.abs(c-2.2)<4.2||Math.abs(c-10.4)<4.2))continue;
    const y=2.5+rn()*1.3;pl.push({a:c-1.6,b:c+1.6,y});g.fp=y;g.fx=c;
   }
   x+=w+2.1+rn()*1.1;
  }
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
- doors.push({x:2.2,y:0,type:'healer',title:'Healer House'});
- doors.push({x:10.4,y:0,type:'store',title:'Marketplace Store'});
+ if(SANCTUARY_REALMS.has(z)){
+  doors.push({x:2.2,y:0,type:'healer',title:'Healer House'});
+  doors.push({x:10.4,y:0,type:'store',title:'Marketplace Store'});
+ }
  for(let i=0;i<gs.length-1;i++){
   const gapMid=(gs[i].b+gs[i+1].a)*0.5;
   const ropeY=1.25+(i%2)*0.45;
@@ -732,7 +736,7 @@ function load(z){
  gs.concat([AR]).forEach(g=>{
   for(let i=0,c=3+Math.floor(rn()*2);i<c;i++){
    const px=g.a+1.4+rn()*(g.b-g.a-2.8);
-   if(Math.abs(px-2.2)<3.8||Math.abs(px-10.4)<3.8)continue;
+   if(SANCTUARY_REALMS.has(z)&&(Math.abs(px-2.2)<3.8||Math.abs(px-10.4)<3.8))continue;
    const scaleBand=0.72+rn()*0.68;
    props.push({x:px,s:scaleBand,k:Math.floor(rn()*4),layer:i%2});
   }
@@ -770,12 +774,12 @@ let lastDoorX=2.2;
 function enterRoom(type,doorX){
  insideType=type||'healer';
  lastDoorX=doorX||2.2;
- camZoomMul=insideType==='store'?0.88:1.0;
+ camZoomMul=insideType==='store'?0.95:1.02;
  pj=[];fx=[];
  if(insideType==='healer'){
   roomPlatforms=[
-   {a:-7.2,b:-0.8,y:1.0},
-   {a:-0.8,b:5.8,y:0.0}
+   {a:-6.6,b:-0.8,y:1.0},
+   {a:-0.8,b:6.2,y:0.0}
   ];
   p.x=-4.4;p.y=1.0;p.vx=0;p.vy=0;p.g=1;p.sx=-4.4;flipTimer=0;
   healerSpeech=p.hp<p.mhp?"You're injured. I can help you.":"Welcome! Come see me if you get hurt.";
@@ -783,7 +787,7 @@ function enterRoom(type,doorX){
   banner('Healer of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
  }else{
   roomPlatforms=[
-   {a:-8.5,b:9.5,y:0.0}
+   {a:-7.6,b:9.4,y:0.0}
   ];
   storeItems=[
    {id:'pot1',name:'Healing Potion',cost:15,x:0.5,bought:false,type:'potion'},
@@ -791,7 +795,7 @@ function enterRoom(type,doorX){
    {id:'pot3',name:'Greater Elixir',cost:25,x:5.8,bought:false,type:'elixir'},
    {id:'trinket',name:'Trinket of Fire',cost:45,x:8.2,bought:false,type:'trinket'}
   ];
-  p.x=-6.2;p.y=0;p.vx=0;p.vy=0;p.g=1;p.sx=-6.2;flipTimer=0;
+  p.x=-5.6;p.y=0;p.vx=0;p.vy=0;p.g=1;p.sx=-5.6;flipTimer=0;
   keeperSpeech="Welcome! Tap any potion or trinket pedestal to buy.";
   keeperSpeechTimer=4.5;
   banner('Marketplace of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
@@ -857,8 +861,8 @@ function usePotion(){
 }
 function tryEnter(){
  if(insideType){
-  const exitMinX=insideType==='healer'?-6.8:-8.0;
-  if(p.x<=exitMinX+0.5){exitRoom();return}
+  const exitMinX=insideType==='healer'?-6.4:-7.4;
+  if(p.x<=exitMinX+0.4){exitRoom();return}
   if(insideType==='store'){
    for(const item of storeItems){
     if(Math.abs(p.x-item.x)<1.3){buyStoreItem(item);return}
@@ -984,7 +988,7 @@ function upd(dt){
  const nd=nearestEnemyDist();
  if(nearMode){if(nd>ZOOM_OUT_D)nearMode=false}
  else{if(nd<ZOOM_IN_D)nearMode=true}
- const targetZoom=insideType?(insideType==='store'?0.88:1.0):(nearMode?ZOOM_NEAR:ZOOM_FAR);
+ const targetZoom=insideType?(insideType==='store'?0.95:1.02):(nearMode?ZOOM_NEAR:ZOOM_FAR);
  camZoomMul+=(targetZoom-camZoomMul)*Math.min(1,dt*3.2);
  const l=T.l||K.ArrowLeft||K.KeyA;
  const r=T.r||K.ArrowRight||K.KeyD;
@@ -1035,8 +1039,8 @@ function upd(dt){
  if(!jh&&p.vy>4.5&&!floatMode)p.vy-=82*dt;
  const py=p.y,wg=p.g;
  p.vy=Math.max(-(floatMode?8:28),p.vy-grav*dt);
- const minX=insideType==='healer'?-6.8:(insideType==='store'?-8.0:-4.5);
- const maxX=insideType==='healer'?5.3:(insideType==='store'?9.0:AR.b-.5);
+ const minX=insideType==='healer'?-6.4:(insideType==='store'?-7.4:-4.5);
+ const maxX=insideType==='healer'?5.8:(insideType==='store'?9.0:AR.b-.5);
  p.x=Math.max(minX,Math.min(maxX,p.x+p.vx*dt));
  p.y+=p.vy*dt;p.g=0;p.gy=-99;
  if(insideType){
@@ -1049,7 +1053,7 @@ function upd(dt){
     p.y=f.y;p.vy=0;p.g=1;p.coy=.11;p.j=0;flipTimer=0;
    }
   }
-  if(p.x<=minX+0.25){
+  if(p.x<=minX+0.12){
    exitRoom();
    return;
   }
@@ -1726,73 +1730,106 @@ function drawWoodenPedestal(sx,sy,item){
 
 function drawInteriorScene(ppm,toSX,toSY){
  const t=getAreaHouseTheme(Z0);
- const mode=getHouseStyleMode(Z0,insideType);
  const isHealer=insideType==='healer';
  const floor0=toSY(0);
- const ceilY=Math.max(48,floor0-ppm*4.2);
+ const ceilY=Math.max(46,floor0-ppm*4.3);
  const charScale=ppm*0.92;
+ const leftWallX=isHealer?toSX(-6.6):toSX(-7.6);
+ const rightWallX=isHealer?toSX(6.2):toSX(9.4);
+ const roomW=Math.max(120,rightWallX-leftWallX);
 
- drawCobblestoneWall(0,0,W,H,t.tileA,null,t);
-
- const warmG=ctx.createRadialGradient(W*0.5,(ceilY+floor0)*0.45,10,W*0.5,(ceilY+floor0)*0.45,Math.max(W,H)*0.58);
- warmG.addColorStop(0,t.lampGlow);
- warmG.addColorStop(1,'rgba(0,0,0,0.34)');
- ctx.fillStyle=warmG;
+ // Enclosed dark outer room shell so it never looks open
+ ctx.fillStyle='#080a10';
  ctx.fillRect(0,0,W,H);
 
- const artX=W*0.5,artY=ceilY+ppm*0.95;
+ // Distinct inner back-wall design for Healer vs Store and per realm theme
+ drawCobblestoneWall(leftWallX,ceilY,roomW,Math.max(40,floor0-ceilY),t.tileA,null,t);
+
+ // Decorative wall panels / arches so each room has clear architectural depth
+ const panelCount=isHealer?3:4;
+ const panelGap=roomW/(panelCount+1);
+ for(let i=1;i<=panelCount;i++){
+  const px=leftWallX+i*panelGap;
+  ctx.strokeStyle=t.floorTrim;ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.roundRect(px-28,ceilY+26,56,Math.max(48,floor0-ceilY-78),isHealer?[28,28,6,6]:[8,8,6,6]);
+  ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,0.22)';
+  ctx.fill();
+ }
+
+ // Wainscoting / lower wall band inside the room
+ const wainscotH=Math.min(44,(floor0-ceilY)*0.34);
+ ctx.fillStyle=isHealer?t.woodDark:t.clothA;
+ ctx.globalAlpha=0.52;
+ ctx.fillRect(leftWallX,floor0-wainscotH,roomW,wainscotH);
+ ctx.globalAlpha=1;
+ ctx.fillStyle=t.floorTrim;
+ ctx.fillRect(leftWallX,floor0-wainscotH,roomW,4);
+
+ // Warm interior lamp light
+ const warmG=ctx.createRadialGradient(W*0.5,(ceilY+floor0)*0.45,10,W*0.5,(ceilY+floor0)*0.45,Math.max(W,H)*0.6);
+ warmG.addColorStop(0,t.lampGlow);
+ warmG.addColorStop(1,'rgba(0,0,0,0.42)');
+ ctx.fillStyle=warmG;
+ ctx.fillRect(leftWallX,ceilY,roomW,floor0-ceilY);
+
+ // Left Exit Doorway marker
+ ctx.fillStyle='#140b06';ctx.strokeStyle='#ffd23a';ctx.lineWidth=2.2;
+ ctx.beginPath();ctx.roundRect(leftWallX+8,floor0-68,34,68,[12,12,0,0]);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffe5a3';ctx.font='bold 9px Georgia,serif';ctx.textAlign='center';
+ ctx.fillText('← EXIT',leftWallX+25,floor0-76);
+
+ // Wall painting & shelf
+ const artX=toSX(isHealer?-0.4:0.8),artY=ceilY+46;
  ctx.fillStyle=t.woodDark;ctx.strokeStyle='#ffd23a';ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(artX-44,artY-22,88,44,6);ctx.fill();ctx.stroke();
- const artG=ctx.createLinearGradient(artX-40,artY-18,artX+40,artY+18);
- artG.addColorStop(0,'#ff6b8b');artG.addColorStop(0.5,'#ffd23a');artG.addColorStop(1,'#38e8ff');
+ ctx.beginPath();ctx.roundRect(artX-40,artY-18,80,36,6);ctx.fill();ctx.stroke();
+ const artG=ctx.createLinearGradient(artX-36,artY-15,artX+36,artY+15);
+ artG.addColorStop(0,isHealer?'#ff6b8b':'#38e8ff');
+ artG.addColorStop(0.5,'#ffd23a');
+ artG.addColorStop(1,isHealer?'#c47aff':'#ff8838');
  ctx.fillStyle=artG;
- ctx.fillRect(artX-40,artY-18,80,36);
+ ctx.fillRect(artX-36,artY-15,72,30);
 
- const shelfY=ceilY+ppm*1.45;
- ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#140902';ctx.lineWidth=2.2;
- ctx.fillRect(28,shelfY,W-56,11);ctx.strokeRect(28,shelfY,W-56,11);
+ const shelfY=ceilY+86;
+ ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#140902';ctx.lineWidth=2;
+ ctx.fillRect(leftWallX+52,shelfY,roomW-104,9);ctx.strokeRect(leftWallX+52,shelfY,roomW-104,9);
  const jarColors=['#ff4757','#38e8ff','#ffa502','#2ed573','#ff6b81','#a55eea'];
- for(let j=0;j<6;j++){
-  const jx=76+j*((W-152)/5);
-  ctx.fillStyle=jarColors[j%jarColors.length];
-  ctx.beginPath();ctx.roundRect(jx-7,shelfY-16,14,16,4);ctx.fill();ctx.stroke();
-  ctx.fillStyle=t.floorTrim;ctx.fillRect(jx-4,shelfY-20,8,4);
+ for(let j=0;j<5;j++){
+  const jx=leftWallX+85+j*((roomW-170)/4);
+  ctx.fillStyle=jarColors[(j+(isHealer?0:2))%jarColors.length];
+  ctx.beginPath();ctx.roundRect(jx-6,shelfY-14,12,14,3);ctx.fill();ctx.stroke();
  }
 
- ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
- ctx.fillRect(0,ceilY-12,W,18);ctx.strokeRect(0,ceilY-12,W,18);
- for(let bx=40;bx<W;bx+=130){
-  ctx.fillStyle=mode==='wood'?t.woodDark:t.roomBg;
-  ctx.fillRect(bx,0,18,ceilY-12);ctx.strokeRect(bx,0,18,ceilY-12);
- }
+ // Ceiling beam & enclosed left/right walls
+ ctx.fillStyle=t.woodDark;ctx.strokeStyle='#09070a';ctx.lineWidth=2.5;
+ ctx.fillRect(leftWallX-10,ceilY-14,roomW+20,16);ctx.strokeRect(leftWallX-10,ceilY-14,roomW+20,16);
+ ctx.fillStyle=t.woodLight;
+ ctx.fillRect(leftWallX-18,ceilY-14,18,H-ceilY);ctx.strokeRect(leftWallX-18,ceilY-14,18,H-ceilY);
+ ctx.fillRect(rightWallX,ceilY-14,18,H-ceilY);ctx.strokeRect(rightWallX,ceilY-14,18,H-ceilY);
 
- const sideW=Math.max(22,Math.min(64,W*0.04));
- ctx.fillStyle=mode==='wood'?t.woodLight:t.extWall;
- ctx.strokeStyle='#0b0a0d';ctx.lineWidth=2.5;
- ctx.fillRect(0,0,sideW,H);ctx.strokeRect(0,0,sideW,H);
- ctx.fillRect(W-sideW,0,sideW,H);ctx.strokeRect(W-sideW,0,sideW,H);
-
- const lanternXs=isHealer?[-4.8,-0.8,2.6]:[-6.5,-2.0,2.5,7.2];
+ // Hanging lanterns
+ const lanternXs=isHealer?[-4.8,-0.8,2.6]:[-5.8,-1.8,2.5,7.2];
  lanternXs.forEach(lxPos=>{
   const sx=toSX(lxPos);
   ctx.strokeStyle='#1c0f06';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(sx,ceilY+6);ctx.lineTo(sx,ceilY+30);ctx.stroke();
-  const lg=ctx.createRadialGradient(sx,ceilY+38,2,sx,ceilY+38,46);
-  lg.addColorStop(0,'rgba(255,225,130,0.88)');
-  lg.addColorStop(0.55,'rgba(255,150,40,0.24)');
+  ctx.beginPath();ctx.moveTo(sx,ceilY+2);ctx.lineTo(sx,ceilY+24);ctx.stroke();
+  const lg=ctx.createRadialGradient(sx,ceilY+32,2,sx,ceilY+32,42);
+  lg.addColorStop(0,'rgba(255,225,130,0.85)');
+  lg.addColorStop(0.55,'rgba(255,150,40,0.22)');
   lg.addColorStop(1,'rgba(255,150,40,0)');
-  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(sx,ceilY+38,46,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(sx,ceilY+32,42,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#ffbe3b';ctx.strokeStyle='#2b1706';ctx.lineWidth=1.8;
-  ctx.beginPath();ctx.roundRect(sx-6,ceilY+29,12,15,4);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(sx-5.5,ceilY+23,11,14,4);ctx.fill();ctx.stroke();
  });
 
  if(isHealer){
-  const xL0=0,xMid=toSX(-0.8),xR1=W,yUpper=toSY(1.0);
-  drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,t.extBrickA,null,t);
-  ctx.fillStyle=t.floorPlank;ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
+  const xMid=toSX(-0.8),yUpper=toSY(1.0);
+  drawCobblestoneWall(leftWallX,yUpper+12,Math.max(10,xMid-leftWallX),Math.max(20,H-yUpper),t.extBrickA,null,t);
+  ctx.fillStyle=t.floorPlank;ctx.fillRect(leftWallX,yUpper,Math.max(10,xMid-leftWallX),14);ctx.strokeRect(leftWallX,yUpper,Math.max(10,xMid-leftWallX),14);
   ctx.fillStyle=t.rug;ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
-  ctx.fillStyle=t.floorPlank;ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
-  drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,t.extBrickA,null,t);
+  ctx.fillStyle=t.floorPlank;ctx.fillRect(xMid,floor0,Math.max(10,rightWallX-xMid),14);ctx.strokeRect(xMid,floor0,Math.max(10,rightWallX-xMid),14);
+  drawCobblestoneWall(xMid,floor0+14,Math.max(10,rightWallX-xMid),Math.max(20,H-floor0),t.extBrickA,null,t);
 
   drawRoomBed(toSX(-2.5),yUpper,t);
   drawRoomChairAndTable(toSX(0.7),floor0,t);
@@ -1803,16 +1840,15 @@ function drawInteriorScene(ppm,toSX,toSY){
   drawFemaleHealer(hx,hy,charScale);
   if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-charScale*1.1,healerSpeech);
  }else{
-  const x0=0,x1=W;
-  ctx.fillStyle=t.floorPlank;ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
-  drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,t.extBrickA,null,t);
-  [-5.2,0.5,5.8].forEach(rx=>{
-   ctx.fillStyle=t.rug;ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
+  ctx.fillStyle=t.floorPlank;ctx.fillRect(leftWallX,floor0,roomW,14);ctx.strokeRect(leftWallX,floor0,roomW,14);
+  drawCobblestoneWall(leftWallX,floor0+14,roomW,Math.max(20,H-floor0),t.extBrickA,null,t);
+  [-4.6,0.5,5.8].forEach(rx=>{
+   ctx.fillStyle=t.rug;ctx.fillRect(toSX(rx),floor0-3,ppm*2.6,5);
   });
 
   drawRoomBookshelf(toSX(-1.6),floor0,t);
-  drawStoreCounter(toSX(-5.5),floor0,t);
-  drawRoomCrate(toSX(9.2),floor0,26,t);
+  drawStoreCounter(toSX(-5.4),floor0,t);
+  drawRoomCrate(toSX(9.0),floor0,26,t);
   drawRoomJar(toSX(1.85),floor0,'#38e8ff',t);
   drawRoomJar(toSX(4.5),floor0,'#ffa502',t);
   drawRoomTV(toSX(7.1),floor0,t);
@@ -2061,8 +2097,8 @@ function draw(){
  const q=Z[Z0],sp=Math.min(1,Math.abs(p.vx)/p.spd),air=!p.g,ph=tt*(13+sp*6);
  shk=Math.max(0,shk-0.016);
  const kx=shk>0.01?(Math.random()-.5)*shk*24:0,ky=shk>0.01?(Math.random()-.5)*shk*24:0;
- const rawTargetX=insideType?(insideType==='healer'?Math.max(-3.6,Math.min(2.2,p.x*0.55-0.4)):Math.max(-3.8,Math.min(5.2,p.x*0.62+0.6))):(p.x+p.f*2.6);
- const rawTargetY=insideType?(1.2+Math.max(0,p.y)*0.32):(Math.max(p.y,0)*.45+2.0);
+ const rawTargetX=insideType?(insideType==='healer'?Math.max(-3.6,Math.min(4.6,p.x*0.9+0.8)):Math.max(-4.2,Math.min(7.8,p.x*0.95+1.2))):(p.x+p.f*2.6);
+ const rawTargetY=insideType?(1.15+Math.max(0,p.y)*0.55):(Math.max(p.y,0)*.45+2.0);
  cx+=(rawTargetX-cx)*.16;
  cy+=(rawTargetY-cy)*.14;
  const ppm=getPpm();
