@@ -385,6 +385,55 @@ $('spFile').onchange=e=>{
  };
  img.src=URL.createObjectURL(file);
 };
+
+// ===== LOAD & KEY OUT assets_sheet.png (House, Shop, Room Arch, Pillar, Chests, Fireplace) =====
+let envSheet=null;
+(function loadEnvSheet(){
+ const img=new Image();
+ img.onload=()=>{
+  try{
+   const off=document.createElement('canvas');
+   off.width=img.width;off.height=img.height;
+   const oc=off.getContext('2d');
+   oc.drawImage(img,0,0);
+   const idata=oc.getImageData(0,0,off.width,off.height),d=idata.data;
+   for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    // Remove baked dark checkerboard gray pixels while keeping warm/dark-blue/stone art
+    const maxC=Math.max(r,g,b),minC=Math.min(r,g,b);
+    const sat=maxC-minC;
+    if(sat<=8 && r>=26 && r<=86){
+     d[i+3]=0;
+    }
+   }
+   oc.putImageData(idata,0,0);
+   envSheet=off;
+  }catch(e){
+   envSheet=img;
+  }
+ };
+ img.src='assets_sheet.png';
+})();
+// Normalized [rx, ry, rw, rh] crop boxes inside assets_sheet.png
+const ENV_SPR={
+ house:[0.030,0.015,0.395,0.525],
+ stoneBlock:[0.435,0.065,0.105,0.315],
+ roomPillar:[0.565,0.225,0.088,0.335],
+ roomAlcove:[0.648,0.200,0.185,0.365],
+ roomFireplace:[0.905,0.220,0.085,0.320],
+ chestClosed:[0.795,0.585,0.085,0.175],
+ chestOpen:[0.885,0.545,0.105,0.215],
+ shopStall:[0.230,0.505,0.555,0.460]
+};
+function drawEnvCrop(key,dx,dy,dw,dh){
+ if(!envSheet)return false;
+ const r=ENV_SPR[key];
+ if(!r)return false;
+ const sw=envSheet.width,sh=envSheet.height;
+ ctx.drawImage(envSheet,r[0]*sw,r[1]*sh,r[2]*sw,r[3]*sh,dx,dy,dw,dh);
+ return true;
+}
+
 let AC,mute=0;
 function sfx(f,d=.1,ty='square',v=.045,f2){
  if(mute)return;
@@ -631,10 +680,10 @@ cv.addEventListener('pointerdown',e=>{
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm;
  if(inside){
   const dx=toSX(-5.5),dy=toSY(0);
-  if(Math.abs(sx-dx)<46&&sy<dy+12&&sy>dy-95){exitRoom();return}
+  if(Math.abs(sx-dx)<52&&sy<dy+14&&sy>dy-115){exitRoom();return}
   if(roomChest&&roomChest.unlocked&&!roomChest.opened){
    const chx=toSX(roomChest.x),chy=toSY(0);
-   if(Math.hypot(sx-chx,sy-(chy-18))<40){
+   if(Math.hypot(sx-chx,sy-(chy-24))<48){
     p.x=roomChest.x;tryEnter();return;
    }
   }
@@ -645,9 +694,15 @@ cv.addEventListener('pointerdown',e=>{
     next();return;
    }
   }
+  if(shopSpot){
+   const spx=toSX(shopSpot.x),spy=toSY(0);
+   if(Math.abs(sx-spx)<95&&sy<spy+14&&sy>spy-130){
+    p.x=shopSpot.x;openShop();return;
+   }
+  }
   for(const d of doors){
    const dx=toSX(d.x),dy=toSY(0);
-   if(Math.abs(sx-dx)<54&&sy<dy+12&&sy>dy-115){
+   if(Math.abs(sx-dx)<82&&sy<dy+14&&sy>dy-145){
     enterRoom();
     return;
    }
@@ -704,7 +759,7 @@ function load(z){
  cx=0;cy=1.6;
  const gs=[],Lm=50+z*5;let x=-6;
  while(x<Lm){
-  const w=gs.length==0?14:5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
+  const w=gs.length==0?16:5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
   gs.push(g);pl.push({a:g.a,b:g.b,y:0});
   for(let c=g.a+w/2;c<g.b-3&&w>6;c+=8.5){
    const y=2.5+rn()*1.3;pl.push({a:c-1.6,b:c+1.6,y});g.fp=y;g.fx=c;
@@ -714,10 +769,9 @@ function load(z){
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
  doors.push({x:1.5,y:0,roomIdx:0});
- doors.push({x:11.5,y:0,roomIdx:1});
+ doors.push({x:13.2,y:0,roomIdx:1});
  if(q.village){
-  doors.push({x:18.5,y:0,roomIdx:2});
-  shopSpot={x:7.8,y:0};
+  shopSpot={x:7.4,y:0};
  }
  for(let i=0;i<gs.length-1;i++){
   const gapMid=(gs[i].b+gs[i+1].a)*0.5;
@@ -787,7 +841,7 @@ function tryEnter(){
 }
 function openShop(){
  if(inside){banner('Exit the room to visit the Shop.');return}
- if(!shopSpot||Math.abs(p.x-shopSpot.x)>3.4){banner('Walk near the SHOP house to buy items.');return}
+ if(!shopSpot||Math.abs(p.x-shopSpot.x)>3.8){banner('Walk near the SHOP stall to buy items.');return}
  st='pause';
  ovl('Elder Shop & Trinkets','Soul Shards: '+coins+' | Trinket: '+trinket,
   'Heal +2 HP (30)',()=>{coins=Math.max(0,coins-30);p.hp=Math.min(p.mhp,p.hp+2);saveProg();st='play';banner('Restored +2 Health!')},
@@ -1457,14 +1511,12 @@ function drawTapBadge(sx,sy,text){
 function drawNextMapArrow(sx,sy,label){
  const bob=Math.sin(tt*4.5)*4;
  ctx.save();ctx.translate(sx,sy);
- // Wooden signboard post + board
  ctx.fillStyle='#4a2c14';ctx.strokeStyle='#140902';ctx.lineWidth=2.2;
  ctx.fillRect(-4,-66,8,66);ctx.strokeRect(-4,-66,8,66);
  ctx.fillStyle='#6b3e1d';
  ctx.beginPath();ctx.roundRect(-42,-92,84,26,6);ctx.fill();ctx.stroke();
  ctx.fillStyle='#ffe5a3';ctx.font='bold 9.5px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText('NEXT AREA →',0,-79);
- // Leaves around signboard & arrow
  const leafCols=['#2f8f46','#45b55a','#1e6630'];
  [[-44,-86,-0.5],[44,-84,0.6],[-14,-95,-0.2],[22,-94,0.35]].forEach(([lx,ly,rot],i)=>{
   ctx.save();ctx.translate(lx,ly);ctx.rotate(rot+Math.sin(tt*3+i)*0.08);
@@ -1472,7 +1524,6 @@ function drawNextMapArrow(sx,sy,label){
   ctx.beginPath();ctx.ellipse(0,0,9,4.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.restore();
  });
- // Animated forward arrow on right side of post
  ctx.save();ctx.translate(18+bob,-36);
  ctx.fillStyle='#38e8ff';ctx.strokeStyle='#071621';ctx.lineWidth=2.2;
  ctx.beginPath();
@@ -1503,8 +1554,15 @@ function draw(){
  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
  if(inside){
   const rx0=toSX(-8),rx1=toSX(8),ryTop=toSY(5.5),ryFloor=toSY(0);
-  ctx.fillStyle='#16101f';ctx.fillRect(rx0,ryTop,rx1-rx0,ryFloor-ryTop);
-  ctx.strokeStyle='#362645';ctx.lineWidth=4;ctx.strokeRect(rx0,ryTop,rx1-rx0,ryFloor-ryTop);
+  const roomW=rx1-rx0,roomH=ryFloor-ryTop;
+  ctx.fillStyle='#16101f';ctx.fillRect(rx0,ryTop,roomW,roomH);
+  ctx.strokeStyle='#362645';ctx.lineWidth=4;ctx.strokeRect(rx0,ryTop,roomW,roomH);
+  // Draw inside room stone pillar, vaulted alcove with blue potion & bedroll, and fireplace from assets_sheet.png
+  if(envSheet){
+   drawEnvCrop('roomAlcove',rx0+roomW*0.24,ryTop+roomH*0.14,roomW*0.42,roomH*0.86);
+   drawEnvCrop('roomPillar',rx0+roomW*0.16,ryTop+roomH*0.12,roomW*0.12,roomH*0.88);
+   drawEnvCrop('roomFireplace',rx0+roomW*0.84,ryTop+roomH*0.18,roomW*0.15,roomH*0.82);
+  }
   [-3.8,3.8].forEach(tx=>{
    const sx=toSX(tx),sy=toSY(2.8);
    ctx.fillStyle='#4a2e18';ctx.fillRect(sx-4,sy,8,28);
@@ -1515,7 +1573,6 @@ function draw(){
   const dx=toSX(-5.5),dy=toSY(0);
   ctx.fillStyle='#4a2812';ctx.strokeStyle='#140a03';ctx.lineWidth=3;
   ctx.fillRect(dx-24,dy-74,48,74);ctx.strokeRect(dx-24,dy-74,48,74);
-  // Exit arrow on door inside house
   const exBob=Math.sin(tt*4)*3;
   ctx.save();ctx.translate(dx-exBob,dy-38);
   ctx.fillStyle='#ffd23a';ctx.strokeStyle='#1c0d04';ctx.lineWidth=2;
@@ -1525,10 +1582,15 @@ function draw(){
   drawTapBadge(dx,dy-88,'← Exit');
   if(roomChest){
    const chx=toSX(roomChest.x),chy=toSY(0);
-   ctx.fillStyle=roomChest.opened?'#7a4c20':'#5c2f10';ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
-   ctx.fillRect(chx-24,chy-32,48,32);ctx.strokeRect(chx-24,chy-32,48,32);
-   ctx.fillStyle=roomChest.unlocked?'#ffd23a':'#ff3b5c';
-   ctx.beginPath();ctx.arc(chx,chy-18,6,0,Math.PI*2);ctx.fill();
+   const drewChest=envSheet&&drawEnvCrop(roomChest.opened?'chestOpen':'chestClosed',chx-36,chy-56,72,58);
+   if(!drewChest){
+    ctx.fillStyle=roomChest.opened?'#7a4c20':'#5c2f10';ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
+    ctx.fillRect(chx-24,chy-32,48,32);ctx.strokeRect(chx-24,chy-32,48,32);
+    ctx.fillStyle=roomChest.unlocked?'#ffd23a':'#ff3b5c';
+    ctx.beginPath();ctx.arc(chx,chy-18,6,0,Math.PI*2);ctx.fill();
+   }else if(!roomChest.opened){
+    drawTapBadge(chx,chy-64,roomChest.unlocked?'Tap Chest!':'Locked');
+   }
   }
   ctx.fillStyle='#382517';ctx.fillRect(rx0,ryFloor,rx1-rx0,H-ryFloor);
   ctx.fillStyle='#5e4029';ctx.fillRect(rx0,ryFloor,rx1-rx0,8);
@@ -1554,29 +1616,36 @@ function draw(){
   ctx.globalAlpha=1;
   doors.forEach(d=>{
    const dx=toSX(d.x),dy=toSY(0);
-   // Stone tower accent behind alternating house
    if(d.roomIdx===1){
-    ctx.fillStyle='#4b5263';ctx.strokeStyle='#0b0d12';ctx.lineWidth=2.6;
-    ctx.fillRect(dx+46,dy-112,34,112);ctx.strokeRect(dx+46,dy-112,34,112);
-    ctx.fillStyle='#191d26';ctx.fillRect(dx+54,dy-34,18,34);
+    const drewTower=envSheet&&drawEnvCrop('stoneBlock',dx+48,dy-118,46,120);
+    if(!drewTower){
+     ctx.fillStyle='#4b5263';ctx.strokeStyle='#0b0d12';ctx.lineWidth=2.6;
+     ctx.fillRect(dx+46,dy-112,34,112);ctx.strokeRect(dx+46,dy-112,34,112);
+    }
    }
-   ctx.fillStyle='#59524c';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
-   ctx.fillRect(dx-44,dy-60,88,60);ctx.strokeRect(dx-44,dy-60,88,60);
-   ctx.fillStyle='#1a243b';ctx.beginPath();ctx.moveTo(dx-54,dy-60);ctx.lineTo(dx,dy-96);ctx.lineTo(dx+54,dy-60);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.fillStyle='#1f1006';ctx.fillRect(dx-12,dy-36,24,36);ctx.strokeRect(dx-12,dy-36,24,36);
-   ctx.fillStyle='#ffae38';ctx.fillRect(dx-32,dy-42,14,14);ctx.fillRect(dx+18,dy-42,14,14);
-   if(Math.abs(p.x-d.x)<4.2){
-    drawTapBadge(dx,dy-110,'Tap to Enter');
+   const drewHouse=envSheet&&drawEnvCrop('house',dx-86,dy-136,172,140);
+   if(!drewHouse){
+    ctx.fillStyle='#59524c';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
+    ctx.fillRect(dx-44,dy-60,88,60);ctx.strokeRect(dx-44,dy-60,88,60);
+    ctx.fillStyle='#1a243b';ctx.beginPath();ctx.moveTo(dx-54,dy-60);ctx.lineTo(dx,dy-96);ctx.lineTo(dx+54,dy-60);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#1f1006';ctx.fillRect(dx-12,dy-36,24,36);ctx.strokeRect(dx-12,dy-36,24,36);
+    ctx.fillStyle='#ffae38';ctx.fillRect(dx-32,dy-42,14,14);ctx.fillRect(dx+18,dy-42,14,14);
+   }
+   if(Math.abs(p.x-d.x)<4.5){
+    drawTapBadge(dx,dy-(drewHouse?144:110),'Tap to Enter');
    }else{
-    ctx.fillStyle='#aef7ff';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('HOUSE',dx,dy-102);
+    ctx.fillStyle='#aef7ff';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('HOUSE',dx,dy-(drewHouse?138:102));
    }
   });
   if(shopSpot){
    const dx=toSX(shopSpot.x),dy=toSY(0);
-   ctx.fillStyle='#332216';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
-   ctx.fillRect(dx-48,dy-64,96,64);ctx.strokeRect(dx-48,dy-64,96,64);
-   ctx.fillStyle='#154061';ctx.beginPath();ctx.moveTo(dx-58,dy-64);ctx.lineTo(dx,dy-102);ctx.lineTo(dx+58,dy-64);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.fillStyle='#ffd23a';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('SHOP',dx,dy-48);
+   const drewShop=envSheet&&drawEnvCrop('shopStall',dx-105,dy-118,210,122);
+   if(!drewShop){
+    ctx.fillStyle='#332216';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
+    ctx.fillRect(dx-48,dy-64,96,64);ctx.strokeRect(dx-48,dy-64,96,64);
+    ctx.fillStyle='#154061';ctx.beginPath();ctx.moveTo(dx-58,dy-64);ctx.lineTo(dx,dy-102);ctx.lineTo(dx+58,dy-64);ctx.closePath();ctx.fill();ctx.stroke();
+   }
+   drawTapBadge(dx,dy-(drewShop?124:86),'SHOP');
   }
   for(const pr of props){
    const sx=toSX(pr.x),sy=toSY(0);
@@ -1619,9 +1688,12 @@ function draw(){
   }
   for(const c of ch){
    const sx=toSX(c.x),sy=toSY(c.y);
-   ctx.fillStyle=c.open?'#855426':'#5e300e';ctx.strokeStyle='#0d0702';ctx.lineWidth=2;
-   ctx.fillRect(sx-16,sy-22,32,22);ctx.strokeRect(sx-16,sy-22,32,22);
-   ctx.fillStyle='#ffd23a';ctx.fillRect(sx-3,sy-14,6,6);
+   const drewC=envSheet&&drawEnvCrop(c.open?'chestOpen':'chestClosed',sx-24,sy-36,48,38);
+   if(!drewC){
+    ctx.fillStyle=c.open?'#855426':'#5e300e';ctx.strokeStyle='#0d0702';ctx.lineWidth=2;
+    ctx.fillRect(sx-16,sy-22,32,22);ctx.strokeRect(sx-16,sy-22,32,22);
+    ctx.fillStyle='#ffd23a';ctx.fillRect(sx-3,sy-14,6,6);
+   }
   }
   for(const s of sh){
    const sx=toSX(s.x),sy=toSY(s.y+Math.sin(tt*3+s.x)*.14);
