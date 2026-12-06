@@ -602,19 +602,18 @@ mapCv.addEventListener('pointerdown',e=>{
 });
 function getRoomBounds(type){
  if(type==='healer'){
-  // Left narrow corridor (-7.6 to -1.8) + wide open chamber (-1.8 to +7.6)
-  return {minX:-7.6,maxX:7.6,corridorEndX:-1.8,corridorFloorY:0.0,corridorCeilY:2.25,chamberFloorY:-0.35,chamberCeilY:4.4};
+  return {minX:-7.2,maxX:6.8,corridorEndX:-2.0,corridorFloorY:0.0,corridorCeilY:2.1,chamberFloorY:-0.25,chamberCeilY:4.0};
  }
- return {minX:-8.0,maxX:8.0,corridorEndX:-3.2,corridorFloorY:0.0,corridorCeilY:2.5,chamberFloorY:-0.2,chamberCeilY:4.2};
+ return {minX:-7.4,maxX:7.4,corridorEndX:-3.2,corridorFloorY:0.0,corridorCeilY:2.3,chamberFloorY:-0.2,chamberCeilY:3.9};
 }
 function getPpm(){
  if(insideType){
   const b=getRoomBounds(insideType);
-  const spanWorldX=(b.maxX-b.minX)+1.8;
-  const spanWorldY=(b.chamberCeilY-b.chamberFloorY)+2.2;
+  const spanWorldX=(b.maxX-b.minX)-1.2;
+  const spanWorldY=(b.chamberCeilY-b.chamberFloorY)-0.4;
   const fitX=W/spanWorldX;
   const fitY=H/spanWorldY;
-  return Math.min(fitX,fitY)*1.04;
+  return Math.max(fitX,fitY)*1.02;
  }
  return Math.min(W,H)*0.072*camZoomMul;
 }
@@ -782,27 +781,22 @@ function enterRoom(type,doorX){
  camZoomMul=1.0;
  pj=[];fx=[];
  const b=getRoomBounds(insideType);
+ roomPlatforms=[
+  {a:b.minX-0.5,b:b.corridorEndX,y:b.corridorFloorY},
+  {a:b.corridorEndX,b:b.maxX+0.5,y:b.chamberFloorY}
+ ];
+ p.x=b.minX+1.0;p.y=b.corridorFloorY;p.vx=0;p.vy=0;p.g=1;p.sx=p.x;flipTimer=0;
  if(insideType==='healer'){
-  roomPlatforms=[
-   {a:b.minX-0.5,b:b.corridorEndX,y:b.corridorFloorY},
-   {a:b.corridorEndX,b:b.maxX+0.5,y:b.chamberFloorY}
-  ];
-  p.x=b.minX+1.0;p.y=b.corridorFloorY;p.vx=0;p.vy=0;p.g=1;p.sx=p.x;flipTimer=0;
   healerSpeech=p.hp<p.mhp?"You're injured. I can help you.":"Welcome! Come see me if you get hurt.";
   healerSpeechTimer=4.5;
   banner('Healer of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
  }else{
-  roomPlatforms=[
-   {a:b.minX-0.5,b:b.corridorEndX,y:b.corridorFloorY},
-   {a:b.corridorEndX,b:b.maxX+0.5,y:b.chamberFloorY}
-  ];
   storeItems=[
-   {id:'pot1',name:'Healing Potion',cost:15,x:-0.6,bought:false,type:'potion'},
-   {id:'pot2',name:'Healing Potion',cost:15,x:1.8,bought:false,type:'potion'},
-   {id:'pot3',name:'Greater Elixir',cost:25,x:4.2,bought:false,type:'elixir'},
-   {id:'trinket',name:'Trinket of Fire',cost:45,x:6.5,bought:false,type:'trinket'}
+   {id:'pot1',name:'Healing Potion',cost:15,x:-0.8,bought:false,type:'potion'},
+   {id:'pot2',name:'Healing Potion',cost:15,x:1.4,bought:false,type:'potion'},
+   {id:'pot3',name:'Greater Elixir',cost:25,x:3.6,bought:false,type:'elixir'},
+   {id:'trinket',name:'Trinket of Fire',cost:45,x:5.8,bought:false,type:'trinket'}
   ];
-  p.x=b.minX+1.0;p.y=b.corridorFloorY;p.vx=0;p.vy=0;p.g=1;p.sx=p.x;flipTimer=0;
   keeperSpeech="Welcome! Tap any pedestal item to buy.";
   keeperSpeechTimer=4.5;
   banner('Marketplace of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
@@ -1052,13 +1046,11 @@ function upd(dt){
  const prevX=p.x;
  p.x=Math.max(minX,Math.min(maxX,p.x+p.vx*dt));
  if(insideType){
-  // Corridor ceiling collision so player stays inside the narrow left tunnel
   const ceilY=(p.x<rb.corridorEndX)?rb.corridorCeilY:rb.chamberCeilY;
   if(p.y+1.45>ceilY){
    p.y=ceilY-1.45;
    if(p.vy>0)p.vy=0;
   }
-  // Prevent walking from open chamber into lower corridor ceiling overhang
   if(prevX>=rb.corridorEndX-0.05 && p.x<rb.corridorEndX && p.y+1.45>rb.corridorCeilY){
    p.x=rb.corridorEndX;
    if(p.vx<0)p.vx=0;
@@ -1080,12 +1072,12 @@ function upd(dt){
    return;
   }
   if(p.y<-4){p.y=rb.chamberFloorY;p.x=rb.corridorEndX+1.5;p.vy=0}
-  if(insideType==='healer' && Math.abs(p.x-3.8)<1.5){
+  if(insideType==='healer' && Math.abs(p.x-3.4)<1.5){
    if(p.hp<p.mhp){
     p.hp=p.mhp;
     healerSpeech="You're injured. I can help you.\n(Full Health Restored!)";
     healerSpeechTimer=4.2;
-    burst(3.8,1.0,'#ff6688',14);
+    burst(3.4,1.0,'#ff6688',14);
     triggerFlash(.4);
     sfx(780,.28,'sine',.07,1180);
    }else if(healerSpeechTimer<=0){
@@ -1093,7 +1085,7 @@ function upd(dt){
     healerSpeechTimer=3.5;
    }
   }
-  if(insideType==='store' && Math.abs(p.x-(-2.2))<1.5 && keeperSpeechTimer<=0){
+  if(insideType==='store' && Math.abs(p.x-(-2.4))<1.5 && keeperSpeechTimer<=0){
    keeperSpeech="Hello! Tap any potion or trinket pedestal to buy.";
    keeperSpeechTimer=3.5;
   }
@@ -1496,6 +1488,26 @@ function drawSpeechBubble(sx,sy,text){
  ctx.restore();
 }
 
+function drawRoomBed(sx,sy,t){
+ ctx.save();ctx.translate(sx,sy);
+ ctx.fillStyle='rgba(0,0,0,0.36)';
+ ctx.beginPath();ctx.ellipse(4,2,42,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=t.woodDark;ctx.strokeStyle='#140802';ctx.lineWidth=2;
+ ctx.fillRect(-36,-32,7,32);ctx.strokeRect(-36,-32,7,32);
+ ctx.fillRect(29,-20,7,20);ctx.strokeRect(29,-20,7,20);
+ ctx.fillStyle=t.woodLight;
+ ctx.fillRect(-32,-13,64,9);ctx.strokeRect(-32,-13,64,9);
+ ctx.fillStyle='#f5ead6';
+ ctx.beginPath();ctx.roundRect(-28,-20,58,8,4);ctx.fill();ctx.stroke();
+ ctx.fillStyle=t.bedBlanket;
+ ctx.beginPath();ctx.roundRect(-6,-21,37,10,4);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffd23a';
+ ctx.fillRect(-6,-21,5,10);
+ ctx.fillStyle=t.bedPillow;
+ ctx.beginPath();ctx.roundRect(-25,-25,14,6,3);ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+
 function drawRoomChairAndTable(sx,sy,t){
  ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='rgba(0,0,0,0.35)';
@@ -1744,15 +1756,12 @@ function drawInteriorScene(ppm,toSX,toSY){
  const b=getRoomBounds(insideType);
  const charScale=ppm*0.92;
 
- // Outer dark stone backdrop
- ctx.fillStyle='#0a0c12';
- ctx.fillRect(0,0,W,H);
+ drawCobblestoneWall(0,0,W,H,t.tileA,null,t);
 
- const sxMin=toSX(b.minX),sxMax=toSX(b.maxX),sxSplit=toSX(b.corridorEndX);
- const syCorrFloor=toSY(b.corridorFloorY),syCorrCeil=toSY(b.corridorCeilY);
- const syHallFloor=toSY(b.chamberFloorY),syHallCeil=toSY(b.chamberCeilY);
+ const sxMin=Math.max(18,toSX(b.minX)),sxMax=Math.min(W-18,toSX(b.maxX)),sxSplit=toSX(b.corridorEndX);
+ const syCorrFloor=toSY(b.corridorFloorY),syCorrCeil=Math.max(48,toSY(b.corridorCeilY));
+ const syHallFloor=Math.min(H-28,toSY(b.chamberFloorY)),syHallCeil=Math.max(44,toSY(b.chamberCeilY));
 
- // Room interior playable space: narrow left corridor + tall wide right chamber (matches user sketch)
  ctx.save();
  ctx.beginPath();
  ctx.moveTo(sxMin,syCorrCeil);
@@ -1769,13 +1778,12 @@ function drawInteriorScene(ppm,toSX,toSY){
  drawCobblestoneWall(sxMin-20,syHallCeil-20,(sxMax-sxMin)+40,(syHallFloor-syHallCeil)+40,t.tileA,null,t);
 
  const centerX=(sxSplit+sxMax)*0.5,centerY=(syHallCeil+syHallFloor)*0.5;
- const warmG=ctx.createRadialGradient(centerX,centerY,12,centerX,centerY,Math.max(W,H)*0.48);
+ const warmG=ctx.createRadialGradient(centerX,centerY,12,centerX,centerY,Math.max(W,H)*0.55);
  warmG.addColorStop(0,t.lampGlow);
- warmG.addColorStop(1,'rgba(0,0,0,0.34)');
+ warmG.addColorStop(1,'rgba(0,0,0,0.28)');
  ctx.fillStyle=warmG;
  ctx.fillRect(0,0,W,H);
 
- // Wall decor inside wide chamber
  const artX=(sxSplit+sxMax)*0.5,artY=syHallCeil+ppm*0.75;
  ctx.fillStyle=t.woodDark;ctx.strokeStyle='#ffd23a';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(artX-42,artY-18,84,36,6);ctx.fill();ctx.stroke();
@@ -1794,8 +1802,7 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.beginPath();ctx.roundRect(jx-6,shelfY-14,12,14,3);ctx.fill();ctx.stroke();
  }
 
- // Lanterns hanging from ceiling
- const lanternXs=isHealer?[-4.6,0.6,5.2]:[-5.4,-0.4,3.8,6.6];
+ const lanternXs=isHealer?[-4.4,0.4,4.8]:[-5.0,-0.6,3.4,6.2];
  lanternXs.forEach(lxPos=>{
   const sx=toSX(lxPos);
   const topY=lxPos<b.corridorEndX?syCorrCeil:syHallCeil;
@@ -1810,24 +1817,22 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.beginPath();ctx.roundRect(sx-5,topY+20,10,12,3);ctx.fill();ctx.stroke();
  });
 
- // Corridor floor & wide chamber floor
  ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
  ctx.fillRect(sxMin-10,syCorrFloor,(sxSplit-sxMin)+10,12);
  ctx.strokeRect(sxMin-10,syCorrFloor,(sxSplit-sxMin)+10,12);
  ctx.fillRect(sxSplit,syHallFloor,(sxMax-sxSplit)+10,14);
  ctx.strokeRect(sxSplit,syHallFloor,(sxMax-sxSplit)+10,14);
 
- // Rug in open chamber
  ctx.fillStyle=t.rug;
- ctx.fillRect(toSX(b.corridorEndX+1.4),syHallFloor-3,ppm*4.4,5);
+ ctx.fillRect(toSX(b.corridorEndX+1.2),syHallFloor-3,ppm*4.2,5);
 
  if(isHealer){
-  // Wide open space around nurse so hero has plenty of room to move & jump
-  drawRoomChairAndTable(toSX(0.4),syHallFloor,t);
-  drawRoomTV(toSX(6.3),syHallFloor,t);
-  drawRoomJar(toSX(1.9),syHallFloor,'#ff6b8b',t);
+  drawRoomBed(toSX(-0.7),syHallFloor,t);
+  drawRoomChairAndTable(toSX(1.4),syHallFloor,t);
+  drawRoomTV(toSX(5.7),syHallFloor,t);
+  drawRoomJar(toSX(2.4),syHallFloor,'#ff6b8b',t);
 
-  const hx=toSX(4.0),hy=syHallFloor;
+  const hx=toSX(3.4),hy=syHallFloor;
   drawFemaleHealer(hx,hy,charScale);
   if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-charScale*1.1,healerSpeech);
  }else{
@@ -1841,10 +1846,10 @@ function drawInteriorScene(ppm,toSX,toSY){
    ctx.fill();ctx.stroke();
   }
   drawRoomBookshelf(toSX(-1.9),syHallFloor,t);
-  drawStoreCounter(toSX(-2.2),syHallFloor,t);
-  drawRoomJar(toSX(7.4),syHallFloor,'#38e8ff',t);
+  drawStoreCounter(toSX(-2.4),syHallFloor,t);
+  drawRoomJar(toSX(6.8),syHallFloor,'#38e8ff',t);
 
-  const kx=toSX(-2.2);
+  const kx=toSX(-2.4);
   drawShopkeeper(kx,syHallFloor,charScale);
   if(keeperSpeechTimer>0)drawSpeechBubble(kx,syHallFloor-charScale*1.12,keeperSpeech);
   storeItems.forEach(item=>{
@@ -1853,7 +1858,6 @@ function drawInteriorScene(ppm,toSX,toSY){
  }
  ctx.restore();
 
- // Solid upper & lower walls forming the corridor + hall silhouette
  ctx.fillStyle=mode==='wood'?t.woodLight:t.extWall;
  ctx.strokeStyle='#090b10';ctx.lineWidth=2.6;
  ctx.beginPath();
@@ -1872,7 +1876,6 @@ function drawInteriorScene(ppm,toSX,toSY){
  ctx.closePath();
  ctx.fill();ctx.stroke();
 
- // Left exit edge indicator line
  ctx.strokeStyle='rgba(56,232,255,0.5)';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(sxMin+3,syCorrCeil+4);ctx.lineTo(sxMin+3,syCorrFloor-4);ctx.stroke();
 }
@@ -2114,10 +2117,10 @@ function draw(){
  const kx=shk>0.01?(Math.random()-.5)*shk*24:0,ky=shk>0.01?(Math.random()-.5)*shk*24:0;
  const rb=insideType?getRoomBounds(insideType):null;
  const targetX=insideType
-  ?Math.max(rb.minX+3.8,Math.min(rb.maxX-3.8,p.x*0.55))
+  ?Math.max(rb.minX+2.4,Math.min(rb.maxX-2.4,p.x*0.48))
   :p.x+p.f*2.6;
  const targetY=insideType
-  ?1.55+Math.max(0,p.y)*0.22
+  ?1.25+Math.max(0,p.y)*0.18
   :Math.max(p.y,0)*.45+2.0;
  cx+=(targetX-cx)*.14;
  cy+=(targetY-cy)*.12;
