@@ -427,7 +427,6 @@ const Z=[
  {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & beat Sky Archon.',w:'Shards',k:4,e:7,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#4a3b2c',cap:'#3a8a4c',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
  {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
-// Store & Healer houses appear only at 4 realm locations
 const SANCTUARY_REALMS=new Set([0,4,9,15]);
 let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambient;
 let insideType=null,roomPlatforms=[],storeItems=[],healerSpeech='',healerSpeechTimer=0,keeperSpeech='',keeperSpeechTimer=0;
@@ -782,6 +781,7 @@ function enterRoom(type,doorX){
    {a:-0.8,b:6.2,y:0.0}
   ];
   p.x=-4.4;p.y=1.0;p.vx=0;p.vy=0;p.g=1;p.sx=-4.4;flipTimer=0;
+  cx=-0.2;cy=1.35;
   healerSpeech=p.hp<p.mhp?"You're injured. I can help you.":"Welcome! Come see me if you get hurt.";
   healerSpeechTimer=4.5;
   banner('Healer of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
@@ -796,6 +796,7 @@ function enterRoom(type,doorX){
    {id:'trinket',name:'Trinket of Fire',cost:45,x:8.2,bought:false,type:'trinket'}
   ];
   p.x=-5.6;p.y=0;p.vx=0;p.vy=0;p.g=1;p.sx=-5.6;flipTimer=0;
+  cx=0.9;cy=1.35;
   keeperSpeech="Welcome! Tap any potion or trinket pedestal to buy.";
   keeperSpeechTimer=4.5;
   banner('Marketplace of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
@@ -805,6 +806,7 @@ function exitRoom(){
  insideType=null;roomPlatforms=[];pj=[];fx=[];
  camZoomMul=ZOOM_FAR;nearMode=false;
  p.x=lastDoorX;p.y=0;p.vx=0;p.vy=0;p.sx=lastDoorX;flipTimer=0;
+ cx=p.x;cy=1.6;
  banner('Returned to '+Z[Z0].n);
 }
 function buyStoreItem(item){
@@ -1629,8 +1631,7 @@ function drawFemaleHealer(sx,sy,scale){
  ctx.fillStyle='#fbd0b0';
  ctx.beginPath();ctx.ellipse(0.5,-55.5,9.5,10.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.fillStyle='#4a2716';
- ctx.beginPath();
- ctx.moveTo(-9.5,-58);ctx.quadraticCurveTo(-4,-67,6,-65);ctx.quadraticCurveTo(10,-62,9.5,-56);
+ ctx.beginPath();ctx.moveTo(-9.5,-58);ctx.quadraticCurveTo(-4,-67,6,-65);ctx.quadraticCurveTo(10,-62,9.5,-56);
  ctx.quadraticCurveTo(4,-61,-2,-58);ctx.quadraticCurveTo(-6,-55,-9.5,-58);
  ctx.closePath();ctx.fill();
  ctx.strokeStyle='#381b0e';ctx.lineWidth=1.4;
@@ -1728,17 +1729,76 @@ function drawWoodenPedestal(sx,sy,item){
  ctx.restore();
 }
 
+function drawDesignedCeiling(leftWallX,rightWallX,ceilY,isHealer,t){
+ const roomW=Math.max(120,rightWallX-leftWallX);
+ ctx.save();
+
+ // Upper ceiling soffit & crown molding band
+ ctx.fillStyle='#090b10';
+ ctx.fillRect(leftWallX-18,0,roomW+36,Math.max(0,ceilY-10));
+
+ const ceilG=ctx.createLinearGradient(0,ceilY-22,0,ceilY+18);
+ ceilG.addColorStop(0,t.woodDark);
+ ceilG.addColorStop(0.55,t.woodLight);
+ ceilG.addColorStop(1,t.woodDark);
+ ctx.fillStyle=ceilG;
+ ctx.strokeStyle='#09070a';ctx.lineWidth=2.5;
+ ctx.fillRect(leftWallX-14,ceilY-20,roomW+28,22);
+ ctx.strokeRect(leftWallX-14,ceilY-20,roomW+28,22);
+
+ // Decorative ceiling trim line
+ ctx.strokeStyle=isHealer?t.accent:'#ffd23a';
+ ctx.lineWidth=1.6;
+ ctx.beginPath();
+ ctx.moveTo(leftWallX-6,ceilY-10);
+ ctx.lineTo(rightWallX+6,ceilY-10);
+ ctx.stroke();
+
+ // Carved rafters / corbel brackets along ceiling
+ const rafterCount=isHealer?5:6;
+ const step=roomW/(rafterCount+1);
+ for(let i=1;i<=rafterCount;i++){
+  const rx=leftWallX+i*step;
+  ctx.fillStyle=t.woodDark;
+  ctx.strokeStyle='#09070a';ctx.lineWidth=2;
+  ctx.fillRect(rx-5,ceilY-22,10,30);
+  ctx.strokeRect(rx-5,ceilY-22,10,30);
+  ctx.beginPath();
+  ctx.moveTo(rx-12,ceilY+2);
+  ctx.lineTo(rx+12,ceilY+2);
+  ctx.lineTo(rx+5,ceilY+11);
+  ctx.lineTo(rx-5,ceilY+11);
+  ctx.closePath();
+  ctx.fill();ctx.stroke();
+ }
+
+ // Decorative ceiling arches / valance scallops between rafters
+ for(let i=0;i<=rafterCount;i++){
+  const a0=leftWallX+i*step;
+  const a1=leftWallX+(i+1)*step;
+  const mid=(a0+a1)*0.5;
+  const span=Math.max(16,(a1-a0)*0.44);
+  ctx.strokeStyle=t.floorTrim;
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(mid,ceilY+2,span,0,Math.PI);
+  ctx.stroke();
+ }
+
+ ctx.restore();
+}
+
 function drawInteriorScene(ppm,toSX,toSY){
  const t=getAreaHouseTheme(Z0);
  const isHealer=insideType==='healer';
  const floor0=toSY(0);
- const ceilY=Math.max(46,floor0-ppm*4.3);
+ const ceilY=Math.max(54,floor0-ppm*4.25);
  const charScale=ppm*0.92;
  const leftWallX=isHealer?toSX(-6.6):toSX(-7.6);
  const rightWallX=isHealer?toSX(6.2):toSX(9.4);
  const roomW=Math.max(120,rightWallX-leftWallX);
 
- // Enclosed dark outer room shell so it never looks open
+ // Enclosed dark outer room shell so room stays anchored and never looks open
  ctx.fillStyle='#080a10';
  ctx.fillRect(0,0,W,H);
 
@@ -1752,7 +1812,7 @@ function drawInteriorScene(ppm,toSX,toSY){
   const px=leftWallX+i*panelGap;
   ctx.strokeStyle=t.floorTrim;ctx.lineWidth=2.5;
   ctx.beginPath();
-  ctx.roundRect(px-28,ceilY+26,56,Math.max(48,floor0-ceilY-78),isHealer?[28,28,6,6]:[8,8,6,6]);
+  ctx.roundRect(px-28,ceilY+28,56,Math.max(48,floor0-ceilY-80),isHealer?[28,28,6,6]:[8,8,6,6]);
   ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,0.22)';
   ctx.fill();
@@ -1781,7 +1841,7 @@ function drawInteriorScene(ppm,toSX,toSY){
  ctx.fillText('← EXIT',leftWallX+25,floor0-76);
 
  // Wall painting & shelf
- const artX=toSX(isHealer?-0.4:0.8),artY=ceilY+46;
+ const artX=toSX(isHealer?-0.4:0.8),artY=ceilY+48;
  ctx.fillStyle=t.woodDark;ctx.strokeStyle='#ffd23a';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(artX-40,artY-18,80,36,6);ctx.fill();ctx.stroke();
  const artG=ctx.createLinearGradient(artX-36,artY-15,artX+36,artY+15);
@@ -1791,7 +1851,7 @@ function drawInteriorScene(ppm,toSX,toSY){
  ctx.fillStyle=artG;
  ctx.fillRect(artX-36,artY-15,72,30);
 
- const shelfY=ceilY+86;
+ const shelfY=ceilY+88;
  ctx.fillStyle=t.floorPlank;ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.fillRect(leftWallX+52,shelfY,roomW-104,9);ctx.strokeRect(leftWallX+52,shelfY,roomW-104,9);
  const jarColors=['#ff4757','#38e8ff','#ffa502','#2ed573','#ff6b81','#a55eea'];
@@ -1801,19 +1861,18 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.beginPath();ctx.roundRect(jx-6,shelfY-14,12,14,3);ctx.fill();ctx.stroke();
  }
 
- // Ceiling beam & enclosed left/right walls
- ctx.fillStyle=t.woodDark;ctx.strokeStyle='#09070a';ctx.lineWidth=2.5;
- ctx.fillRect(leftWallX-10,ceilY-14,roomW+20,16);ctx.strokeRect(leftWallX-10,ceilY-14,roomW+20,16);
- ctx.fillStyle=t.woodLight;
- ctx.fillRect(leftWallX-18,ceilY-14,18,H-ceilY);ctx.strokeRect(leftWallX-18,ceilY-14,18,H-ceilY);
- ctx.fillRect(rightWallX,ceilY-14,18,H-ceilY);ctx.strokeRect(rightWallX,ceilY-14,18,H-ceilY);
+ // Designed Ceiling & enclosed left/right walls
+ drawDesignedCeiling(leftWallX,rightWallX,ceilY,isHealer,t);
+ ctx.fillStyle=t.woodLight;ctx.strokeStyle='#09070a';ctx.lineWidth=2.5;
+ ctx.fillRect(leftWallX-18,ceilY-20,18,H-ceilY+20);ctx.strokeRect(leftWallX-18,ceilY-20,18,H-ceilY+20);
+ ctx.fillRect(rightWallX,ceilY-20,18,H-ceilY+20);ctx.strokeRect(rightWallX,ceilY-20,18,H-ceilY+20);
 
- // Hanging lanterns
+ // Hanging lanterns from ceiling
  const lanternXs=isHealer?[-4.8,-0.8,2.6]:[-5.8,-1.8,2.5,7.2];
  lanternXs.forEach(lxPos=>{
   const sx=toSX(lxPos);
   ctx.strokeStyle='#1c0f06';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(sx,ceilY+2);ctx.lineTo(sx,ceilY+24);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx,ceilY+4);ctx.lineTo(sx,ceilY+24);ctx.stroke();
   const lg=ctx.createRadialGradient(sx,ceilY+32,2,sx,ceilY+32,42);
   lg.addColorStop(0,'rgba(255,225,130,0.85)');
   lg.addColorStop(0.55,'rgba(255,150,40,0.22)');
@@ -2096,11 +2155,17 @@ function drawNextMapArrow(sx,sy,label){
 function draw(){
  const q=Z[Z0],sp=Math.min(1,Math.abs(p.vx)/p.spd),air=!p.g,ph=tt*(13+sp*6);
  shk=Math.max(0,shk-0.016);
- const kx=shk>0.01?(Math.random()-.5)*shk*24:0,ky=shk>0.01?(Math.random()-.5)*shk*24:0;
- const rawTargetX=insideType?(insideType==='healer'?Math.max(-3.6,Math.min(4.6,p.x*0.9+0.8)):Math.max(-4.2,Math.min(7.8,p.x*0.95+1.2))):(p.x+p.f*2.6);
- const rawTargetY=insideType?(1.15+Math.max(0,p.y)*0.55):(Math.max(p.y,0)*.45+2.0);
- cx+=(rawTargetX-cx)*.16;
- cy+=(rawTargetY-cy)*.14;
+ const kx=(!insideType&&shk>0.01)?(Math.random()-.5)*shk*24:0;
+ const ky=(!insideType&&shk>0.01)?(Math.random()-.5)*shk*24:0;
+ if(insideType){
+  cx=insideType==='healer'?-0.2:0.9;
+  cy=1.35;
+ }else{
+  const rawTargetX=p.x+p.f*2.6;
+  const rawTargetY=Math.max(p.y,0)*.45+2.0;
+  cx+=(rawTargetX-cx)*.16;
+  cy+=(rawTargetY-cy)*.14;
+ }
  const ppm=getPpm();
  const toSX=wx=>W*0.5+(wx-cx)*ppm+kx;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm+ky;
