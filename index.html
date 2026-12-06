@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Snowdigo 2D — 18 Realms Anime Action Fantasy</title>
+<title>Snowdigo 2D — 18 Realms 2.5D Action Fantasy</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0d111a">
@@ -33,12 +33,12 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto}
   font-size:13px;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.92);
 }
 #hud span{
-  background:rgba(12,16,26,.72);padding:5px 11px;border-radius:10px;
+  background:rgba(12,16,26,.74);padding:5px 11px;border-radius:10px;
   border:1px solid rgba(106,240,255,.28);
 }
 #bn{
   position:fixed;top:15%;left:0;right:0;z-index:12;text-align:center;
-  font-size:18px;white-space:pre-line;opacity:0;transition:opacity .45s;
+  font-size:17px;white-space:pre-line;opacity:0;transition:opacity .45s;
   pointer-events:none;text-shadow:0 3px 10px rgba(0,0,0,.96);
 }
 .b{
@@ -119,10 +119,6 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
   background:linear-gradient(0deg,#592c0c,#2e1504);
   border-top:2px solid #d99b38;
 }
-#rot{
-  display:none;position:fixed;inset:0;z-index:99;background:#0d111a;color:#fff2e0;
-  align-items:center;justify-content:center;text-align:center;font-size:24px;padding:24px;
-}
 #ts{
   position:fixed;inset:0;z-index:50;display:none;overflow:hidden;
   background:radial-gradient(circle at 32% 45%,#1d586e 0%,#132638 48%,#0b0f19 100%);
@@ -185,7 +181,7 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
 <button id="SPBTN" title="Optional: Load your 4-pose sprite sheet image">Load Sprite</button>
 <div class="b" id="L">◀</div>
 <div class="b" id="R">▶</div>
-<div class="b" id="SH">Shop</div>
+<div class="b" id="SH">Potions</div>
 <div class="b" id="M">Bolt</div>
 <div class="b" id="A">Sword</div>
 <div class="b" id="J">Jump</div>
@@ -386,52 +382,6 @@ $('spFile').onchange=e=>{
  img.src=URL.createObjectURL(file);
 };
 
-// ===== LOAD & KEY OUT assets_sheet.png (House, Shop, Room Arch, Pillar, Chests, Fireplace) =====
-let envSheet=null;
-(function loadEnvSheet(){
- const img=new Image();
- img.onload=()=>{
-  try{
-   const off=document.createElement('canvas');
-   off.width=img.width;off.height=img.height;
-   const oc=off.getContext('2d');
-   oc.drawImage(img,0,0);
-   const idata=oc.getImageData(0,0,off.width,off.height),d=idata.data;
-   for(let i=0;i<d.length;i+=4){
-    const r=d[i],g=d[i+1],b=d[i+2];
-    const maxC=Math.max(r,g,b),minC=Math.min(r,g,b);
-    const sat=maxC-minC;
-    if(sat<=8 && r>=26 && r<=86){
-     d[i+3]=0;
-    }
-   }
-   oc.putImageData(idata,0,0);
-   envSheet=off;
-  }catch(e){
-   envSheet=img;
-  }
- };
- img.src='assets_sheet.png';
-})();
-const ENV_SPR={
- house:[0.030,0.015,0.395,0.525],
- stoneBlock:[0.435,0.065,0.105,0.315],
- roomPillar:[0.565,0.225,0.088,0.335],
- roomAlcove:[0.648,0.200,0.185,0.365],
- roomFireplace:[0.905,0.220,0.085,0.320],
- chestClosed:[0.795,0.585,0.085,0.175],
- chestOpen:[0.885,0.545,0.105,0.215],
- shopStall:[0.230,0.505,0.555,0.460]
-};
-function drawEnvCrop(key,dx,dy,dw,dh){
- if(!envSheet)return false;
- const r=ENV_SPR[key];
- if(!r)return false;
- const sw=envSheet.width,sh=envSheet.height;
- ctx.drawImage(envSheet,r[0]*sw,r[1]*sh,r[2]*sw,r[3]*sh,dx,dy,dw,dh);
- return true;
-}
-
 let AC,mute=0;
 function sfx(f,d=.1,ty='square',v=.045,f2){
  if(mute)return;
@@ -454,32 +404,34 @@ function triggerFlash(strength=.55){
 let W=window.innerWidth||800,H=window.innerHeight||450,DPR=Math.min(window.devicePixelRatio||1,1.75);
 let mapNodes=[];
 const Z=[
- {id:'forest',n:"1. World's End Keep",m:'Tap houses to enter, cross stone towers & rope traps, or use the arrow to advance.',w:'Shards',k:3,e:4,autoZoom:0.74,sky:['#091417','#132c33','#1e474f'],mt:['#10262b','#081518'],c:'#2b1c12',cap:'#296e3f',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
- {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers toward the next arrow.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#21182b',cap:'#4d2b6b',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
- {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes, bounce on rope traps, and survive the mire.',w:'Shards',k:3,e:5,autoZoom:0.71,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#261215',cap:'#73222d',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
- {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & rope traps, & beat Sand Golem.',w:'Shards',k:3,e:5,autoZoom:0.70,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#593614',cap:'#a66d2e',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
- {id:'forgotten',n:'5. Forgotten Keep',m:'Enter stronghold houses & scale Forgotten Keep ruins.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#0d1522','#1d2d45','#2d4466'],mt:['#152236','#0a101a'],c:'#262b38',cap:'#526b8a',ec:'#3b6e8c',sc:'#78d8ff',f0:170,g:34,village:1,boss:{n:'Stone Warden',hp:11,c:'#253447',c2:'#7ce8ff'}},
- {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite shelters & rope traps before the cliff.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#292219',cap:'#3d7856',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
- {id:'kingsroad',n:"7. King's Road",m:"Battle down King's Road & push through to the next realm.",w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#1b1208','#422b12','#6e471e'],mt:['#2e1e0d','#170e05'],c:'#362414',cap:'#8f5e26',ec:'#9e3c1c',sc:'#ffd24c',f0:176,g:34,sp:1,boss:{n:'Fallen Vanguard',hp:12,c:'#422610',c2:'#ffd859'}},
- {id:'ice',n:'8. Frostbite Peaks',m:'Cross frozen cliffs & rope traps, & defeat Ice Overseer.',w:'Shards',k:3,e:5,autoZoom:0.72,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#283e57',cap:'#a6dff7',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
- {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout the Outskirts of Florennum & enter guard houses.',w:'Shards',k:4,e:6,autoZoom:0.72,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#292736',cap:'#52708f',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
- {id:'florennum',n:'10. City of Florennum',m:'Storm the City of Florennum & confront its dark guardian.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#171029','#2e1f52','#4a3282'],mt:['#21163d','#100a1f'],c:'#282036',cap:'#6e51ad',ec:'#8c2d68',sc:'#c48cff',f0:168,g:34,maw:1,boss:{n:'Archon of Florennum',hp:14,c:'#2b1947',c2:'#d48cff'}},
- {id:'volcano',n:'11. Lava Cavern',m:'Bounce past molten lava & rope traps, & beat Flame King.',w:'Shards',k:4,e:6,autoZoom:0.68,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#1a0e10',cap:'#942412',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
- {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & dodge ember traps.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#211714',cap:'#753c27',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
- {id:'blighted',n:'13. Blighted Fen',m:'Cross Blighted Fen & clear toxic swamplands.',w:'Shards',k:4,e:6,autoZoom:0.71,sky:['#091712','#143328','#215442'],mt:['#0e241c','#06120e'],c:'#1c2620',cap:'#307a5c',ec:'#6e3582',sc:'#5effb1',f0:162,g:34,sp:1,boss:{n:'Blight Hydra',hp:16,c:'#18382c',c2:'#66ffba'}},
- {id:'ocean',n:'14. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,autoZoom:0.70,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#0f2e3b',cap:'#248074',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
- {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & break ancient curses.',w:'Shards',k:4,e:7,autoZoom:0.71,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#1f1830',cap:'#5c3ca6',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
- {id:'haunted',n:'16. Haunted Manor',m:'Brave the night manor & rope traps & beat Dread Lord.',w:'Shards',k:4,e:7,autoZoom:0.72,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#191524',cap:'#403759',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
- {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & rope traps & beat Sky Archon.',w:'Shards',k:4,e:7,autoZoom:0.66,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#38281a',cap:'#3a8a4c',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
- {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,autoZoom:0.70,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#100a1a',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
+ {id:'forest',n:"1. World's End Keep",m:'Visit the Healer House or Marketplace Store, then advance to the next realm.',w:'Shards',k:3,e:4,sky:['#0d1e2b','#1a3a52','#2c5c7a'],mt:['#1a364d','#0e1f2e'],c:'#4d4e54',cap:'#297d32',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
+ {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers.',w:'Shards',k:3,e:5,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#3a3545',cap:'#4d2b6b',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
+ {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes & survive the mire.',w:'Shards',k:3,e:5,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#3d282b',cap:'#73222d',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
+ {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & beat Sand Golem.',w:'Shards',k:3,e:5,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#6e471e',cap:'#b57a36',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
+ {id:'forgotten',n:'5. Forgotten Keep',m:'Enter stronghold houses & scale Forgotten Keep ruins.',w:'Shards',k:3,e:5,sky:['#0d1522','#1d2d45','#2d4466'],mt:['#152236','#0a101a'],c:'#434957',cap:'#526b8a',ec:'#3b6e8c',sc:'#78d8ff',f0:170,g:34,village:1,boss:{n:'Stone Warden',hp:11,c:'#253447',c2:'#7ce8ff'}},
+ {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite shelters before the cliff.',w:'Shards',k:3,e:5,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#423c33',cap:'#3d7856',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
+ {id:'kingsroad',n:"7. King's Road",m:"Battle down King's Road & push through to the next realm.",w:'Shards',k:4,e:6,sky:['#1b1208','#422b12','#6e471e'],mt:['#2e1e0d','#170e05'],c:'#4f3c28',cap:'#8f5e26',ec:'#9e3c1c',sc:'#ffd24c',f0:176,g:34,sp:1,boss:{n:'Fallen Vanguard',hp:12,c:'#422610',c2:'#ffd859'}},
+ {id:'ice',n:'8. Frostbite Peaks',m:'Cross frozen cliffs & defeat Ice Overseer.',w:'Shards',k:3,e:5,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#384f69',cap:'#b5e6fa',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
+ {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout the Outskirts of Florennum & visit the Healer.',w:'Shards',k:4,e:6,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#454454',cap:'#2b7a38',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
+ {id:'florennum',n:'10. City of Florennum',m:'Visit the Healer of Florennum & Marketplace Store!',w:'Shards',k:4,e:6,sky:['#132238','#233e63','#355b8c'],mt:['#1c3252','#0e1929'],c:'#4e4f57',cap:'#2a7d34',ec:'#8c2d68',sc:'#c48cff',f0:168,g:34,village:1,boss:{n:'Archon of Florennum',hp:14,c:'#2b1947',c2:'#d48cff'}},
+ {id:'volcano',n:'11. Lava Cavern',m:'Bounce past molten lava & beat Flame King.',w:'Shards',k:4,e:6,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#261719',cap:'#942412',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
+ {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & dodge ember traps.',w:'Shards',k:4,e:6,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#332724',cap:'#753c27',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
+ {id:'blighted',n:'13. Blighted Fen',m:'Cross Blighted Fen & clear toxic swamplands.',w:'Shards',k:4,e:6,sky:['#091712','#143328','#215442'],mt:['#0e241c','#06120e'],c:'#2a362f',cap:'#307a5c',ec:'#6e3582',sc:'#5effb1',f0:162,g:34,sp:1,boss:{n:'Blight Hydra',hp:16,c:'#18382c',c2:'#66ffba'}},
+ {id:'ocean',n:'14. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#183b4a',cap:'#248074',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
+ {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & break ancient curses.',w:'Shards',k:4,e:7,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#2f2842',cap:'#5c3ca6',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
+ {id:'haunted',n:'16. Haunted Manor',m:'Brave the night manor & beat Dread Lord.',w:'Shards',k:4,e:7,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#2a2638',cap:'#403759',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
+ {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & beat Sky Archon.',w:'Shards',k:4,e:7,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#4a3b2c',cap:'#3a8a4c',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
+ {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
-let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,shopSpot,doors,ropeTraps,inside,roomEnemy,roomChest,props,ambient;
-let Z0=0,col=0,coins=120,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
+let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambient;
+// Interior room state: null = outside, 'healer' = Healer House, 'store' = Marketplace Store
+let insideType=null,roomPlatforms=[],storeItems=[],healerSpeech='',healerSpeechTimer=0,keeperSpeech='',keeperSpeechTimer=0;
+let Z0=0,col=0,coins=150,potions=1,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
 let camZoomMul=1.2,flipTimer=0,walkCycle=0,slashDir=1,nearMode=false;
 const ZOOM_FAR=1.2,ZOOM_NEAR=1.6,ZOOM_IN_D=7,ZOOM_OUT_D=10.5;
 try{
  mx=+localStorage.getItem('sd3b')||0;
- coins=+localStorage.getItem('sd3c')||120;
+ coins=+localStorage.getItem('sd3c')||150;
  xp=+localStorage.getItem('sd3x')||0;
  lvl=+localStorage.getItem('sd3l')||1;
 }catch(e){}
@@ -676,13 +628,17 @@ cv.addEventListener('pointerdown',e=>{
  const ppm=getPpm();
  const toSX=wx=>W*0.5+(wx-cx)*ppm;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm;
- if(inside){
-  const dx=toSX(-5.5),dy=toSY(0);
-  if(Math.abs(sx-dx)<52&&sy<dy+14&&sy>dy-115){exitRoom();return}
-  if(roomChest&&roomChest.unlocked&&!roomChest.opened){
-   const chx=toSX(roomChest.x),chy=toSY(0);
-   if(Math.hypot(sx-chx,sy-(chy-24))<48){
-    p.x=roomChest.x;tryEnter();return;
+ if(insideType){
+  const exitX=insideType==='healer'?-5.6:-6.8;
+  const exitY=insideType==='healer'?1.0:0;
+  const dx=toSX(exitX),dy=toSY(exitY);
+  if(Math.abs(sx-dx)<56&&sy<dy+16&&sy>dy-115){exitRoom();return}
+  if(insideType==='store'){
+   for(const item of storeItems){
+    const ix=toSX(item.x),iy=toSY(0.8);
+    if(Math.abs(sx-ix)<48&&Math.abs(sy-iy)<60){
+     buyStoreItem(item);return;
+    }
    }
   }
  }else{
@@ -692,23 +648,17 @@ cv.addEventListener('pointerdown',e=>{
     next();return;
    }
   }
-  if(shopSpot){
-   const spx=toSX(shopSpot.x),spy=toSY(0);
-   if(Math.abs(sx-spx)<95&&sy<spy+14&&sy>spy-130){
-    p.x=shopSpot.x;openShop();return;
-   }
-  }
   for(const d of doors){
    const dx=toSX(d.x),dy=toSY(0);
-   if(Math.abs(sx-dx)<82&&sy<dy+14&&sy>dy-145){
-    enterRoom();
+   if(Math.abs(sx-dx)<92&&sy<dy+14&&sy>dy-155){
+    enterRoom(d.type,d.x);
     return;
    }
   }
  }
 });
 const p={
- x:0,y:0,vx:0,vy:0,hp:5,mhp:5,atkDmg:1,magDmg:2,
+ x:0,y:0,vx:0,vy:0,hp:6,mhp:6,atkDmg:1,magDmg:2,
  f:1,g:0,j:0,atk:0,upSlash:0,cs:0,cc:0,mc:0,sx:0,coy:0,jb:0,sq:0,gy:0,
  spd:8.2,turnLag:0
 };
@@ -750,14 +700,14 @@ const rn=()=>(sd=sd*16807%2147483647)/2147483647;
 function load(z){
  Z0=z;const q=Z[z];sd=z*77+5;
  camZoomMul=ZOOM_FAR;nearMode=false;
- inside=0;roomEnemy=null;roomChest=null;
- pl=[];en=[];sh=[];pj=[];fx=[];hz=[];hr=[];ch=[];doors=[];ropeTraps=[];shopSpot=null;props=[];ambient=[];
+ insideType=null;roomPlatforms=[];storeItems=[];
+ pl=[];en=[];sh=[];pj=[];fx=[];hz=[];hr=[];ch=[];doors=[];ropeTraps=[];props=[];ambient=[];
  col=0;open=0;bd=0;boss=null;inv=0;flipTimer=0;walkCycle=0;slashDir=1;
  Object.assign(p,{x:0,y:0,vx:0,vy:0,hp:p.mhp,f:1,g:0,j:0,atk:0,upSlash:0,cs:0,cc:0,mc:0,sx:0,coy:0,jb:0,sq:0,gy:0,turnLag:0});
  cx=0;cy=1.6;
- const gs=[],Lm=50+z*5;let x=-6;
+ const gs=[],Lm=52+z*5;let x=-6;
  while(x<Lm){
-  const w=gs.length==0?18:5.5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
+  const w=gs.length==0?21:6.5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
   gs.push(g);pl.push({a:g.a,b:g.b,y:0});
   for(let c=g.a+w/2;c<g.b-3&&w>6;c+=8.5){
    const y=2.5+rn()*1.3;pl.push({a:c-1.6,b:c+1.6,y});g.fp=y;g.fx=c;
@@ -766,11 +716,9 @@ function load(z){
  }
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
- doors.push({x:1.2,y:0,roomIdx:0});
- doors.push({x:16.5,y:0,roomIdx:1});
- if(q.village){
-  shopSpot={x:7.4,y:0};
- }
+ // Left House = Healer Sanctuary, Right House = Marketplace Store
+ doors.push({x:2.2,y:0,type:'healer',title:'Healer House'});
+ doors.push({x:10.4,y:0,type:'store',title:'Marketplace Store'});
  for(let i=0;i<gs.length-1;i++){
   const gapMid=(gs[i].b+gs[i+1].a)*0.5;
   const ropeY=1.25+(i%2)*0.45;
@@ -778,9 +726,9 @@ function load(z){
  }
  gs.concat([AR]).forEach(g=>{
   for(let i=0,c=3+Math.floor(rn()*2);i<c;i++){
-   const px=g.a+1.2+rn()*(g.b-g.a-2.4);
-   if(Math.abs(px-1.2)<2.4||(shopSpot&&Math.abs(px-shopSpot.x)<2.5)||Math.abs(px-16.5)<2.2)continue;
-   const scaleBand=0.68+rn()*0.72;
+   const px=g.a+1.4+rn()*(g.b-g.a-2.8);
+   if(Math.abs(px-2.2)<3.4||Math.abs(px-10.4)<3.4)continue;
+   const scaleBand=0.72+rn()*0.68;
    props.push({x:px,s:scaleBand,k:Math.floor(rn()*4),layer:i%2});
   }
  });
@@ -808,45 +756,114 @@ function load(z){
  portal={x:AR.b-5.2,y:1.5};
  nextArrow={x:AR.b-1.8,y:0,label:Z[(Z0+1)%Z.length].n.replace(/^\d+\.\s*/,'')};
  const sparkCol=q.id=='volcano'?'#ff8c1a':(q.id=='dark'?'#c96aff':(q.id=='ocean'?'#7cf9ff':'#38e8ff'));
- for(let i=0;i<42;i++){
+ for(let i=0;i<36;i++){
   ambient.push({x:Math.random()*60-30,y:Math.random()*16-2,vx:(q.id=='volcano'||q.id=='ocean')?(Math.random()-.5)*1.2:1.4+Math.random()*2,vy:(q.id=='volcano'||q.id=='ocean')?1.2+Math.random()*1.8:(Math.random()-.5)*.6,sz:1.5+Math.random()*2.2,c:i%2==0?sparkCol:'#ffbe55'});
  }
  updateProgressUI();
 }
-function enterRoom(){
- inside=1;pj=[];fx=[];
- roomChest={x:5.5,y:0,opened:0,unlocked:0};
- roomEnemy={x:2.0,y:0,hp:3+Z0,r:.65,h:.9,d:-1,x0:-2.2,x1:4.2,a:0,fl:0,alive:1};
- p.x=-4.5;p.y=0;p.vx=0;p.vy=0;p.sx=-4.5;flipTimer=0;
- banner('Inside House! Defeat the armored guard to unlock the Reward Chest.\nTap the Exit Arrow on the left door to step outside.');
+let lastDoorX=2.2;
+function enterRoom(type,doorX){
+ insideType=type||'healer';
+ lastDoorX=doorX||2.2;
+ pj=[];fx=[];
+ if(insideType==='healer'){
+  // Stepped wooden platforms inside Healer House
+  roomPlatforms=[
+   {a:-7.2,b:-0.8,y:1.0},
+   {a:-0.8,b:5.8,y:0.0}
+  ];
+  p.x=-4.4;p.y=1.0;p.vx=0;p.vy=0;p.g=1;p.sx=-4.4;flipTimer=0;
+  healerSpeech=p.hp<p.mhp?"You're injured. I can help you.":"Welcome! Come see me if you get hurt.";
+  healerSpeechTimer=4.5;
+  banner('Healer of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
+ }else{
+  // Marketplace Store hall with Shopkeeper & Pedestal Items
+  roomPlatforms=[
+   {a:-8.5,b:9.5,y:0.0}
+  ];
+  storeItems=[
+   {id:'pot1',name:'Healing Potion',cost:15,x:0.5,bought:false,type:'potion'},
+   {id:'pot2',name:'Healing Potion',cost:15,x:3.2,bought:false,type:'potion'},
+   {id:'pot3',name:'Greater Elixir',cost:25,x:5.8,bought:false,type:'elixir'},
+   {id:'trinket',name:'Trinket of Fire',cost:45,x:8.2,bought:false,type:'trinket'}
+  ];
+  p.x=-6.2;p.y=0;p.vx=0;p.vy=0;p.g=1;p.sx=-6.2;flipTimer=0;
+  keeperSpeech="Welcome! Tap any pedestal item to buy.";
+  keeperSpeechTimer=4.5;
+  banner('Marketplace of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
+ }
 }
 function exitRoom(){
- inside=0;pj=[];fx=[];
- const d=doors[0]||{x:1.2,y:0};
- p.x=d.x;p.y=0;p.vx=0;p.vy=0;p.sx=d.x;flipTimer=0;
+ insideType=null;roomPlatforms=[];pj=[];fx=[];
+ p.x=lastDoorX;p.y=0;p.vx=0;p.vy=0;p.sx=lastDoorX;flipTimer=0;
  banner('Returned to '+Z[Z0].n);
 }
-function tryEnter(){
- if(inside){
-  if(p.x<-3.8){exitRoom();return}
-  if(roomChest&&roomChest.unlocked&&!roomChest.opened&&Math.abs(p.x-roomChest.x)<1.8){
-   roomChest.opened=1;coins+=60;p.hp=Math.min(p.mhp,p.hp+2);gainXp(25);
-   burst(roomChest.x,1.0,'#ffd23a',14);triggerFlash(.45);sfx(880,.25,'triangle',.07,1320);
-   banner('Reward Chest Opened! +60 Soul Shards, +2 HP & +25 XP');
-  }else if(roomChest&&!roomChest.unlocked){
-   banner('Defeat the guard first to unlock the chest!');
-  }else banner('Tap the left Exit Arrow to leave the house.');
+function buyStoreItem(item){
+ if(item.bought){
+  keeperSpeech="Come back later to see if there is anything new.";
+  keeperSpeechTimer=3.5;
   return;
  }
- enterRoom();
+ if(item.type==='trinket'&&trinket!=='None'){
+  keeperSpeech="You can only carry one Trinket of Fire!";
+  keeperSpeechTimer=3.5;
+  sfx(180,.15,'sawtooth',.04);
+  return;
+ }
+ if(coins<item.cost){
+  keeperSpeech="Not enough Soul Shards ("+item.cost+" needed).";
+  keeperSpeechTimer=3.5;
+  sfx(180,.15,'sawtooth',.04);
+  return;
+ }
+ coins-=item.cost;
+ item.bought=true;
+ saveProg();
+ sfx(840,.2,'triangle',.06,1260);
+ burst(item.x,1.1,'#ffd23a',10);
+ if(item.type==='potion'){
+  potions++;
+  p.hp=Math.min(p.mhp,p.hp+2);
+  keeperSpeech="Got item: Healing Potion (+2 HP & +1 Potion)";
+ }else if(item.type==='elixir'){
+  potions++;
+  p.hp=p.mhp;
+  keeperSpeech="Got item: Greater Elixir (Full HP Restored!)";
+ }else if(item.type==='trinket'){
+  trinket='Fire';
+  keeperSpeech="Equipped Trinket of Fire! (+Sword Flame)";
+ }
+ keeperSpeechTimer=3.8;
 }
-function openShop(){
- if(inside){banner('Exit the room to visit the Shop.');return}
- if(!shopSpot||Math.abs(p.x-shopSpot.x)>3.8){banner('Walk near the SHOP stall to buy items.');return}
- st='pause';
- ovl('Elder Shop & Trinkets','Soul Shards: '+coins+' | Trinket: '+trinket,
-  'Heal +2 HP (30)',()=>{coins=Math.max(0,coins-30);p.hp=Math.min(p.mhp,p.hp+2);saveProg();st='play';banner('Restored +2 Health!')},
-  'Lightning/Fire Trinket (60)',()=>{coins=Math.max(0,coins-60);trinket='Lightning';saveProg();st='play';banner('Equipped Lightning/Fire Trinket!')});
+function usePotion(){
+ if(potions<=0){
+  banner('No Healing Potions left! Visit the Store.');
+  return;
+ }
+ if(p.hp>=p.mhp){
+  banner('Health is already full!');
+  return;
+ }
+ potions--;
+ p.hp=Math.min(p.mhp,p.hp+3);
+ burst(p.x,p.y+1.0,'#ff4a6a',10);
+ sfx(720,.22,'sine',.06,1100);
+ banner('Used Healing Potion! +3 HP ('+potions+' left)');
+}
+function tryEnter(){
+ if(insideType){
+  const exitX=insideType==='healer'?-5.6:-6.8;
+  if(Math.abs(p.x-exitX)<2.0){exitRoom();return}
+  if(insideType==='store'){
+   for(const item of storeItems){
+    if(Math.abs(p.x-item.x)<1.3){buyStoreItem(item);return}
+   }
+  }
+  return;
+ }
+ for(const d of doors){
+  if(Math.abs(p.x-d.x)<2.4){enterRoom(d.type,d.x);return}
+ }
 }
 function go(z){load(z);st='play';banner(Z[z].n+'\n'+Z[z].m)}
 function chk(){
@@ -861,12 +878,12 @@ function hurt(f){
  if(p.hp<=0)over();
 }
 function hit(e,d,f){
- const totalDmg=d*p.atkDmg;
+ const totalDmg=d*p.atkDmg+(trinket!=='None'?1:0);
  e.hp-=totalDmg;e.fl=.16;e.x+=f*(e.t=='b'?.15:.72);shk=Math.max(shk,.15);
  sfx(240,.08,'sawtooth',.05);
  burst(e.x,e.y,trinket!='None'?'#ff8c24':'#38e8ff',6);
  if(e.hp<=0){
-  en.splice(en.indexOf(e),1);coins+=15;gainXp(18);
+  en.splice(en.indexOf(e),1);coins+=20;gainXp(18);
   burst(e.x,e.y,'#ffe14a',12);sfx(120,.3,'square',.06,40);
   if(e===boss){bd=1;shk=.65;chk()}
  }
@@ -898,7 +915,7 @@ function info(t,x){
 }
 function pick(i){lockL();ov.style.display='none';$('ts').style.display='none';go(i)}
 function over(){
- st='over';inside=0;
+ st='over';insideType=null;
  ovl('Hero Fallen','Darkness still threatens the realm.','Retry',()=>go(Z0));
 }
 function menu(){
@@ -924,7 +941,7 @@ function menu(){
   });
  };
  $('m3').onclick=()=>{
-  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Full Sprint + Sword Back)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter House: Tap House / "Tap to Enter"  |  Exit: Tap Exit Arrow\nNext Map Arrow: Walk or tap the leaf signboard arrow at the end of the map\nShop: Shop / E\nSword: tap or HOLD (3-Hit Combo + Deflect)  |  Slide finger ◀ ▶ to change direction\nCombo (ground): Left→Right, Right→Left, Top→Down, repeat\nJump + Sword: top→down air slash   |   Up Slash: W / ↑ + J\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
+  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Full Sprint + Sword Back)\nJump / Mid-Air Flip: Jump / Space (Bounce on Rope Traps!)\nEnter Healer House / Store: Tap House or "Tap to Enter"\nUse Healing Potion: Potions / E\nSword: tap or HOLD (3-Hit Combo + Deflect)\nMagic Bolt: Bolt / K\nAuto Zoom: enemy paas aaye = zoom IN, enemy dur ho = zoom OUT\n\nTap "Customize Layout" below to drag any button anywhere!');
   const tx=$('tx');
   const custBtn=document.createElement('button');
   custBtn.className='mp';
@@ -934,7 +951,7 @@ function menu(){
   custBtn.onclick=()=>startControlEditor();
   tx.appendChild(custBtn);
  };
- $('m4').onclick=()=>info('Story','Journey across 18 dark realms, enter houses, bounce across rope traps, use the next-map arrow signboards, and restore the Mageblade!');
+ $('m4').onclick=()=>info('Story','Journey across 18 realms, visit the Healer Sanctuary & Marketplace Stores, bounce across rope traps, and restore the Mageblade!');
 }
 function next(){
  mx=Math.max(mx,Z0+1);saveProg();
@@ -943,10 +960,7 @@ function next(){
 }
 function nearestEnemyDist(){
  let best=99;
- if(inside){
-  if(roomEnemy&&roomEnemy.alive)best=Math.hypot(roomEnemy.x-p.x,(roomEnemy.y-p.y)*0.5);
-  return best;
- }
+ if(insideType)return best;
  for(const e of en){
   const d=Math.hypot(e.x-p.x,(e.y-p.y)*0.5)-(e.t=='b'?1.2:0);
   if(d<best)best=d;
@@ -982,7 +996,7 @@ function upd(dt){
  }
  p.turnLag=Math.max(0,p.turnLag-dt);
  const reversing=(dir!==0&&Math.sign(p.vx)===-dir);
- const baseAccel=(!inside&&q.ice&&p.g)?11:(p.g?(reversing?155:115):(!inside&&q.fl?32:58));
+ const baseAccel=(!insideType&&q.ice&&p.g)?11:(p.g?(reversing?155:115):(!insideType&&q.fl?32:58));
  const friction=(p.g&&dir===0)?95:baseAccel;
  const targetVx=dir*p.spd;
  p.vx+=Math.max(-friction*dt,Math.min(friction*dt,targetVx-p.vx));
@@ -993,7 +1007,7 @@ function upd(dt){
  }
  p.coy-=dt;p.jb-=dt;
  if(T.jp){T.jp=0;p.jb=.13}
- const grav=inside?34:q.g,floatMode=!inside&&q.fl;
+ const grav=insideType?34:q.g,floatMode=!insideType&&q.fl;
  if(p.jb>0){
   if(p.coy>0){
    p.vy=floatMode?10.4:13.8;
@@ -1016,13 +1030,39 @@ function upd(dt){
  if(!jh&&p.vy>4.5&&!floatMode)p.vy-=82*dt;
  const py=p.y,wg=p.g;
  p.vy=Math.max(-(floatMode?8:28),p.vy-grav*dt);
- const minX=inside?-7.2:-4.5,maxX=inside?7.2:AR.b-.5;
+ const minX=insideType==='healer'?-6.8:(insideType==='store'?-8.0:-4.5);
+ const maxX=insideType==='healer'?5.3:(insideType==='store'?9.0:AR.b-.5);
  p.x=Math.max(minX,Math.min(maxX,p.x+p.vx*dt));
  p.y+=p.vy*dt;p.g=0;p.gy=-99;
- if(inside){
-  if(p.y<=0){
-   if(!wg&&p.vy<-9){p.sq=1;flipTimer=0;burst(p.x,0,'#ffe0a8',4)}
-   p.y=0;p.vy=0;p.g=1;p.coy=.11;p.j=0;p.gy=0;flipTimer=0;
+ if(insideType){
+  healerSpeechTimer=Math.max(0,healerSpeechTimer-dt);
+  keeperSpeechTimer=Math.max(0,keeperSpeechTimer-dt);
+  for(const f of roomPlatforms)if(p.x+.35>f.a&&p.x-.35<f.b){
+   if(f.y<=p.y+.3&&f.y>p.gy)p.gy=f.y;
+   if(p.vy<=0&&py>=f.y-.05&&p.y<=f.y){
+    if(!wg&&p.vy<-9){p.sq=1;burst(p.x,f.y,'#ffe0a8',4)}
+    p.y=f.y;p.vy=0;p.g=1;p.coy=.11;p.j=0;flipTimer=0;
+   }
+  }
+  if(p.y<-4){p.y=1.0;p.x=-4.4;p.vy=0}
+  // Healer NPC automatic healing interaction when hero walks up to her
+  if(insideType==='healer' && Math.abs(p.x-2.6)<1.35 && p.y<0.5){
+   if(p.hp<p.mhp){
+    p.hp=p.mhp;
+    healerSpeech="You're injured. I can help you.\n(Full Health Restored!)";
+    healerSpeechTimer=4.2;
+    burst(2.6,1.2,'#ff6688',14);
+    triggerFlash(.4);
+    sfx(780,.28,'sine',.07,1180);
+   }else if(healerSpeechTimer<=0){
+    healerSpeech="Come see me if you get hurt again.";
+    healerSpeechTimer=3.5;
+   }
+  }
+  // Shopkeeper greeting when hero approaches him in Marketplace
+  if(insideType==='store' && Math.abs(p.x-(-3.5))<1.5 && keeperSpeechTimer<=0){
+   keeperSpeech="Hello! Tap any potion or trinket pedestal to buy.";
+   keeperSpeechTimer=3.5;
   }
  }else{
   for(const rt of ropeTraps){
@@ -1049,7 +1089,7 @@ function upd(dt){
   if(p.y<-7){inv=0;hurt(0);p.x=p.sx;p.y=.1;p.vx=p.vy=0;inv=1.3;flipTimer=0}
  }
  if(T.ep){T.ep=0;tryEnter()}
- if(T.sp){T.sp=0;openShop()}
+ if(T.sp){T.sp=0;usePotion()}
  p.atk=Math.max(0,p.atk-dt);p.mc-=dt;inv-=dt;p.cc-=dt;p.sq=Math.max(0,p.sq-dt*5);
  if(T.ap){T.ap=0;p.buf=.25}
  if(T.ah&&p.atk<=.06&&!(p.buf>0))p.buf=.1;
@@ -1073,16 +1113,7 @@ function upd(dt){
     if(p.upSlash){b.vx=p.f*5;b.vy=17}else{b.vx=p.f*18;b.vy=0}
     burst(b.x,b.y,'#38e8ff',10);triggerFlash(.5);sfx(780,.14,'triangle',.06,1200);
    }
-   if(inside&&roomEnemy&&roomEnemy.alive&&roomEnemy.sw!==p.sw&&inSwing(roomEnemy.x,roomEnemy.y+.75,roomEnemy.r,roomEnemy.h)){
-    roomEnemy.sw=p.sw;
-    roomEnemy.hp-=dmg*p.atkDmg;roomEnemy.fl=.16;roomEnemy.x=Math.min(roomEnemy.x1,roomEnemy.x+p.f*.65);
-    shk=Math.max(shk,.15);burst(roomEnemy.x,roomEnemy.y+.8,'#ffbe3b',6);sfx(240,.08,'sawtooth',.05);
-    if(roomEnemy.hp<=0){
-     roomEnemy.alive=0;coins+=25;gainXp(20);burst(roomEnemy.x,roomEnemy.y+.8,'#ffd23a',14);
-     if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked — tap chest!')}
-    }
-   }
-   if(!inside){
+   if(!insideType){
     for(const e of en.slice())if(e.sw!==p.sw&&inSwing(e.x,e.y,e.r,e.h)){e.sw=p.sw;hit(e,dmg,kf)}
    }
   }
@@ -1097,35 +1128,13 @@ function upd(dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   let rm=b.life<=0;
   if(b.own){
-   if(inside&&roomEnemy&&roomEnemy.alive&&Math.abs(roomEnemy.x-b.x)<roomEnemy.r+.35&&Math.abs((roomEnemy.y+.7)-b.y)<roomEnemy.h+.35){
-    roomEnemy.hp-=p.magDmg;roomEnemy.fl=.16;burst(roomEnemy.x,roomEnemy.y+.7,'#38e8ff',6);rm=1;
-    if(roomEnemy.hp<=0){
-     roomEnemy.alive=0;coins+=25;gainXp(20);
-     if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked!')}
-    }
-   }
-   if(!inside){
+   if(!insideType){
     for(const e of en)if(Math.abs(e.x-b.x)<e.r+.35&&Math.abs(e.y-b.y)<e.h+.35){hit(e,p.magDmg,Math.sign(b.vx));rm=1;break}
    }
   }else if(Math.abs(b.x-p.x)<.6&&Math.abs(b.y-(p.y+.95))<1){hurt(Math.sign(b.vx));rm=1}
   if(rm)pj.splice(pj.indexOf(b),1);
  }
- if(inside&&roomEnemy&&roomEnemy.alive){
-  roomEnemy.a+=dt;roomEnemy.fl=Math.max(0,roomEnemy.fl-dt);
-  roomEnemy.x+=roomEnemy.d*2.1*dt;
-  if(roomEnemy.x>roomEnemy.x1)roomEnemy.d=-1;
-  if(roomEnemy.x<roomEnemy.x0)roomEnemy.d=1;
-  if(Math.abs(roomEnemy.x-p.x)<.85&&Math.abs((roomEnemy.y+.7)-(p.y+.85))<1.1){
-   if(p.vy<-1&&p.y>roomEnemy.y+.5){
-    roomEnemy.hp-=p.atkDmg;roomEnemy.fl=.16;p.vy=11;p.j=1;burst(roomEnemy.x,roomEnemy.y+.7,'#38e8ff',6);
-    if(roomEnemy.hp<=0){
-     roomEnemy.alive=0;coins+=25;gainXp(20);
-     if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked!')}
-    }
-   }else hurt(Math.sign(p.x-roomEnemy.x)||1);
-  }
- }
- if(!inside){
+ if(!insideType){
   for(const e of en.slice()){
    e.a+=dt;e.fl=Math.max(0,e.fl-dt);
    if(e.t=='b'){
@@ -1172,227 +1181,280 @@ function upd(dt){
   if(f.l<=0)fx.splice(fx.indexOf(f),1);
  }
 }
-function drawRealmBackdrop(q,ppm,toSX,toSY){
- const floorY=toSY(0);
- if(q.id=='ocean'){
-  ctx.save();
-  for(let i=0;i<5;i++){
-   const rx=((i*280-cx*14)%(W+320)+W+320)%(W+320)-160;
-   const g=ctx.createLinearGradient(rx,0,rx+90,H*0.8);
-   g.addColorStop(0,'rgba(140,250,255,0.15)');g.addColorStop(1,'rgba(140,250,255,0)');
-   ctx.fillStyle=g;
-   ctx.beginPath();ctx.moveTo(rx,0);ctx.lineTo(rx+85,0);ctx.lineTo(rx+190,H*0.85);ctx.lineTo(rx+40,H*0.85);ctx.closePath();ctx.fill();
-  }
-  ctx.restore();
- }else if(q.id=='dark'||q.id=='darkroad'||q.id=='dreadspire'){
-  if(Math.sin(tt*7.3)>0.82){
-   ctx.save();ctx.strokeStyle='rgba(218,140,255,0.75)';ctx.lineWidth=3;
-   const lx=W*0.65;ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx-25,H*0.18);ctx.lineTo(lx+12,H*0.26);ctx.lineTo(lx-18,H*0.46);ctx.stroke();
-   ctx.restore();
-  }
- }else{
-  const sunX=W*0.72-cx*2.2,sunY=q.id=='haunted'?H*0.22:H*0.24;
-  const sunR=q.id=='haunted'?38:44;
-  const sunG=ctx.createRadialGradient(sunX,sunY,6,sunX,sunY,sunR*2.4);
-  sunG.addColorStop(0,q.id=='volcano'?'rgba(255,160,50,0.8)':'rgba(255,235,190,0.72)');
-  sunG.addColorStop(.45,q.id=='volcano'?'rgba(255,60,15,0.25)':'rgba(255,200,120,0.16)');
-  sunG.addColorStop(1,'rgba(255,200,120,0)');
-  ctx.fillStyle=sunG;ctx.beginPath();ctx.arc(sunX,sunY,sunR*2.4,0,Math.PI*2);ctx.fill();
-  if(q.id=='haunted'){
-   ctx.fillStyle='#dcd4f5';ctx.beginPath();ctx.arc(sunX,sunY,26,0,Math.PI*2);ctx.fill();
+
+// ===== 2.5D SWORDIGO-STYLE GRAPHICS HELPERS =====
+function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
+ if(w<=0||h<=0)return;
+ ctx.save();
+ ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
+ ctx.fillStyle='#1f2024';
+ ctx.fillRect(x0,y0,w,h);
+ const rowH=24,colW=36;
+ const startCol=Math.floor(x0/colW)*colW;
+ for(let ry=y0+(topCapCol?8:0),rIdx=0;ry<y0+h;ry+=rowH,rIdx++){
+  const shift=(rIdx%2)*(colW*0.5);
+  for(let bx=startCol-colW+shift;bx<x0+w+colW;bx+=colW){
+   const shade=((Math.abs(Math.floor(bx*0.13+rIdx*7))%3)-1)*12;
+   ctx.fillStyle=isInterior?'#38353b':baseCol;
+   ctx.beginPath();
+   ctx.roundRect(bx+1.5,ry+1.5,colW-3,rowH-3,6);
+   ctx.fill();
+   // 2.5D top highlight & bottom shadow bevel on each stone
+   ctx.fillStyle='rgba(255,255,255,'+(0.11+shade*0.002)+')';
+   ctx.beginPath();ctx.roundRect(bx+3,ry+2.5,colW-6,5,3);ctx.fill();
+   ctx.fillStyle='rgba(0,0,0,0.34)';
+   ctx.beginPath();ctx.roundRect(bx+3,ry+rowH-6.5,colW-6,4,3);ctx.fill();
   }
  }
+ if(topCapCol){
+  // Lush 2.5D grass/snow/sand overhang lip
+  const capG=ctx.createLinearGradient(0,y0-4,0,y0+14);
+  capG.addColorStop(0,'#4ed957');
+  capG.addColorStop(0.45,topCapCol);
+  capG.addColorStop(1,'#143d18');
+  ctx.fillStyle=capG;
+  ctx.fillRect(x0-2,y0-4,w+4,14);
+  ctx.strokeStyle='#0c1a0e';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0,y0-4);ctx.lineTo(x0+w,y0-4);ctx.stroke();
+ }
+ ctx.restore();
+ ctx.strokeStyle='#0d0f14';ctx.lineWidth=2;
+ ctx.strokeRect(x0,y0,w,h);
+}
+
+function draw25DHouse(dx,dy,type){
+ ctx.save();ctx.translate(dx,dy);
+ // Ground shadow
+ ctx.fillStyle='rgba(0,0,0,0.45)';
+ ctx.beginPath();ctx.ellipse(0,2,88,12,0,0,Math.PI*2);ctx.fill();
+ // Stone cottage body with 2.5D depth side
+ ctx.fillStyle='#4a4b52';ctx.strokeStyle='#0d1017';ctx.lineWidth=2.6;
+ ctx.fillRect(-62,-76,124,76);
+ // Stone blocks on front wall
+ for(let r=0;r<4;r++){
+  for(let c=0;c<4;c++){
+   const bx=-58+c*29+(r%2)*6,by=-72+r*18;
+   ctx.fillStyle=(r+c)%2===0?'#5a5b63':'#46474f';
+   ctx.beginPath();ctx.roundRect(bx,by,26,15,3);ctx.fill();
+  }
+ }
+ ctx.strokeRect(-62,-76,124,76);
+ // Recessed wooden doorway with warm threshold
+ ctx.fillStyle='#1f1108';ctx.fillRect(-18,-48,36,48);ctx.strokeRect(-18,-48,36,48);
+ ctx.fillStyle='#3b200e';ctx.fillRect(-14,-44,28,44);
+ // Glowing cottage window
+ ctx.fillStyle='#ffbe42';ctx.fillRect(28,-46,16,18);ctx.strokeRect(28,-46,16,18);
+ ctx.strokeStyle='#241307';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(36,-46);ctx.lineTo(36,-28);ctx.moveTo(28,-37);ctx.lineTo(44,-37);ctx.stroke();
+ // 2.5D Pitched Dark-Blue Slate Roof (Swordigo style)
+ const roofG=ctx.createLinearGradient(0,-136,0,-70);
+ roofG.addColorStop(0,'#273654');
+ roofG.addColorStop(0.55,'#19243b');
+ roofG.addColorStop(1,'#0e1524');
+ ctx.fillStyle=roofG;ctx.strokeStyle='#090d17';ctx.lineWidth=2.8;
+ ctx.beginPath();
+ ctx.moveTo(-78,-70);
+ ctx.lineTo(-42,-130);
+ ctx.lineTo(44,-130);
+ ctx.lineTo(78,-70);
+ ctx.closePath();
+ ctx.fill();ctx.stroke();
+ // Roof ridge beam & shingle lines
+ ctx.strokeStyle='#394d75';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-40,-128);ctx.lineTo(42,-128);ctx.stroke();
+ ctx.strokeStyle='rgba(10,16,28,0.55)';ctx.lineWidth=1.8;
+ [-112,-94,-78].forEach(ry=>{
+  ctx.beginPath();ctx.moveTo(-66,ry);ctx.lineTo(66,ry);ctx.stroke();
+ });
+ // Wooden sign outside house (Red Cross for Healer, Gold Coin/Potion for Store)
+ ctx.fillStyle='#4a2c14';ctx.fillRect(68,-44,6,44);
+ ctx.fillStyle='#734520';ctx.strokeStyle='#140902';ctx.lineWidth=2;
+ ctx.beginPath();ctx.roundRect(54,-62,34,22,4);ctx.fill();ctx.stroke();
+ if(type==='healer'){
+  ctx.fillStyle='#ff3b5c';
+  ctx.fillRect(68,-58,6,14);ctx.fillRect(64,-54,14,6);
+ }else{
+  ctx.fillStyle='#ffd23a';
+  ctx.beginPath();ctx.arc(71,-51,6,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+
+function draw25DTree(sx,sy,scale){
+ ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
+ // Shadow
+ ctx.fillStyle='rgba(0,0,0,0.35)';
+ ctx.beginPath();ctx.ellipse(0,2,36,8,0,0,Math.PI*2);ctx.fill();
+ // Thick shaded trunk
+ const trG=ctx.createLinearGradient(-12,0,12,0);
+ trG.addColorStop(0,'#2e190b');trG.addColorStop(0.45,'#5c3519');trG.addColorStop(1,'#241207');
+ ctx.fillStyle=trG;ctx.strokeStyle='#120903';ctx.lineWidth=2.2;
+ ctx.beginPath();
+ ctx.moveTo(-13,0);ctx.quadraticCurveTo(-8,-42,-7,-82);
+ ctx.lineTo(7,-82);ctx.quadraticCurveTo(8,-42,13,0);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ // Volumetric 2.5D round foliage clusters (bright top highlight, rich mid green, dark base)
+ const puffs=[[-22,-78,24],[22,-80,23],[0,-96,34],[-10,-106,24],[14,-104,22]];
+ puffs.forEach(([px,py,pr])=>{
+  const fg=ctx.createRadialGradient(px-pr*0.3,py-pr*0.35,4,px,py,pr);
+  fg.addColorStop(0,'#63e655');
+  fg.addColorStop(0.55,'#2a8f33');
+  fg.addColorStop(1,'#144d1a');
+  ctx.fillStyle=fg;
+  ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fill();
+ });
+ ctx.restore();
+}
+
+function drawSpeechBubble(sx,sy,text){
+ if(!text)return;
+ ctx.save();
+ const lines=text.split('\n');
+ ctx.font='bold 12px Georgia,serif';
+ let maxW=0;
+ lines.forEach(ln=>{maxW=Math.max(maxW,ctx.measureText(ln).width)});
+ const bw=Math.max(130,maxW+26),bh=lines.length*18+16;
+ const bx=sx-bw*0.5,by=sy-bh-12;
+ ctx.fillStyle='rgba(16,12,10,0.94)';
+ ctx.strokeStyle='#d9b37c';
+ ctx.lineWidth=2.4;
+ ctx.beginPath();ctx.roundRect(bx,by,bw,bh,9);ctx.fill();ctx.stroke();
+ // Pointer triangle
+ ctx.fillStyle='rgba(16,12,10,0.94)';
+ ctx.beginPath();ctx.moveTo(sx-7,by+bh);ctx.lineTo(sx,by+bh+9);ctx.lineTo(sx+7,by+bh);ctx.closePath();ctx.fill();
+ ctx.stroke();
+ ctx.fillStyle='#fff6e5';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ lines.forEach((ln,i)=>{
+  ctx.fillText(ln,sx,by+15+i*18);
+ });
+ ctx.restore();
+}
+
+// ===== FEMALE HEALER CHARACTER WITH WHITE NURSE CAP & WHITE APRON =====
+function drawFemaleHealer(sx,sy,scale){
+ ctx.save();ctx.translate(sx,sy);
+ const u=scale/88;ctx.scale(u,u);
+ ctx.fillStyle='rgba(0,0,0,0.38)';
+ ctx.beginPath();ctx.ellipse(0,2,22,5,0,0,Math.PI*2);ctx.fill();
+ const bob=Math.sin(tt*2.6)*1.4;
+ ctx.translate(0,-bob);
+ ctx.strokeStyle='#140c0a';ctx.lineWidth=2;
+ // Skirt / trousers
+ ctx.fillStyle='#a82038';
+ ctx.beginPath();ctx.moveTo(-10,-28);ctx.lineTo(10,-28);ctx.lineTo(13,-2);ctx.lineTo(-13,-2);ctx.closePath();ctx.fill();ctx.stroke();
+ // Crisp white nurse apron
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.moveTo(-8,-44);ctx.lineTo(8,-44);ctx.lineTo(10,-6);ctx.lineTo(-10,-6);ctx.closePath();ctx.fill();ctx.stroke();
+ // Red cross emblem on apron
+ ctx.fillStyle='#e62948';
+ ctx.fillRect(-1.5,-34,3,10);ctx.fillRect(-5,-30.5,10,3);
+ // Arms
+ ctx.fillStyle='#f2c29b';
+ ctx.beginPath();ctx.roundRect(-14,-42,5,16,2.5);ctx.roundRect(9,-42,5,16,2.5);ctx.fill();ctx.stroke();
+ // Head & hair
+ ctx.fillStyle='#3b2114';
+ ctx.beginPath();ctx.arc(0,-56,12.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f5c7a3';
+ ctx.beginPath();ctx.arc(-1,-55,9.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ // Eyes & warm smile
+ ctx.fillStyle='#140d0a';
+ ctx.beginPath();ctx.arc(-4.5,-56,1.6,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#8c3838';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.arc(-4,-52,2.5,0.2,Math.PI-0.2);ctx.stroke();
+ // White Nurse Cap with Red Cross
+ ctx.fillStyle='#ffffff';ctx.strokeStyle='#1a1a24';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(-10,-64);ctx.lineTo(-7,-74);ctx.lineTo(7,-74);ctx.lineTo(10,-64);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e62948';
+ ctx.fillRect(-1.5,-72,3,6);ctx.fillRect(-3,-70.5,6,3);
+ ctx.restore();
+}
+
+// ===== MARKETPLACE SHOPKEEPER CHARACTER =====
+function drawShopkeeper(sx,sy,scale){
+ ctx.save();ctx.translate(sx,sy);
+ const u=scale/88;ctx.scale(u,u);
+ ctx.fillStyle='rgba(0,0,0,0.38)';
+ ctx.beginPath();ctx.ellipse(0,2,24,5,0,0,Math.PI*2);ctx.fill();
+ const bob=Math.sin(tt*2.4)*1.3;
+ ctx.translate(0,-bob);
+ ctx.strokeStyle='#140c0a';ctx.lineWidth=2;
+ // Trousers & boots
+ ctx.fillStyle='#2a3b4d';
+ ctx.fillRect(-9,-24,7,22);ctx.fillRect(2,-24,7,22);
+ // Merchant brown vest & tunic
+ ctx.fillStyle='#8c4a1c';
+ ctx.beginPath();ctx.roundRect(-12,-48,24,26,5);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e8b84b';ctx.fillRect(-12,-27,24,4);
+ // Head & beard
+ ctx.fillStyle='#e3ae84';
+ ctx.beginPath();ctx.arc(0,-57,10.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#4a2c18';
+ ctx.beginPath();ctx.arc(2,-53,8,0,Math.PI);ctx.fill();
+ // Merchant Turban / Cap
+ ctx.fillStyle='#d97b29';
+ ctx.beginPath();ctx.ellipse(0,-66,13,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#38e8ff';ctx.beginPath();ctx.arc(4,-66,2.4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+function drawWoodenPedestal(sx,sy,item){
+ ctx.save();ctx.translate(sx,sy);
+ // Wooden pillar pedestal
+ const pg=ctx.createLinearGradient(-16,0,16,0);
+ pg.addColorStop(0,'#452610');pg.addColorStop(0.5,'#78451e');pg.addColorStop(1,'#361c0a');
+ ctx.fillStyle=pg;ctx.strokeStyle='#140902';ctx.lineWidth=2;
+ ctx.fillRect(-14,-44,28,44);ctx.strokeRect(-14,-44,28,44);
+ ctx.fillStyle='#8c5327';ctx.fillRect(-18,-48,36,6);ctx.strokeRect(-18,-48,36,6);
+ if(!item.bought){
+  const bob=Math.sin(tt*3.5+item.x)*3;
+  ctx.translate(0,-64+bob);
+  if(item.type==='trinket'){
+   // Glowing Fire/Lightning Trinket Orb
+   const g=ctx.createRadialGradient(0,0,2,0,0,18);
+   g.addColorStop(0,'#ffffff');g.addColorStop(0.45,'#ff6a1a');g.addColorStop(1,'rgba(255,60,10,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#ff3b1f';ctx.strokeStyle='#fff3c4';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else{
+   // Red Healing Potion Bottle
+   ctx.fillStyle=item.type==='elixir'?'#ff2e93':'#ff2e4c';
+   ctx.strokeStyle='#fff0f5';ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.arc(0,4,11,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#e6d5c3';ctx.fillRect(-4,-11,8,7);
+   ctx.fillStyle='#8c5327';ctx.fillRect(-3,-14,6,4);
+  }
+  // Price tag below pedestal
+  ctx.translate(0,64-bob);
+  ctx.fillStyle='rgba(12,16,28,0.88)';
+  ctx.beginPath();ctx.roundRect(-24,6,48,18,6);ctx.fill();
+  ctx.fillStyle='#ffd23a';ctx.font='bold 10px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🪙 '+item.cost,0,15);
+ }
+ ctx.restore();
+}
+
+function drawRealmBackdrop(q,ppm,toSX,toSY){
+ const floorY=toSY(0);
+ const sunX=W*0.72-cx*2.2,sunY=H*0.24;
+ const sunG=ctx.createRadialGradient(sunX,sunY,6,sunX,sunY,110);
+ sunG.addColorStop(0,'rgba(255,245,210,0.82)');
+ sunG.addColorStop(0.5,'rgba(255,215,150,0.22)');
+ sunG.addColorStop(1,'rgba(255,215,150,0)');
+ ctx.fillStyle=sunG;ctx.beginPath();ctx.arc(sunX,sunY,110,0,Math.PI*2);ctx.fill();
+ // Snowy distant mountain peaks
  [0.12,0.26].forEach((par,idx)=>{
   ctx.fillStyle=q.mt[idx];
   ctx.beginPath();ctx.moveTo(0,H);
-  for(let sx=-120;sx<=W+240;sx+=150){
+  for(let sx=-120;sx<=W+240;sx+=140){
    const wx=(sx+cx*ppm*par);
-   let peak=H*(0.52+idx*0.1)+Math.sin(wx*0.008+idx*2)*65;
-   if(q.id=='desert')peak=H*(0.58+idx*0.08)+Math.sin(wx*0.005)*38;
-   if(q.id=='sky')peak=H*(0.68+idx*0.09)+Math.cos(wx*0.012)*30;
+   const peak=H*(0.50+idx*0.1)+Math.sin(wx*0.008+idx*2)*68;
    ctx.lineTo(sx,peak);
   }
   ctx.lineTo(W,H);ctx.closePath();ctx.fill();
  });
- ctx.save();
- const lmX=W*0.56-cx*ppm*0.18;
- if(q.id=='volcano'||q.id=='ashfall'){
-  ctx.fillStyle='#1a0609';
-  ctx.beginPath();ctx.moveTo(lmX-230,floorY);ctx.lineTo(lmX-38,H*0.26);ctx.lineTo(lmX+38,H*0.26);ctx.lineTo(lmX+230,floorY);ctx.closePath();ctx.fill();
-  const lg=ctx.createLinearGradient(lmX,H*0.24,lmX,floorY);
-  lg.addColorStop(0,'#fff066');lg.addColorStop(0.3,'#ff6a1a');lg.addColorStop(1,'#b81d13');
-  ctx.strokeStyle=lg;ctx.lineWidth=6;
-  ctx.beginPath();ctx.moveTo(lmX-16,H*0.27);ctx.quadraticCurveTo(lmX-45,H*0.48,lmX-95,floorY);
-  ctx.moveTo(lmX+12,H*0.27);ctx.quadraticCurveTo(lmX+35,H*0.46,lmX+75,floorY);ctx.stroke();
-  ctx.fillStyle='#ff9a24';ctx.beginPath();ctx.ellipse(lmX,H*0.26,38,10,0,0,Math.PI*2);ctx.fill();
- }else if(q.id=='ice'||q.id=='haunted'||q.id=='dark'||q.id=='darkroad'||q.id=='dreadspire'){
-  const cyBase=floorY-35;
-  ctx.fillStyle=q.id=='ice'?'#2c5882':(q.id=='haunted'?'#130e24':'#10061f');
-  ctx.fillRect(lmX-75,cyBase-95,150,95);
-  [-65,-25,15,55].forEach((tx,i)=>{
-   const th=115+(i%2)*28;
-   ctx.fillRect(lmX+tx-12,cyBase-th,24,th);
-   ctx.beginPath();ctx.moveTo(lmX+tx-16,cyBase-th);ctx.lineTo(lmX+tx,cyBase-th-28);ctx.lineTo(lmX+tx+16,cyBase-th);ctx.closePath();ctx.fill();
-  });
-  ctx.fillStyle=q.id=='ice'?'#9ad8f5':(q.id=='haunted'?'#ffae38':'#b84dff');
-  ctx.fillRect(lmX-8,cyBase-42,16,26);
- }else if(q.id=='ocean'){
-  ctx.save();ctx.translate(lmX,floorY-25);ctx.rotate(-0.22);
-  ctx.fillStyle='rgba(4,22,36,0.82)';
-  ctx.beginPath();ctx.moveTo(-110,-20);ctx.lineTo(110,-20);ctx.lineTo(75,28);ctx.lineTo(-85,28);ctx.closePath();ctx.fill();
-  ctx.fillRect(-35,-125,8,105);ctx.fillRect(25,-105,7,85);
-  ctx.fillRect(-65,-95,68,6);ctx.fillRect(-2,-78,56,5);
-  ctx.restore();
- }else if(q.id=='sky'){
-  const fy=H*0.34+Math.sin(tt*1.6)*8;
-  ctx.fillStyle='#3b2b1d';
-  ctx.beginPath();ctx.moveTo(lmX-95,fy);ctx.lineTo(lmX+95,fy);ctx.lineTo(lmX+40,fy+52);ctx.lineTo(lmX-35,fy+45);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#368247';ctx.fillRect(lmX-98,fy-8,196,10);
-  ctx.fillStyle='#8fb8e0';ctx.fillRect(lmX-55,fy-68,110,60);
-  ctx.beginPath();ctx.moveTo(lmX-25,fy-68);ctx.lineTo(lmX,fy-105);ctx.lineTo(lmX+25,fy-68);ctx.closePath();ctx.fill();
- }
- ctx.restore();
 }
-function drawRealmProp(q,pr,sx,sy){
- ctx.save();ctx.translate(sx,sy);ctx.scale(pr.s,pr.s);
- ctx.strokeStyle='#090b10';ctx.lineWidth=2.3;
- if(q.id=='forest'||q.id=='sky'||q.id=='wellcliff'||q.id=='blighted'){
-  ctx.fillStyle='#2b190e';
-  ctx.beginPath();
-  ctx.moveTo(-11,0);ctx.quadraticCurveTo(-7,-38,-6,-76);
-  ctx.lineTo(6,-76);ctx.quadraticCurveTo(7,-38,12,0);
-  ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#2b190e';ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(-4,-52);ctx.lineTo(-22,-72);ctx.moveTo(4,-58);ctx.lineTo(24,-76);ctx.stroke();
-  ctx.strokeStyle='#090b10';ctx.lineWidth=2.2;
-  ctx.fillStyle=q.cap;
-  ctx.beginPath();ctx.arc(-22,-76,22,0,Math.PI*2);ctx.arc(24,-80,21,0,Math.PI*2);ctx.arc(0,-94,32,0,Math.PI*2);ctx.fill();ctx.stroke();
- }else if(q.id=='desert'||q.id=='bloodmire'||q.id=='kingsroad'){
-  if(pr.k%2==0){
-   ctx.fillStyle='#1d5928';
-   ctx.beginPath();ctx.roundRect(-8,-68,16,68,8);ctx.fill();ctx.stroke();
-   ctx.beginPath();ctx.roundRect(-24,-48,16,10,5);ctx.roundRect(-24,-62,10,24,5);ctx.fill();ctx.stroke();
-   ctx.beginPath();ctx.roundRect(8,-38,16,10,5);ctx.roundRect(14,-54,10,26,5);ctx.fill();ctx.stroke();
-  }else{
-   ctx.fillStyle='#6e491d';
-   ctx.fillRect(-16,-62,32,62);ctx.strokeRect(-16,-62,32,62);
-   ctx.fillRect(-20,-70,40,10);ctx.strokeRect(-20,-70,40,10);
-  }
- }else if(q.id=='ice'){
-  [0,-22,-42].forEach((oy,i)=>{
-   const w=34-i*7;
-   ctx.fillStyle='#193c59';ctx.beginPath();ctx.moveTo(-w,oy-12);ctx.lineTo(0,oy-46);ctx.lineTo(w,oy-12);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.fillStyle='#a7dcf7';ctx.beginPath();ctx.moveTo(-w*.65,oy-24);ctx.lineTo(0,oy-46);ctx.lineTo(w*.65,oy-24);ctx.closePath();ctx.fill();
-  });
- }else if(q.id=='volcano'||q.id=='ashfall'){
-  ctx.fillStyle='#140b0d';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-4,-72);ctx.lineTo(16,0);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#ff7b1a';ctx.lineWidth=2.5;beginPath();ctx.moveTo(-3,-10);ctx.lineTo(2,-45);ctx.stroke();
- }else if(q.id=='ocean'){
-  ctx.fillStyle='#a83262';ctx.beginPath();ctx.arc(-10,-28,12,0,Math.PI*2);ctx.arc(8,-34,14,0,Math.PI*2);ctx.arc(0,-18,14,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#176e4e';ctx.fillRect(-18,-48,6,48);ctx.fillRect(14,-42,6,42);
- }else if(q.id=='haunted'||q.id=='darkroad'||q.id=='dreadspire'||q.id=='forgotten'||q.id=='outskirts'||q.id=='florennum'){
-  ctx.strokeStyle='#090712';ctx.lineWidth=7.5;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-72);ctx.moveTo(0,-44);ctx.lineTo(-26,-68);ctx.moveTo(0,-54);ctx.lineTo(24,-76);ctx.stroke();
- }else{
-  ctx.fillStyle='#6b1ec2';ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(-2,-56);ctx.lineTo(12,0);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#b66eff';ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(16,-38);ctx.lineTo(24,0);ctx.closePath();ctx.fill();ctx.stroke();
- }
- ctx.restore();
-}
-function drawWeatherLand(q,f,x0,x1,y0,h){
- const w=x1-x0;
- if(w<=0)return;
- ctx.fillStyle=q.c;
- ctx.fillRect(x0,y0,w,h);
- if(q.id=='desert'){
-  ctx.fillStyle='#42260d';
-  ctx.fillRect(x0,y0+16,w,Math.max(0,h-16));
-  ctx.fillStyle='#b57c38';
-  ctx.fillRect(x0-2,y0-2,w+4,11);
- }else if(q.id=='ice'){
-  ctx.fillStyle='#1c2d42';
-  ctx.fillRect(x0,y0+18,w,Math.max(0,h-18));
-  ctx.fillStyle='#c4ebff';
-  ctx.fillRect(x0-2,y0-3,w+4,12);
-  ctx.fillStyle='#8fd5f5';
-  for(let ix=x0+14;ix<x1-10;ix+=28){
-   ctx.beginPath();ctx.moveTo(ix-5,y0+9);ctx.lineTo(ix,y0+22);ctx.lineTo(ix+5,y0+9);ctx.closePath();ctx.fill();
-  }
- }else if(q.id=='volcano'||q.id=='ashfall'){
-  ctx.fillStyle='#120709';
-  ctx.fillRect(x0,y0+15,w,Math.max(0,h-15));
-  ctx.fillStyle=q.cap;
-  ctx.fillRect(x0-2,y0-2,w+4,9);
-  ctx.strokeStyle='#ff6a1a';ctx.lineWidth=2.4;
-  for(let gx=x0+24;gx<x1-20;gx+=68){
-   ctx.beginPath();ctx.moveTo(gx,y0+28);ctx.lineTo(gx+14,y0+44);ctx.lineTo(gx+4,y0+62);ctx.stroke();
-  }
- }else if(q.id=='ocean'){
-  ctx.fillStyle='#091d26';
-  ctx.fillRect(x0,y0+14,w,Math.max(0,h-14));
-  ctx.fillStyle='#2c9487';
-  ctx.fillRect(x0-2,y0-2,w+4,9);
- }else if(q.id=='sky'){
-  ctx.fillStyle='#291b10';
-  ctx.fillRect(x0,y0+12,w,Math.max(0,h-12));
-  ctx.fillStyle='#46a35a';
-  ctx.fillRect(x0-2,y0-3,w+4,11);
- }else{
-  ctx.fillStyle='rgba(0,0,0,0.28)';
-  ctx.fillRect(x0,y0+18,w,Math.max(0,h-18));
-  ctx.fillStyle=q.cap;
-  ctx.fillRect(x0-2,y0-2,w+4,9);
- }
- ctx.strokeStyle='#0a0d12';ctx.lineWidth=2.2;
- ctx.strokeRect(x0,y0,w,h);
-}
-// ===== DETAILED ROOM GUARD KNIGHT (No plain red circle) =====
-function drawRoomGuard(sx,sy,scale,facing,animTime,flashing){
- ctx.save();
- ctx.translate(sx,sy);
- ctx.scale(facing,1);
- const u=scale/88;
- ctx.scale(u,u);
- ctx.fillStyle='rgba(0,0,0,0.42)';
- ctx.beginPath();ctx.ellipse(0,2,26,6,0,0,Math.PI*2);ctx.fill();
- const step=Math.sin(animTime*7)*7;
- const armorMain=flashing?'#ffffff':'#3a254d';
- const armorTrim=flashing?'#ffffff':'#c48cff';
- const darkPlate=flashing?'#ffffff':'#211430';
- ctx.strokeStyle='#09060f';ctx.lineWidth=2.2;
- // Back & front legs
- ctx.fillStyle=darkPlate;
- ctx.fillRect(-10-step*0.5,-24,9,24);ctx.strokeRect(-10-step*0.5,-24,9,24);
- ctx.fillStyle=armorMain;
- ctx.fillRect(2+step*0.5,-24,10,24);ctx.strokeRect(2+step*0.5,-24,10,24);
- // Armored torso
- ctx.fillStyle=armorMain;
- ctx.beginPath();ctx.moveTo(-14,-22);ctx.lineTo(15,-22);ctx.lineTo(18,-50);ctx.lineTo(-16,-50);ctx.closePath();
- ctx.fill();ctx.stroke();
- ctx.strokeStyle=armorTrim;ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(-12,-36);ctx.lineTo(14,-36);ctx.stroke();
- // Shoulder pauldrons
- ctx.strokeStyle='#09060f';ctx.lineWidth=2.2;
- ctx.fillStyle=armorTrim;
- ctx.beginPath();ctx.arc(-14,-47,8,0,Math.PI*2);ctx.arc(15,-47,9,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Horned knight helm
- ctx.fillStyle=armorMain;
- ctx.beginPath();ctx.roundRect(-13,-72,28,24,7);ctx.fill();ctx.stroke();
- // Horns
- ctx.fillStyle=armorTrim;
- ctx.beginPath();ctx.moveTo(-10,-70);ctx.lineTo(-20,-84);ctx.lineTo(-5,-72);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(8,-70);ctx.lineTo(20,-84);ctx.lineTo(13,-72);ctx.closePath();ctx.fill();ctx.stroke();
- // Glowing eyes
- ctx.fillStyle='#ff385c';
- ctx.fillRect(2,-62,9,4);
- ctx.fillRect(-7,-62,5,4);
- // Guard halberd/spear
- ctx.strokeStyle='#4a2c18';ctx.lineWidth=4;
- ctx.beginPath();ctx.moveTo(16,-6);ctx.lineTo(18,-74);ctx.stroke();
- ctx.fillStyle='#d9e6ff';ctx.strokeStyle='#09060f';ctx.lineWidth=1.8;
- ctx.beginPath();ctx.moveTo(18,-88);ctx.lineTo(26,-72);ctx.lineTo(18,-66);ctx.lineTo(10,-72);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.restore();
-}
+
 // ===== LOCKED HERO — Swordigo style =====
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
  ctx.save();
@@ -1528,32 +1590,13 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
  ctx.fillStyle='#4de3ff';ctx.beginPath();ctx.arc(0,-14,2.8,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#eab338';ctx.beginPath();ctx.roundRect(-10,1,20,4.5,2);ctx.fill();ctx.stroke();
  const L=68,fl1=Math.sin(tt*26)*2.8,fl2=Math.cos(tt*22)*2.8,hot=pose=='slash'?0.75:(pose=='run'?0.62:0.5);
- ctx.fillStyle='rgba(255,140,20,'+hot+')';
+ ctx.fillStyle='rgba(56,232,255,'+hot+')';
  ctx.beginPath();ctx.moveTo(-8,6);ctx.quadraticCurveTo(-13,L*.5+fl1,-1.5,L+6);ctx.quadraticCurveTo(12,L*.5+fl2,8,6);ctx.closePath();ctx.fill();
  const bg=ctx.createLinearGradient(0,5.5,0,L);
- bg.addColorStop(0,'#ffffff');bg.addColorStop(0.4,'#fff08a');bg.addColorStop(1,'#ff8c1a');
- ctx.fillStyle=bg;ctx.strokeStyle='#fff7c2';ctx.lineWidth=1.5;
+ bg.addColorStop(0,'#ffffff');bg.addColorStop(0.45,'#aef7ff');bg.addColorStop(1,'#38b6ff');
+ ctx.fillStyle=bg;ctx.strokeStyle='#e8ffff';ctx.lineWidth=1.5;
  ctx.beginPath();ctx.moveTo(-4.4,5.5);ctx.lineTo(4.4,5.5);ctx.lineTo(3.4,L-11);ctx.lineTo(0,L);ctx.lineTo(-3.4,L-11);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='rgba(255,200,80,0.85)';
- for(let i=0;i<3;i++){
-  const fy=L-6+i*6+((tt*60+i*9)%9),fx=Math.sin(tt*18+i*2)*3.2;
-  ctx.beginPath();ctx.arc(fx,fy,2.3-i*0.45,0,Math.PI*2);ctx.fill();
- }
  ctx.restore();
- if(pose=='run'){
-  ctx.save();ctx.shadowBlur=0;
-  ctx.translate(handX,handY);
-  const trailG=ctx.createLinearGradient(0,0,-68,8);
-  trailG.addColorStop(0,'rgba(255,175,65,0.40)');
-  trailG.addColorStop(0.55,'rgba(255,105,190,0.18)');
-  trailG.addColorStop(1,'rgba(255,140,20,0)');
-  ctx.strokeStyle=trailG;ctx.lineWidth=5;ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(-14,4);
-  ctx.quadraticCurveTo(-42,12+Math.sin(wc)*4,-68,6);
-  ctx.stroke();
-  ctx.restore();
- }
  if(pose=='slash'&&s>0){
   ctx.save();ctx.shadowBlur=0;
   const fade=Math.max(0,1-Math.max(0,s-0.55)*2.2);
@@ -1561,16 +1604,14 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
    const d=cs==0?1:-1,k=Math.min(1,s*1.7),Lg=140*k;
    ctx.translate(0,-36);
    const g=ctx.createLinearGradient(-d*14,0,d*Lg,0);
-   g.addColorStop(0,'rgba(255,120,200,0)');
-   g.addColorStop(0.35,'rgba(255,100,200,'+(0.55*fade)+')');
-   g.addColorStop(1,'rgba(255,185,95,'+(0.8*fade)+')');
+   g.addColorStop(0,'rgba(56,232,255,0)');
+   g.addColorStop(0.35,'rgba(56,232,255,'+(0.55*fade)+')');
+   g.addColorStop(1,'rgba(220,250,255,'+(0.8*fade)+')');
    ctx.fillStyle=g;
    ctx.beginPath();ctx.moveTo(-d*14,-4);
    ctx.quadraticCurveTo(d*Lg*0.45,-32,d*Lg,-8);
    ctx.quadraticCurveTo(d*Lg*0.5,20,-d*14,8);
    ctx.closePath();ctx.fill();
-   ctx.strokeStyle='rgba(255,235,205,'+(0.4*fade)+')';ctx.lineWidth=1.6;
-   for(let i=1;i<=3;i++){ctx.beginPath();ctx.moveTo(-d*10,-4+i*3);ctx.quadraticCurveTo(d*Lg*0.5,-22+i*7,d*Lg*0.92,-8+i*2);ctx.stroke()}
   }else{
    ctx.translate(handX,handY);
    const R=88,c0=a0+Math.PI/2,c1=swAng+Math.PI/2,sg=c1>=c0?1:-1,N=16;
@@ -1582,18 +1623,15 @@ function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep
    for(let i=0;i<N;i++){
     const a=c0+(c1-c0)*(i/N),b=c0+(c1-c0)*((i+1)/N)+sg*0.03;
     const al=Math.pow((i+1)/N,1.4)*fade;
-    band(a,b,R,R*0.80,'rgba(255,175,60,'+(0.62*al)+')');
-    band(a,b,R*0.80,R*0.55,'rgba(255,90,190,'+(0.5*al)+')');
-    band(a,b,R*0.55,R*0.28,'rgba(255,205,235,'+(0.18*al)+')');
+    band(a,b,R,R*0.80,'rgba(56,232,255,'+(0.62*al)+')');
+    band(a,b,R*0.80,R*0.55,'rgba(120,180,255,'+(0.5*al)+')');
    }
-   const e0=c1-(c1-c0)*0.16;
-   ctx.strokeStyle='rgba(255,250,215,'+(0.95*fade)+')';ctx.lineWidth=3;
-   ctx.beginPath();ctx.arc(0,0,R,Math.min(e0,c1),Math.max(e0,c1),false);ctx.stroke();
   }
   ctx.restore();
  }
  ctx.restore();
 }
+
 function drawTapBadge(sx,sy,text){
  ctx.save();
  ctx.font='bold 11px Georgia,serif';
@@ -1609,6 +1647,7 @@ function drawTapBadge(sx,sy,text){
  ctx.fillText(text,sx,sy+0.5);
  ctx.restore();
 }
+
 function drawNextMapArrow(sx,sy,label){
  const bob=Math.sin(tt*4.5)*4;
  ctx.save();ctx.translate(sx,sy);
@@ -1618,13 +1657,6 @@ function drawNextMapArrow(sx,sy,label){
  ctx.beginPath();ctx.roundRect(-42,-92,84,26,6);ctx.fill();ctx.stroke();
  ctx.fillStyle='#ffe5a3';ctx.font='bold 9.5px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText('NEXT AREA →',0,-79);
- const leafCols=['#2f8f46','#45b55a','#1e6630'];
- [[-44,-86,-0.5],[44,-84,0.6],[-14,-95,-0.2],[22,-94,0.35]].forEach(([lx,ly,rot],i)=>{
-  ctx.save();ctx.translate(lx,ly);ctx.rotate(rot+Math.sin(tt*3+i)*0.08);
-  ctx.fillStyle=leafCols[i%leafCols.length];ctx.strokeStyle='#0a1f0e';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.ellipse(0,0,9,4.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.restore();
- });
  ctx.save();ctx.translate(18+bob,-36);
  ctx.fillStyle='#38e8ff';ctx.strokeStyle='#071621';ctx.lineWidth=2.2;
  ctx.beginPath();
@@ -1635,74 +1667,87 @@ function drawNextMapArrow(sx,sy,label){
  drawTapBadge(0,-108,'Tap → '+label.slice(0,14));
  ctx.restore();
 }
+
+function drawInteriorScene(ppm,toSX,toSY){
+ const floor0=toSY(0);
+ // Full-screen 2.5D stone brick interior background
+ drawCobblestoneWall(0,0,W,H,'#3b383e',null,true);
+ // Decorative timber support columns & glowing wall torches
+ const cols=insideType==='healer'?[-5.5,-1.5,2.5]:[-6.5,-2.5,1.5,5.5,8.5];
+ cols.forEach(cxPos=>{
+  const sx=toSX(cxPos);
+  ctx.fillStyle='#4f2c14';ctx.strokeStyle='#170a02';ctx.lineWidth=2;
+  ctx.fillRect(sx-12,0,24,floor0);ctx.strokeRect(sx-12,0,24,floor0);
+  // Wall torch
+  const ty=toSY(2.2);
+  ctx.fillStyle='#2b170a';ctx.fillRect(sx-3,ty,6,22);
+  const tg=ctx.createRadialGradient(sx,ty-4,2,sx,ty-4,38);
+  tg.addColorStop(0,'rgba(255,220,100,0.88)');tg.addColorStop(0.5,'rgba(255,120,20,0.32)');tg.addColorStop(1,'rgba(255,120,20,0)');
+  ctx.fillStyle=tg;ctx.beginPath();ctx.arc(sx,ty-4,38,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffae24';ctx.beginPath();ctx.arc(sx,ty-4,5+Math.sin(tt*14)*1.2,0,Math.PI*2);ctx.fill();
+ });
+
+ if(insideType==='healer'){
+  // Left elevated wooden floor & right lower wooden floor
+  const xL0=toSX(-7.5),xMid=toSX(-0.8),xR1=toSX(6.2),yUpper=toSY(1.0);
+  // Stone base under left platform
+  drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,'#47454d',null,false);
+  // Upper wooden floor plank + red woven rug
+  ctx.fillStyle='#6b4222';ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
+  ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
+  // Lower wooden floor plank
+  ctx.fillStyle='#6b4222';ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
+  drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,'#47454d',null,false);
+  // Exit door on left upper floor
+  const dx=toSX(-5.6),dy=yUpper;
+  ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
+  ctx.fillRect(dx-22,dy-68,44,68);ctx.strokeRect(dx-22,dy-68,44,68);
+  drawTapBadge(dx,dy-82,'← Exit');
+  // Female Healer with white nurse cap on lower floor
+  const hx=toSX(2.6),hy=floor0;
+  drawFemaleHealer(hx,hy,ppm*1.32);
+  if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-ppm*1.35,healerSpeech);
+ }else{
+  // Marketplace Store interior
+  const x0=toSX(-8.5),x1=toSX(9.5);
+  ctx.fillStyle='#6b4222';ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
+  drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,'#47454d',null,false);
+  // Red carpets along floor
+  [-4.5,1.8,6.5].forEach(rx=>{
+   ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
+  });
+  // Exit door on far left
+  const dx=toSX(-6.8);
+  ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
+  ctx.fillRect(dx-22,floor0-68,44,68);ctx.strokeRect(dx-22,floor0-68,44,68);
+  drawTapBadge(dx,floor0-82,'← Exit');
+  // Shopkeeper NPC on left-center
+  const kx=toSX(-3.5);
+  drawShopkeeper(kx,floor0,ppm*1.32);
+  if(keeperSpeechTimer>0)drawSpeechBubble(kx,floor0-ppm*1.35,keeperSpeech);
+  // Wooden pedestals with Potions & Trinket of Fire
+  storeItems.forEach(item=>{
+   drawWoodenPedestal(toSX(item.x),floor0,item);
+  });
+ }
+}
+
 function draw(){
  const q=Z[Z0],sp=Math.min(1,Math.abs(p.vx)/p.spd),air=!p.g,ph=tt*(13+sp*6);
  shk=Math.max(0,shk-0.016);
  const kx=shk>0.01?(Math.random()-.5)*shk*24:0,ky=shk>0.01?(Math.random()-.5)*shk*24:0;
- const targetX=inside?p.x*.25:p.x+p.f*2.6;
- const targetY=inside?1.6:Math.max(p.y,0)*.45+2.0;
+ const targetX=insideType?p.x*.55:p.x+p.f*2.6;
+ const targetY=insideType?1.5:Math.max(p.y,0)*.45+2.0;
  cx+=(targetX-cx)*.14;
  cy+=(targetY-cy)*.12;
  const ppm=getPpm();
  const toSX=wx=>W*0.5+(wx-cx)*ppm+kx;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm+ky;
  const sg=ctx.createLinearGradient(0,0,0,H);
- if(inside){
-  sg.addColorStop(0,'#120d1c');sg.addColorStop(0.55,'#1d152b');sg.addColorStop(1,'#140e1f');
- }else{
-  sg.addColorStop(0,q.sky[0]);sg.addColorStop(.55,q.sky[1]);sg.addColorStop(1,q.sky[2]);
- }
+ sg.addColorStop(0,q.sky[0]);sg.addColorStop(.55,q.sky[1]);sg.addColorStop(1,q.sky[2]);
  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
- if(inside){
-  const rx0=toSX(-8),rx1=toSX(8),ryFloor=toSY(0);
-  const roomW=rx1-rx0;
-  // Clean interior stone wall & archway without box outline
-  const wallG=ctx.createLinearGradient(0,0,0,ryFloor);
-  wallG.addColorStop(0,'#171124');wallG.addColorStop(1,'#291d3b');
-  ctx.fillStyle=wallG;ctx.fillRect(0,0,W,ryFloor);
-  if(envSheet){
-   drawEnvCrop('roomAlcove',rx0+roomW*0.24,ryFloor-roomW*0.28,roomW*0.42,roomW*0.28);
-   drawEnvCrop('roomPillar',rx0+roomW*0.16,ryFloor-roomW*0.26,roomW*0.11,roomW*0.26);
-   drawEnvCrop('roomFireplace',rx0+roomW*0.80,ryFloor-roomW*0.24,roomW*0.14,roomW*0.24);
-  }
-  [-3.6,3.6].forEach(tx=>{
-   const sx=toSX(tx),sy=toSY(2.4);
-   ctx.fillStyle='#4a2e18';ctx.fillRect(sx-3.5,sy,7,26);
-   const g=ctx.createRadialGradient(sx,sy-3,2,sx,sy-3,42);
-   g.addColorStop(0,'rgba(255,215,105,0.72)');g.addColorStop(1,'rgba(255,120,20,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy-3,42,0,Math.PI*2);ctx.fill();
-  });
-  // Left exit door
-  const dx=toSX(-5.5),dy=toSY(0);
-  ctx.fillStyle='#4a2812';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
-  ctx.fillRect(dx-24,dy-74,48,74);ctx.strokeRect(dx-24,dy-74,48,74);
-  const exBob=Math.sin(tt*4)*3;
-  ctx.save();ctx.translate(dx-exBob,dy-38);
-  ctx.fillStyle='#ffd23a';ctx.strokeStyle='#1c0d04';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(10,-6);ctx.lineTo(-2,-6);ctx.lineTo(-2,-12);ctx.lineTo(-14,0);ctx.lineTo(-2,12);ctx.lineTo(-2,6);ctx.lineTo(10,6);ctx.closePath();
-  ctx.fill();ctx.stroke();
-  ctx.restore();
-  drawTapBadge(dx,dy-88,'← Exit');
-  // Grounded reward chest (no floating "Locked" clutter)
-  if(roomChest){
-   const chx=toSX(roomChest.x),chy=toSY(0);
-   const drewChest=envSheet&&drawEnvCrop(roomChest.opened?'chestOpen':'chestClosed',chx-34,chy-54,68,56);
-   if(!drewChest){
-    ctx.fillStyle=roomChest.opened?'#8c5824':'#5e3010';ctx.strokeStyle='#120802';ctx.lineWidth=2.4;
-    ctx.fillRect(chx-24,chy-32,48,32);ctx.strokeRect(chx-24,chy-32,48,32);
-    ctx.fillStyle=roomChest.unlocked?'#ffd23a':'#ff3b5c';
-    ctx.beginPath();ctx.arc(chx,chy-18,6,0,Math.PI*2);ctx.fill();
-   }else if(roomChest.unlocked&&!roomChest.opened){
-    drawTapBadge(chx,chy-64,'Open Chest!');
-   }
-  }
-  // Clean room floor
-  ctx.fillStyle='#2e1f14';ctx.fillRect(0,ryFloor,W,H-ryFloor);
-  ctx.fillStyle='#5c3e27';ctx.fillRect(0,ryFloor,W,8);
-  // Detailed armored room guard
-  if(roomEnemy&&roomEnemy.alive){
-   drawRoomGuard(toSX(roomEnemy.x),toSY(roomEnemy.y),ppm*1.32,roomEnemy.d,roomEnemy.a,roomEnemy.fl>0);
-  }
+ if(insideType){
+  drawInteriorScene(ppm,toSX,toSY);
  }else{
   drawRealmBackdrop(q,ppm,toSX,toSY);
   for(const a of ambient){
@@ -1710,51 +1755,31 @@ function draw(){
    if(a.x>cx+32)a.x-=64;if(a.x<-32)a.x+=64;
    if(a.y>16)a.y=-2;if(a.y<-2)a.y=16;
    const sx=toSX(a.x),sy=toSY(a.y);
-   ctx.fillStyle=a.c;ctx.globalAlpha=0.55;
-   ctx.beginPath();
-   if(q.id=='ocean')ctx.arc(sx,sy,a.sz*1.1,0,Math.PI*2);
-   else ctx.ellipse(sx,sy,a.sz*2.0,a.sz*.65,-.2,0,Math.PI*2);
-   ctx.fill();
+   ctx.fillStyle=a.c;ctx.globalAlpha=0.5;
+   ctx.beginPath();ctx.arc(sx,sy,a.sz,0,Math.PI*2);ctx.fill();
   }
   ctx.globalAlpha=1;
+  // Back layer 2.5D trees
   for(const pr of props){
    if(pr.layer!==0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
    if(sx<-140||sx>W+140)continue;
-   drawRealmProp(q,{...pr,s:pr.s*0.82},sx,sy);
+   draw25DTree(sx,sy,pr.s*0.82);
   }
+  // 2.5D Stone Cottages (Healer House & Marketplace Store)
   doors.forEach(d=>{
    const dx=toSX(d.x),dy=toSY(0);
-   const hScale=(d.roomIdx===0)?1.0:0.88;
-   const drewHouse=envSheet&&drawEnvCrop('house',dx-86*hScale,dy-134*hScale,172*hScale,136*hScale);
-   if(!drewHouse){
-    ctx.fillStyle='#59524c';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
-    ctx.fillRect(dx-44,dy-60,88,60);ctx.strokeRect(dx-44,dy-60,88,60);
-    ctx.fillStyle='#1a243b';ctx.beginPath();ctx.moveTo(dx-54,dy-60);ctx.lineTo(dx,dy-96);ctx.lineTo(dx+54,dy-60);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#1f1006';ctx.fillRect(dx-12,dy-36,24,36);ctx.strokeRect(dx-12,dy-36,24,36);
-    ctx.fillStyle='#ffae38';ctx.fillRect(dx-32,dy-42,14,14);ctx.fillRect(dx+18,dy-42,14,14);
-   }
-   if(Math.abs(p.x-d.x)<3.6){
-    drawTapBadge(dx,dy-(drewHouse?142*hScale:110),'Tap to Enter');
+   draw25DHouse(dx,dy,d.type);
+   if(Math.abs(p.x-d.x)<3.2){
+    drawTapBadge(dx,dy-144,'Tap to Enter ('+(d.type==='healer'?'Healer':'Store')+')');
    }
   });
-  if(shopSpot){
-   const dx=toSX(shopSpot.x),dy=toSY(0);
-   const drewShop=envSheet&&drawEnvCrop('shopStall',dx-96,dy-108,192,110);
-   if(!drewShop){
-    ctx.fillStyle='#332216';ctx.strokeStyle='#0c0704';ctx.lineWidth=2.8;
-    ctx.fillRect(dx-48,dy-64,96,64);ctx.strokeRect(dx-48,dy-64,96,64);
-    ctx.fillStyle='#154061';ctx.beginPath();ctx.moveTo(dx-58,dy-64);ctx.lineTo(dx,dy-102);ctx.lineTo(dx+58,dy-64);ctx.closePath();ctx.fill();ctx.stroke();
-   }
-   if(Math.abs(p.x-shopSpot.x)<3.6){
-    drawTapBadge(dx,dy-(drewShop?116:86),'Tap Shop');
-   }
-  }
+  // Front layer 2.5D trees
   for(const pr of props){
    if(pr.layer===0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
    if(sx<-140||sx>W+140)continue;
-   drawRealmProp(q,pr,sx,sy);
+   draw25DTree(sx,sy,pr.s);
   }
   for(const rt of ropeTraps){
    const rx=toSX(rt.x),ry=toSY(rt.y+Math.sin(rt.swingPhase)*0.16);
@@ -1767,35 +1792,25 @@ function draw(){
    ctx.beginPath();ctx.moveTo(rx-rw,ry);ctx.quadraticCurveTo(rx,ry+(rt.bounce>0?12:5),rx+rw,ry);ctx.stroke();
    ctx.restore();
   }
-  const pitY=toSY(-1.1);
-  if(q.id=='volcano'||q.id=='ashfall'){
-   const lg=ctx.createLinearGradient(0,pitY,0,H);
-   lg.addColorStop(0,'#ff8c1a');lg.addColorStop(0.35,'#cc2b0e');lg.addColorStop(1,'#420604');
-   ctx.fillStyle=lg;ctx.fillRect(0,pitY,W,H-pitY);
-  }else if(q.id=='sky'){
-   ctx.fillStyle='rgba(200,225,255,0.28)';ctx.fillRect(0,pitY+24,W,H-pitY);
-  }
+  // 2.5D Cobblestone Land with lush grass cap
   for(const f of pl){
    const x0=toSX(f.a),x1=toSX(f.b),y0=toSY(f.y);
    if(x1<-40||x0>W+40)continue;
-   const h=(f.y<=0&&q.id!='sky')?H-y0:22;
-   drawWeatherLand(q,f,x0,x1,y0,h);
+   const h=(f.y<=0&&q.id!='sky')?H-y0:24;
+   drawCobblestoneWall(x0,y0,x1-x0,h,q.c,q.cap,false);
   }
   for(const h of hz){
    const sx=toSX(h.x),sy=toSY(0);
-   ctx.fillStyle=q.id=='volcano'||q.id=='ashfall'?'#ff7714':'#d9385a';ctx.strokeStyle='#090b10';ctx.lineWidth=2;
+   ctx.fillStyle='#d9385a';ctx.strokeStyle='#090b10';ctx.lineWidth=2;
    ctx.beginPath();
    ctx.moveTo(sx-12,sy);ctx.lineTo(sx-6,sy-20);ctx.lineTo(sx,sy);
    ctx.lineTo(sx+6,sy-22);ctx.lineTo(sx+12,sy);ctx.closePath();ctx.fill();ctx.stroke();
   }
   for(const c of ch){
    const sx=toSX(c.x),sy=toSY(c.y);
-   const drewC=envSheet&&drawEnvCrop(c.open?'chestOpen':'chestClosed',sx-24,sy-36,48,38);
-   if(!drewC){
-    ctx.fillStyle=c.open?'#855426':'#5e300e';ctx.strokeStyle='#0d0702';ctx.lineWidth=2;
-    ctx.fillRect(sx-16,sy-22,32,22);ctx.strokeRect(sx-16,sy-22,32,22);
-    ctx.fillStyle='#ffd23a';ctx.fillRect(sx-3,sy-14,6,6);
-   }
+   ctx.fillStyle=c.open?'#855426':'#5e300e';ctx.strokeStyle='#0d0702';ctx.lineWidth=2;
+   ctx.fillRect(sx-16,sy-22,32,22);ctx.strokeRect(sx-16,sy-22,32,22);
+   ctx.fillStyle='#ffd23a';ctx.fillRect(sx-3,sy-14,6,6);
   }
   for(const s of sh){
    const sx=toSX(s.x),sy=toSY(s.y+Math.sin(tt*3+s.x)*.14);
@@ -1851,10 +1866,12 @@ function draw(){
   drawAnimeHero(toSX(p.x),toSY(p.y),ppm*1.35,p.f,pose,ph,atkProg,p.upSlash,p.cs,flipProg,p.vy);
  }
  const pctNow=getPlayedPercent();
- $('h1').textContent='❤'.repeat(Math.max(0,p.hp))+'  Lv.'+lvl+' ('+pctNow+'%)  |  🪙 '+coins;
- $('h2').textContent=inside
-  ?(roomChest?.opened?'Chest Opened! Tap ← Exit':roomChest?.unlocked?'Unlock Chest!':'Defeat Guard!')
-  :(open?'Portal open or Next Arrow →':q.w+' '+col+'/'+q.k+(boss&&!bd?'  |  '+q.boss.n+' '+boss.hp+'/'+boss.mh:''));
+ $('h1').textContent='❤'.repeat(Math.max(0,p.hp))+'  🧪 '+potions+'  |  🪙 '+coins;
+ $('h2').textContent=insideType==='healer'
+  ?'Healer Sanctuary — Walk to Nurse'
+  :insideType==='store'
+   ?'Marketplace Store — Tap Pedestals'
+   :(open?'Portal open or Next Arrow →':q.w+' '+col+'/'+q.k+(boss&&!bd?'  |  '+q.boss.n+' '+boss.hp+'/'+boss.mh:''));
 }
 let last=performance.now();
 function loop(n){
