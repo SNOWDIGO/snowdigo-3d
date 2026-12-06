@@ -119,6 +119,10 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
   background:linear-gradient(0deg,#592c0c,#2e1504);
   border-top:2px solid #d99b38;
 }
+#rot{
+  display:none;position:fixed;inset:0;z-index:99;background:#0d111a;color:#fff2e0;
+  align-items:center;justify-content:center;text-align:center;font-size:24px;padding:24px;
+}
 #ts{
   position:fixed;inset:0;z-index:50;display:none;overflow:hidden;
   background:radial-gradient(circle at 32% 45%,#1d586e 0%,#132638 48%,#0b0f19 100%);
@@ -424,7 +428,6 @@ const Z=[
  {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
 let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambient;
-// Interior room state: null = outside, 'healer' = Healer House, 'store' = Marketplace Store
 let insideType=null,roomPlatforms=[],storeItems=[],healerSpeech='',healerSpeechTimer=0,keeperSpeech='',keeperSpeechTimer=0;
 let Z0=0,col=0,coins=150,potions=1,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
 let camZoomMul=1.2,flipTimer=0,walkCycle=0,slashDir=1,nearMode=false;
@@ -716,7 +719,6 @@ function load(z){
  }
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
- // Left House = Healer Sanctuary, Right House = Marketplace Store
  doors.push({x:2.2,y:0,type:'healer',title:'Healer House'});
  doors.push({x:10.4,y:0,type:'store',title:'Marketplace Store'});
  for(let i=0;i<gs.length-1;i++){
@@ -767,7 +769,6 @@ function enterRoom(type,doorX){
  lastDoorX=doorX||2.2;
  pj=[];fx=[];
  if(insideType==='healer'){
-  // Stepped wooden platforms inside Healer House
   roomPlatforms=[
    {a:-7.2,b:-0.8,y:1.0},
    {a:-0.8,b:5.8,y:0.0}
@@ -777,7 +778,6 @@ function enterRoom(type,doorX){
   healerSpeechTimer=4.5;
   banner('Healer of '+Z[Z0].n.replace(/^\d+\.\s*/,''));
  }else{
-  // Marketplace Store hall with Shopkeeper & Pedestal Items
   roomPlatforms=[
    {a:-8.5,b:9.5,y:0.0}
   ];
@@ -1045,7 +1045,6 @@ function upd(dt){
    }
   }
   if(p.y<-4){p.y=1.0;p.x=-4.4;p.vy=0}
-  // Healer NPC automatic healing interaction when hero walks up to her
   if(insideType==='healer' && Math.abs(p.x-2.6)<1.35 && p.y<0.5){
    if(p.hp<p.mhp){
     p.hp=p.mhp;
@@ -1059,7 +1058,6 @@ function upd(dt){
     healerSpeechTimer=3.5;
    }
   }
-  // Shopkeeper greeting when hero approaches him in Marketplace
   if(insideType==='store' && Math.abs(p.x-(-3.5))<1.5 && keeperSpeechTimer<=0){
    keeperSpeech="Hello! Tap any potion or trinket pedestal to buy.";
    keeperSpeechTimer=3.5;
@@ -1182,7 +1180,7 @@ function upd(dt){
  }
 }
 
-// ===== 2.5D SWORDIGO-STYLE GRAPHICS HELPERS =====
+// ===== PURE 2.5D CODED GRAPHICS =====
 function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
  if(w<=0||h<=0)return;
  ctx.save();
@@ -1199,7 +1197,6 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
    ctx.beginPath();
    ctx.roundRect(bx+1.5,ry+1.5,colW-3,rowH-3,6);
    ctx.fill();
-   // 2.5D top highlight & bottom shadow bevel on each stone
    ctx.fillStyle='rgba(255,255,255,'+(0.11+shade*0.002)+')';
    ctx.beginPath();ctx.roundRect(bx+3,ry+2.5,colW-6,5,3);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,0.34)';
@@ -1207,7 +1204,6 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
   }
  }
  if(topCapCol){
-  // Lush 2.5D grass/snow/sand overhang lip
   const capG=ctx.createLinearGradient(0,y0-4,0,y0+14);
   capG.addColorStop(0,'#4ed957');
   capG.addColorStop(0.45,topCapCol);
@@ -1224,13 +1220,10 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
 
 function draw25DHouse(dx,dy,type){
  ctx.save();ctx.translate(dx,dy);
- // Ground shadow
  ctx.fillStyle='rgba(0,0,0,0.45)';
  ctx.beginPath();ctx.ellipse(0,2,88,12,0,0,Math.PI*2);ctx.fill();
- // Stone cottage body with 2.5D depth side
  ctx.fillStyle='#4a4b52';ctx.strokeStyle='#0d1017';ctx.lineWidth=2.6;
  ctx.fillRect(-62,-76,124,76);
- // Stone blocks on front wall
  for(let r=0;r<4;r++){
   for(let c=0;c<4;c++){
    const bx=-58+c*29+(r%2)*6,by=-72+r*18;
@@ -1239,14 +1232,11 @@ function draw25DHouse(dx,dy,type){
   }
  }
  ctx.strokeRect(-62,-76,124,76);
- // Recessed wooden doorway with warm threshold
  ctx.fillStyle='#1f1108';ctx.fillRect(-18,-48,36,48);ctx.strokeRect(-18,-48,36,48);
  ctx.fillStyle='#3b200e';ctx.fillRect(-14,-44,28,44);
- // Glowing cottage window
  ctx.fillStyle='#ffbe42';ctx.fillRect(28,-46,16,18);ctx.strokeRect(28,-46,16,18);
  ctx.strokeStyle='#241307';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(36,-46);ctx.lineTo(36,-28);ctx.moveTo(28,-37);ctx.lineTo(44,-37);ctx.stroke();
- // 2.5D Pitched Dark-Blue Slate Roof (Swordigo style)
  const roofG=ctx.createLinearGradient(0,-136,0,-70);
  roofG.addColorStop(0,'#273654');
  roofG.addColorStop(0.55,'#19243b');
@@ -1259,14 +1249,12 @@ function draw25DHouse(dx,dy,type){
  ctx.lineTo(78,-70);
  ctx.closePath();
  ctx.fill();ctx.stroke();
- // Roof ridge beam & shingle lines
  ctx.strokeStyle='#394d75';ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(-40,-128);ctx.lineTo(42,-128);ctx.stroke();
  ctx.strokeStyle='rgba(10,16,28,0.55)';ctx.lineWidth=1.8;
  [-112,-94,-78].forEach(ry=>{
   ctx.beginPath();ctx.moveTo(-66,ry);ctx.lineTo(66,ry);ctx.stroke();
  });
- // Wooden sign outside house (Red Cross for Healer, Gold Coin/Potion for Store)
  ctx.fillStyle='#4a2c14';ctx.fillRect(68,-44,6,44);
  ctx.fillStyle='#734520';ctx.strokeStyle='#140902';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(54,-62,34,22,4);ctx.fill();ctx.stroke();
@@ -1282,10 +1270,8 @@ function draw25DHouse(dx,dy,type){
 
 function draw25DTree(sx,sy,scale){
  ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
- // Shadow
  ctx.fillStyle='rgba(0,0,0,0.35)';
  ctx.beginPath();ctx.ellipse(0,2,36,8,0,0,Math.PI*2);ctx.fill();
- // Thick shaded trunk
  const trG=ctx.createLinearGradient(-12,0,12,0);
  trG.addColorStop(0,'#2e190b');trG.addColorStop(0.45,'#5c3519');trG.addColorStop(1,'#241207');
  ctx.fillStyle=trG;ctx.strokeStyle='#120903';ctx.lineWidth=2.2;
@@ -1293,7 +1279,6 @@ function draw25DTree(sx,sy,scale){
  ctx.moveTo(-13,0);ctx.quadraticCurveTo(-8,-42,-7,-82);
  ctx.lineTo(7,-82);ctx.quadraticCurveTo(8,-42,13,0);
  ctx.closePath();ctx.fill();ctx.stroke();
- // Volumetric 2.5D round foliage clusters (bright top highlight, rich mid green, dark base)
  const puffs=[[-22,-78,24],[22,-80,23],[0,-96,34],[-10,-106,24],[14,-104,22]];
  puffs.forEach(([px,py,pr])=>{
   const fg=ctx.createRadialGradient(px-pr*0.3,py-pr*0.35,4,px,py,pr);
@@ -1319,7 +1304,6 @@ function drawSpeechBubble(sx,sy,text){
  ctx.strokeStyle='#d9b37c';
  ctx.lineWidth=2.4;
  ctx.beginPath();ctx.roundRect(bx,by,bw,bh,9);ctx.fill();ctx.stroke();
- // Pointer triangle
  ctx.fillStyle='rgba(16,12,10,0.94)';
  ctx.beginPath();ctx.moveTo(sx-7,by+bh);ctx.lineTo(sx,by+bh+9);ctx.lineTo(sx+7,by+bh);ctx.closePath();ctx.fill();
  ctx.stroke();
@@ -1331,7 +1315,6 @@ function drawSpeechBubble(sx,sy,text){
  ctx.restore();
 }
 
-// ===== FEMALE HEALER CHARACTER WITH WHITE NURSE CAP & WHITE APRON =====
 function drawFemaleHealer(sx,sy,scale){
  ctx.save();ctx.translate(sx,sy);
  const u=scale/88;ctx.scale(u,u);
@@ -1340,29 +1323,22 @@ function drawFemaleHealer(sx,sy,scale){
  const bob=Math.sin(tt*2.6)*1.4;
  ctx.translate(0,-bob);
  ctx.strokeStyle='#140c0a';ctx.lineWidth=2;
- // Skirt / trousers
  ctx.fillStyle='#a82038';
  ctx.beginPath();ctx.moveTo(-10,-28);ctx.lineTo(10,-28);ctx.lineTo(13,-2);ctx.lineTo(-13,-2);ctx.closePath();ctx.fill();ctx.stroke();
- // Crisp white nurse apron
  ctx.fillStyle='#ffffff';
  ctx.beginPath();ctx.moveTo(-8,-44);ctx.lineTo(8,-44);ctx.lineTo(10,-6);ctx.lineTo(-10,-6);ctx.closePath();ctx.fill();ctx.stroke();
- // Red cross emblem on apron
  ctx.fillStyle='#e62948';
  ctx.fillRect(-1.5,-34,3,10);ctx.fillRect(-5,-30.5,10,3);
- // Arms
  ctx.fillStyle='#f2c29b';
  ctx.beginPath();ctx.roundRect(-14,-42,5,16,2.5);ctx.roundRect(9,-42,5,16,2.5);ctx.fill();ctx.stroke();
- // Head & hair
  ctx.fillStyle='#3b2114';
  ctx.beginPath();ctx.arc(0,-56,12.5,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.fillStyle='#f5c7a3';
  ctx.beginPath();ctx.arc(-1,-55,9.5,0,Math.PI*2);ctx.fill();ctx.stroke();
- // Eyes & warm smile
  ctx.fillStyle='#140d0a';
  ctx.beginPath();ctx.arc(-4.5,-56,1.6,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#8c3838';ctx.lineWidth=1.4;
  ctx.beginPath();ctx.arc(-4,-52,2.5,0.2,Math.PI-0.2);ctx.stroke();
- // White Nurse Cap with Red Cross
  ctx.fillStyle='#ffffff';ctx.strokeStyle='#1a1a24';ctx.lineWidth=1.8;
  ctx.beginPath();ctx.moveTo(-10,-64);ctx.lineTo(-7,-74);ctx.lineTo(7,-74);ctx.lineTo(10,-64);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#e62948';
@@ -1370,7 +1346,6 @@ function drawFemaleHealer(sx,sy,scale){
  ctx.restore();
 }
 
-// ===== MARKETPLACE SHOPKEEPER CHARACTER =====
 function drawShopkeeper(sx,sy,scale){
  ctx.save();ctx.translate(sx,sy);
  const u=scale/88;ctx.scale(u,u);
@@ -1379,19 +1354,15 @@ function drawShopkeeper(sx,sy,scale){
  const bob=Math.sin(tt*2.4)*1.3;
  ctx.translate(0,-bob);
  ctx.strokeStyle='#140c0a';ctx.lineWidth=2;
- // Trousers & boots
  ctx.fillStyle='#2a3b4d';
  ctx.fillRect(-9,-24,7,22);ctx.fillRect(2,-24,7,22);
- // Merchant brown vest & tunic
  ctx.fillStyle='#8c4a1c';
  ctx.beginPath();ctx.roundRect(-12,-48,24,26,5);ctx.fill();ctx.stroke();
  ctx.fillStyle='#e8b84b';ctx.fillRect(-12,-27,24,4);
- // Head & beard
  ctx.fillStyle='#e3ae84';
  ctx.beginPath();ctx.arc(0,-57,10.5,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.fillStyle='#4a2c18';
  ctx.beginPath();ctx.arc(2,-53,8,0,Math.PI);ctx.fill();
- // Merchant Turban / Cap
  ctx.fillStyle='#d97b29';
  ctx.beginPath();ctx.ellipse(0,-66,13,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.fillStyle='#38e8ff';ctx.beginPath();ctx.arc(4,-66,2.4,0,Math.PI*2);ctx.fill();
@@ -1400,7 +1371,6 @@ function drawShopkeeper(sx,sy,scale){
 
 function drawWoodenPedestal(sx,sy,item){
  ctx.save();ctx.translate(sx,sy);
- // Wooden pillar pedestal
  const pg=ctx.createLinearGradient(-16,0,16,0);
  pg.addColorStop(0,'#452610');pg.addColorStop(0.5,'#78451e');pg.addColorStop(1,'#361c0a');
  ctx.fillStyle=pg;ctx.strokeStyle='#140902';ctx.lineWidth=2;
@@ -1410,21 +1380,18 @@ function drawWoodenPedestal(sx,sy,item){
   const bob=Math.sin(tt*3.5+item.x)*3;
   ctx.translate(0,-64+bob);
   if(item.type==='trinket'){
-   // Glowing Fire/Lightning Trinket Orb
    const g=ctx.createRadialGradient(0,0,2,0,0,18);
    g.addColorStop(0,'#ffffff');g.addColorStop(0.45,'#ff6a1a');g.addColorStop(1,'rgba(255,60,10,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
    ctx.fillStyle='#ff3b1f';ctx.strokeStyle='#fff3c4';ctx.lineWidth=2;
    ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();
   }else{
-   // Red Healing Potion Bottle
    ctx.fillStyle=item.type==='elixir'?'#ff2e93':'#ff2e4c';
    ctx.strokeStyle='#fff0f5';ctx.lineWidth=1.8;
    ctx.beginPath();ctx.arc(0,4,11,0,Math.PI*2);ctx.fill();ctx.stroke();
    ctx.fillStyle='#e6d5c3';ctx.fillRect(-4,-11,8,7);
    ctx.fillStyle='#8c5327';ctx.fillRect(-3,-14,6,4);
   }
-  // Price tag below pedestal
   ctx.translate(0,64-bob);
   ctx.fillStyle='rgba(12,16,28,0.88)';
   ctx.beginPath();ctx.roundRect(-24,6,48,18,6);ctx.fill();
@@ -1435,14 +1402,12 @@ function drawWoodenPedestal(sx,sy,item){
 }
 
 function drawRealmBackdrop(q,ppm,toSX,toSY){
- const floorY=toSY(0);
  const sunX=W*0.72-cx*2.2,sunY=H*0.24;
  const sunG=ctx.createRadialGradient(sunX,sunY,6,sunX,sunY,110);
  sunG.addColorStop(0,'rgba(255,245,210,0.82)');
  sunG.addColorStop(0.5,'rgba(255,215,150,0.22)');
  sunG.addColorStop(1,'rgba(255,215,150,0)');
  ctx.fillStyle=sunG;ctx.beginPath();ctx.arc(sunX,sunY,110,0,Math.PI*2);ctx.fill();
- // Snowy distant mountain peaks
  [0.12,0.26].forEach((par,idx)=>{
   ctx.fillStyle=q.mt[idx];
   ctx.beginPath();ctx.moveTo(0,H);
@@ -1455,7 +1420,6 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
  });
 }
 
-// ===== LOCKED HERO — Swordigo style =====
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
  ctx.save();
  ctx.translate(sx,sy);
@@ -1670,15 +1634,12 @@ function drawNextMapArrow(sx,sy,label){
 
 function drawInteriorScene(ppm,toSX,toSY){
  const floor0=toSY(0);
- // Full-screen 2.5D stone brick interior background
  drawCobblestoneWall(0,0,W,H,'#3b383e',null,true);
- // Decorative timber support columns & glowing wall torches
  const cols=insideType==='healer'?[-5.5,-1.5,2.5]:[-6.5,-2.5,1.5,5.5,8.5];
  cols.forEach(cxPos=>{
   const sx=toSX(cxPos);
   ctx.fillStyle='#4f2c14';ctx.strokeStyle='#170a02';ctx.lineWidth=2;
   ctx.fillRect(sx-12,0,24,floor0);ctx.strokeRect(sx-12,0,24,floor0);
-  // Wall torch
   const ty=toSY(2.2);
   ctx.fillStyle='#2b170a';ctx.fillRect(sx-3,ty,6,22);
   const tg=ctx.createRadialGradient(sx,ty-4,2,sx,ty-4,38);
@@ -1688,44 +1649,33 @@ function drawInteriorScene(ppm,toSX,toSY){
  });
 
  if(insideType==='healer'){
-  // Left elevated wooden floor & right lower wooden floor
   const xL0=toSX(-7.5),xMid=toSX(-0.8),xR1=toSX(6.2),yUpper=toSY(1.0);
-  // Stone base under left platform
   drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,'#47454d',null,false);
-  // Upper wooden floor plank + red woven rug
   ctx.fillStyle='#6b4222';ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
   ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
-  // Lower wooden floor plank
   ctx.fillStyle='#6b4222';ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
   drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,'#47454d',null,false);
-  // Exit door on left upper floor
   const dx=toSX(-5.6),dy=yUpper;
   ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
   ctx.fillRect(dx-22,dy-68,44,68);ctx.strokeRect(dx-22,dy-68,44,68);
   drawTapBadge(dx,dy-82,'← Exit');
-  // Female Healer with white nurse cap on lower floor
   const hx=toSX(2.6),hy=floor0;
   drawFemaleHealer(hx,hy,ppm*1.32);
   if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-ppm*1.35,healerSpeech);
  }else{
-  // Marketplace Store interior
   const x0=toSX(-8.5),x1=toSX(9.5);
   ctx.fillStyle='#6b4222';ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
   drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,'#47454d',null,false);
-  // Red carpets along floor
   [-4.5,1.8,6.5].forEach(rx=>{
    ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
   });
-  // Exit door on far left
   const dx=toSX(-6.8);
   ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
   ctx.fillRect(dx-22,floor0-68,44,68);ctx.strokeRect(dx-22,floor0-68,44,68);
   drawTapBadge(dx,floor0-82,'← Exit');
-  // Shopkeeper NPC on left-center
   const kx=toSX(-3.5);
   drawShopkeeper(kx,floor0,ppm*1.32);
   if(keeperSpeechTimer>0)drawSpeechBubble(kx,floor0-ppm*1.35,keeperSpeech);
-  // Wooden pedestals with Potions & Trinket of Fire
   storeItems.forEach(item=>{
    drawWoodenPedestal(toSX(item.x),floor0,item);
   });
@@ -1759,14 +1709,12 @@ function draw(){
    ctx.beginPath();ctx.arc(sx,sy,a.sz,0,Math.PI*2);ctx.fill();
   }
   ctx.globalAlpha=1;
-  // Back layer 2.5D trees
   for(const pr of props){
    if(pr.layer!==0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
    if(sx<-140||sx>W+140)continue;
    draw25DTree(sx,sy,pr.s*0.82);
   }
-  // 2.5D Stone Cottages (Healer House & Marketplace Store)
   doors.forEach(d=>{
    const dx=toSX(d.x),dy=toSY(0);
    draw25DHouse(dx,dy,d.type);
@@ -1774,7 +1722,6 @@ function draw(){
     drawTapBadge(dx,dy-144,'Tap to Enter ('+(d.type==='healer'?'Healer':'Store')+')');
    }
   });
-  // Front layer 2.5D trees
   for(const pr of props){
    if(pr.layer===0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
@@ -1792,7 +1739,6 @@ function draw(){
    ctx.beginPath();ctx.moveTo(rx-rw,ry);ctx.quadraticCurveTo(rx,ry+(rt.bounce>0?12:5),rx+rw,ry);ctx.stroke();
    ctx.restore();
   }
-  // 2.5D Cobblestone Land with lush grass cap
   for(const f of pl){
    const x0=toSX(f.a),x1=toSX(f.b),y0=toSY(f.y);
    if(x1<-40||x0>W+40)continue;
@@ -1865,7 +1811,6 @@ function draw(){
   const flipProg=(air&&flipTimer>0)?(1-flipTimer/0.45):0;
   drawAnimeHero(toSX(p.x),toSY(p.y),ppm*1.35,p.f,pose,ph,atkProg,p.upSlash,p.cs,flipProg,p.vy);
  }
- const pctNow=getPlayedPercent();
  $('h1').textContent='❤'.repeat(Math.max(0,p.hp))+'  🧪 '+potions+'  |  🪙 '+coins;
  $('h2').textContent=insideType==='healer'
   ?'Healer Sanctuary — Walk to Nurse'
