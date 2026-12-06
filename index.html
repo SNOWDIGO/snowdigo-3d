@@ -1185,21 +1185,21 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,isInterior){
  if(w<=0||h<=0)return;
  ctx.save();
  ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
- ctx.fillStyle='#1f2024';
+ ctx.fillStyle=isInterior?'#1a1412':'#1f2024';
  ctx.fillRect(x0,y0,w,h);
  const rowH=24,colW=36;
  const startCol=Math.floor(x0/colW)*colW;
  for(let ry=y0+(topCapCol?8:0),rIdx=0;ry<y0+h;ry+=rowH,rIdx++){
   const shift=(rIdx%2)*(colW*0.5);
   for(let bx=startCol-colW+shift;bx<x0+w+colW;bx+=colW){
-   const shade=((Math.abs(Math.floor(bx*0.13+rIdx*7))%3)-1)*12;
-   ctx.fillStyle=isInterior?'#38353b':baseCol;
+   const shade=((Math.abs(Math.floor(bx*0.13+rIdx*7))%3)-1)*10;
+   ctx.fillStyle=isInterior?'#332824':baseCol;
    ctx.beginPath();
    ctx.roundRect(bx+1.5,ry+1.5,colW-3,rowH-3,6);
    ctx.fill();
-   ctx.fillStyle='rgba(255,255,255,'+(0.11+shade*0.002)+')';
+   ctx.fillStyle='rgba(255,235,205,'+(0.09+shade*0.002)+')';
    ctx.beginPath();ctx.roundRect(bx+3,ry+2.5,colW-6,5,3);ctx.fill();
-   ctx.fillStyle='rgba(0,0,0,0.34)';
+   ctx.fillStyle='rgba(0,0,0,0.36)';
    ctx.beginPath();ctx.roundRect(bx+3,ry+rowH-6.5,colW-6,4,3);ctx.fill();
   }
  }
@@ -1318,6 +1318,8 @@ function drawSpeechBubble(sx,sy,text){
 function drawFemaleHealer(sx,sy,scale){
  ctx.save();ctx.translate(sx,sy);
  const u=scale/88;ctx.scale(u,u);
+ ctx.fillStyle='rgba(255,110,145,0.22)';
+ ctx.beginPath();ctx.ellipse(0,0,34,9,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='rgba(0,0,0,0.38)';
  ctx.beginPath();ctx.ellipse(0,2,22,5,0,0,Math.PI*2);ctx.fill();
  const bob=Math.sin(tt*2.6)*1.4;
@@ -1399,6 +1401,120 @@ function drawWoodenPedestal(sx,sy,item){
   ctx.fillText('🪙 '+item.cost,0,15);
  }
  ctx.restore();
+}
+
+function drawInteriorScene(ppm,toSX,toSY){
+ const isHealer=insideType==='healer';
+ const roomMinWX=isHealer?-7.6:-8.8;
+ const roomMaxWX=isHealer?6.2:9.8;
+ const rx0=toSX(roomMinWX),rx1=toSX(roomMaxWX);
+ const roomW=Math.max(80,rx1-rx0);
+ const floor0=toSY(0);
+ const ceilY=Math.max(36,floor0-ppm*5.2);
+
+ // Outer dark room frame so it never feels open to outside sky
+ ctx.fillStyle='#090b10';
+ ctx.fillRect(0,0,W,H);
+
+ // Enclosed room back wall
+ drawCobblestoneWall(rx0,ceilY,roomW,H-ceilY,'#332824',null,true);
+
+ // Warm interior lamp glow
+ const warmG=ctx.createRadialGradient((rx0+rx1)*0.5,(ceilY+floor0)*0.45,10,(rx0+rx1)*0.5,(ceilY+floor0)*0.45,roomW*0.52);
+ warmG.addColorStop(0,isHealer?'rgba(255,195,180,0.18)':'rgba(255,205,120,0.20)');
+ warmG.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=warmG;
+ ctx.fillRect(rx0,ceilY,roomW,floor0-ceilY);
+
+ // Back wall shelves & decor
+ const shelfY=ceilY+ppm*1.45;
+ ctx.fillStyle='#5c3618';ctx.strokeStyle='#1a0d04';ctx.lineWidth=2.2;
+ ctx.fillRect(rx0+28,shelfY,roomW-56,11);ctx.strokeRect(rx0+28,shelfY,roomW-56,11);
+ for(let j=0;j<5;j++){
+  const jx=rx0+64+j*((roomW-128)/4);
+  if(jx<rx0+36||jx>rx1-36)continue;
+  ctx.fillStyle=isHealer?(j%2===0?'#ff5c7c':'#58e8b0'):(j%2===0?'#ff9e2c':'#42c8ff');
+  ctx.beginPath();ctx.roundRect(jx-7,shelfY-16,14,16,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8c5327';ctx.fillRect(jx-4,shelfY-20,8,4);
+ }
+
+ // Ceiling timber beam & pitched inner roof cap
+ ctx.fillStyle='#3d220e';ctx.strokeStyle='#120802';ctx.lineWidth=2.6;
+ ctx.fillRect(rx0-14,ceilY-18,roomW+28,22);ctx.strokeRect(rx0-14,ceilY-18,roomW+28,22);
+ ctx.fillStyle='#1b2436';
+ ctx.beginPath();
+ ctx.moveTo(rx0-24,ceilY-16);
+ ctx.lineTo((rx0+rx1)*0.5,ceilY-54);
+ ctx.lineTo(rx1+24,ceilY-16);
+ ctx.closePath();
+ ctx.fill();ctx.stroke();
+
+ // Left & right enclosing walls
+ ctx.fillStyle='#2b2226';ctx.strokeStyle='#0d0b0e';ctx.lineWidth=2.6;
+ ctx.fillRect(rx0-22,ceilY-16,22,H-ceilY+16);ctx.strokeRect(rx0-22,ceilY-16,22,H-ceilY+16);
+ ctx.fillRect(rx1,ceilY-16,22,H-ceilY+16);ctx.strokeRect(rx1,ceilY-16,22,H-ceilY+16);
+
+ // Hanging lanterns along ceiling
+ const lanternXs=isHealer?[-4.8,-0.8,2.6]:[-6.0,-1.5,3.2,7.2];
+ lanternXs.forEach(lxPos=>{
+  const sx=toSX(lxPos);
+  ctx.strokeStyle='#241408';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(sx,ceilY+4);ctx.lineTo(sx,ceilY+28);ctx.stroke();
+  const lg=ctx.createRadialGradient(sx,ceilY+36,2,sx,ceilY+36,44);
+  lg.addColorStop(0,'rgba(255,220,120,0.85)');
+  lg.addColorStop(0.55,'rgba(255,145,35,0.25)');
+  lg.addColorStop(1,'rgba(255,145,35,0)');
+  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(sx,ceilY+36,44,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffbe3b';ctx.strokeStyle='#2b1706';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.roundRect(sx-6,ceilY+27,12,15,4);ctx.fill();ctx.stroke();
+ });
+
+ if(isHealer){
+  const xL0=toSX(-7.5),xMid=toSX(-0.8),xR1=toSX(6.2),yUpper=toSY(1.0);
+  drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,'#47454d',null,false);
+  ctx.fillStyle='#6b4222';ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
+  ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
+  ctx.fillStyle='#6b4222';ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
+  drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,'#47454d',null,false);
+
+  // Healer counter table
+  const tblX=toSX(1.3),tblW=ppm*1.35;
+  ctx.fillStyle='#5c3618';ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
+  ctx.fillRect(tblX,floor0-26,tblW,26);ctx.strokeRect(tblX,floor0-26,tblW,26);
+
+  const dx=toSX(-5.6),dy=yUpper;
+  ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
+  ctx.fillRect(dx-22,dy-68,44,68);ctx.strokeRect(dx-22,dy-68,44,68);
+  drawTapBadge(dx,dy-82,'← Exit');
+
+  const hx=toSX(2.6),hy=floor0;
+  drawFemaleHealer(hx,hy,ppm*1.32);
+  if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-ppm*1.35,healerSpeech);
+ }else{
+  const x0=toSX(-8.5),x1=toSX(9.5);
+  ctx.fillStyle='#6b4222';ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
+  drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,'#47454d',null,false);
+  [-4.5,1.8,6.5].forEach(rx=>{
+   ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
+  });
+
+  // Shop counter behind shopkeeper
+  const cntX=toSX(-4.8),cntW=ppm*2.1;
+  ctx.fillStyle='#633a1a';ctx.strokeStyle='#180c04';ctx.lineWidth=2.2;
+  ctx.fillRect(cntX,floor0-28,cntW,28);ctx.strokeRect(cntX,floor0-28,cntW,28);
+
+  const dx=toSX(-6.8);
+  ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
+  ctx.fillRect(dx-22,floor0-68,44,68);ctx.strokeRect(dx-22,floor0-68,44,68);
+  drawTapBadge(dx,floor0-82,'← Exit');
+
+  const kx=toSX(-3.5);
+  drawShopkeeper(kx,floor0,ppm*1.32);
+  if(keeperSpeechTimer>0)drawSpeechBubble(kx,floor0-ppm*1.35,keeperSpeech);
+  storeItems.forEach(item=>{
+   drawWoodenPedestal(toSX(item.x),floor0,item);
+  });
+ }
 }
 
 function drawRealmBackdrop(q,ppm,toSX,toSY){
@@ -1630,56 +1746,6 @@ function drawNextMapArrow(sx,sy,label){
  ctx.restore();
  drawTapBadge(0,-108,'Tap → '+label.slice(0,14));
  ctx.restore();
-}
-
-function drawInteriorScene(ppm,toSX,toSY){
- const floor0=toSY(0);
- drawCobblestoneWall(0,0,W,H,'#3b383e',null,true);
- const cols=insideType==='healer'?[-5.5,-1.5,2.5]:[-6.5,-2.5,1.5,5.5,8.5];
- cols.forEach(cxPos=>{
-  const sx=toSX(cxPos);
-  ctx.fillStyle='#4f2c14';ctx.strokeStyle='#170a02';ctx.lineWidth=2;
-  ctx.fillRect(sx-12,0,24,floor0);ctx.strokeRect(sx-12,0,24,floor0);
-  const ty=toSY(2.2);
-  ctx.fillStyle='#2b170a';ctx.fillRect(sx-3,ty,6,22);
-  const tg=ctx.createRadialGradient(sx,ty-4,2,sx,ty-4,38);
-  tg.addColorStop(0,'rgba(255,220,100,0.88)');tg.addColorStop(0.5,'rgba(255,120,20,0.32)');tg.addColorStop(1,'rgba(255,120,20,0)');
-  ctx.fillStyle=tg;ctx.beginPath();ctx.arc(sx,ty-4,38,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#ffae24';ctx.beginPath();ctx.arc(sx,ty-4,5+Math.sin(tt*14)*1.2,0,Math.PI*2);ctx.fill();
- });
-
- if(insideType==='healer'){
-  const xL0=toSX(-7.5),xMid=toSX(-0.8),xR1=toSX(6.2),yUpper=toSY(1.0);
-  drawCobblestoneWall(xL0,yUpper+12,xMid-xL0,H-yUpper,'#47454d',null,false);
-  ctx.fillStyle='#6b4222';ctx.fillRect(xL0,yUpper,xMid-xL0,14);ctx.strokeRect(xL0,yUpper,xMid-xL0,14);
-  ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(-4.8),yUpper-3,ppm*3.2,5);
-  ctx.fillStyle='#6b4222';ctx.fillRect(xMid,floor0,xR1-xMid,14);ctx.strokeRect(xMid,floor0,xR1-xMid,14);
-  drawCobblestoneWall(xMid,floor0+14,xR1-xMid,H-floor0,'#47454d',null,false);
-  const dx=toSX(-5.6),dy=yUpper;
-  ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
-  ctx.fillRect(dx-22,dy-68,44,68);ctx.strokeRect(dx-22,dy-68,44,68);
-  drawTapBadge(dx,dy-82,'← Exit');
-  const hx=toSX(2.6),hy=floor0;
-  drawFemaleHealer(hx,hy,ppm*1.32);
-  if(healerSpeechTimer>0)drawSpeechBubble(hx,hy-ppm*1.35,healerSpeech);
- }else{
-  const x0=toSX(-8.5),x1=toSX(9.5);
-  ctx.fillStyle='#6b4222';ctx.fillRect(x0,floor0,x1-x0,14);ctx.strokeRect(x0,floor0,x1-x0,14);
-  drawCobblestoneWall(x0,floor0+14,x1-x0,H-floor0,'#47454d',null,false);
-  [-4.5,1.8,6.5].forEach(rx=>{
-   ctx.fillStyle='#8c1f35';ctx.fillRect(toSX(rx),floor0-3,ppm*2.8,5);
-  });
-  const dx=toSX(-6.8);
-  ctx.fillStyle='#2b170a';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
-  ctx.fillRect(dx-22,floor0-68,44,68);ctx.strokeRect(dx-22,floor0-68,44,68);
-  drawTapBadge(dx,floor0-82,'← Exit');
-  const kx=toSX(-3.5);
-  drawShopkeeper(kx,floor0,ppm*1.32);
-  if(keeperSpeechTimer>0)drawSpeechBubble(kx,floor0-ppm*1.35,keeperSpeech);
-  storeItems.forEach(item=>{
-   drawWoodenPedestal(toSX(item.x),floor0,item);
-  });
- }
 }
 
 function draw(){
