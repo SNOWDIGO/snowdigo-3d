@@ -766,7 +766,6 @@ function load(z){
  }
  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
  const n=gs.length;
- // Spaced outdoor landmarks: House 1 at x=1.2, Shop at x=7.4, House 2 further down at x=16.5
  doors.push({x:1.2,y:0,roomIdx:0});
  doors.push({x:16.5,y:0,roomIdx:1});
  if(q.village){
@@ -780,9 +779,8 @@ function load(z){
  gs.concat([AR]).forEach(g=>{
   for(let i=0,c=3+Math.floor(rn()*2);i<c;i++){
    const px=g.a+1.2+rn()*(g.b-g.a-2.4);
-   // Keep clear spacing around houses and shop
    if(Math.abs(px-1.2)<2.4||(shopSpot&&Math.abs(px-shopSpot.x)<2.5)||Math.abs(px-16.5)<2.2)continue;
-   const scaleBand=0.68+rn()*0.72; // Varied sizes (maap): small, medium, tall
+   const scaleBand=0.68+rn()*0.72;
    props.push({x:px,s:scaleBand,k:Math.floor(rn()*4),layer:i%2});
   }
  });
@@ -818,9 +816,9 @@ function load(z){
 function enterRoom(){
  inside=1;pj=[];fx=[];
  roomChest={x:5.5,y:0,opened:0,unlocked:0};
- roomEnemy={x:1.8,y:.6,hp:3+Z0,r:.6,h:.6,d:-1,x0:-2.5,x1:4.2,a:0,fl:0,alive:1};
+ roomEnemy={x:2.0,y:0,hp:3+Z0,r:.65,h:.9,d:-1,x0:-2.2,x1:4.2,a:0,fl:0,alive:1};
  p.x=-4.5;p.y=0;p.vx=0;p.vy=0;p.sx=-4.5;flipTimer=0;
- banner('Inside House! Defeat the guard to unlock the Reward Chest.\nTap the Exit Arrow on the left door to step outside.');
+ banner('Inside House! Defeat the armored guard to unlock the Reward Chest.\nTap the Exit Arrow on the left door to step outside.');
 }
 function exitRoom(){
  inside=0;pj=[];fx=[];
@@ -1075,12 +1073,12 @@ function upd(dt){
     if(p.upSlash){b.vx=p.f*5;b.vy=17}else{b.vx=p.f*18;b.vy=0}
     burst(b.x,b.y,'#38e8ff',10);triggerFlash(.5);sfx(780,.14,'triangle',.06,1200);
    }
-   if(inside&&roomEnemy&&roomEnemy.alive&&roomEnemy.sw!==p.sw&&inSwing(roomEnemy.x,roomEnemy.y+.35,roomEnemy.r,roomEnemy.h)){
+   if(inside&&roomEnemy&&roomEnemy.alive&&roomEnemy.sw!==p.sw&&inSwing(roomEnemy.x,roomEnemy.y+.75,roomEnemy.r,roomEnemy.h)){
     roomEnemy.sw=p.sw;
-    roomEnemy.hp-=dmg*p.atkDmg;roomEnemy.fl=.16;roomEnemy.x+=p.f*.6;
-    shk=Math.max(shk,.15);burst(roomEnemy.x,roomEnemy.y,'#ffbe3b',6);sfx(240,.08,'sawtooth',.05);
+    roomEnemy.hp-=dmg*p.atkDmg;roomEnemy.fl=.16;roomEnemy.x=Math.min(roomEnemy.x1,roomEnemy.x+p.f*.65);
+    shk=Math.max(shk,.15);burst(roomEnemy.x,roomEnemy.y+.8,'#ffbe3b',6);sfx(240,.08,'sawtooth',.05);
     if(roomEnemy.hp<=0){
-     roomEnemy.alive=0;coins+=25;gainXp(20);burst(roomEnemy.x,roomEnemy.y,'#ffd23a',12);
+     roomEnemy.alive=0;coins+=25;gainXp(20);burst(roomEnemy.x,roomEnemy.y+.8,'#ffd23a',14);
      if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked — tap chest!')}
     }
    }
@@ -1099,8 +1097,8 @@ function upd(dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   let rm=b.life<=0;
   if(b.own){
-   if(inside&&roomEnemy&&roomEnemy.alive&&Math.abs(roomEnemy.x-b.x)<roomEnemy.r+.35&&Math.abs(roomEnemy.y-b.y)<roomEnemy.h+.35){
-    roomEnemy.hp-=p.magDmg;roomEnemy.fl=.16;burst(roomEnemy.x,roomEnemy.y,'#38e8ff',6);rm=1;
+   if(inside&&roomEnemy&&roomEnemy.alive&&Math.abs(roomEnemy.x-b.x)<roomEnemy.r+.35&&Math.abs((roomEnemy.y+.7)-b.y)<roomEnemy.h+.35){
+    roomEnemy.hp-=p.magDmg;roomEnemy.fl=.16;burst(roomEnemy.x,roomEnemy.y+.7,'#38e8ff',6);rm=1;
     if(roomEnemy.hp<=0){
      roomEnemy.alive=0;coins+=25;gainXp(20);
      if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked!')}
@@ -1114,12 +1112,12 @@ function upd(dt){
  }
  if(inside&&roomEnemy&&roomEnemy.alive){
   roomEnemy.a+=dt;roomEnemy.fl=Math.max(0,roomEnemy.fl-dt);
-  roomEnemy.x+=roomEnemy.d*2.2*dt;
+  roomEnemy.x+=roomEnemy.d*2.1*dt;
   if(roomEnemy.x>roomEnemy.x1)roomEnemy.d=-1;
   if(roomEnemy.x<roomEnemy.x0)roomEnemy.d=1;
-  if(Math.abs(roomEnemy.x-p.x)<.85&&Math.abs(roomEnemy.y-(p.y+.85))<1.1){
-   if(p.vy<-1&&p.y>roomEnemy.y+.2){
-    roomEnemy.hp-=p.atkDmg;roomEnemy.fl=.16;p.vy=11;p.j=1;burst(roomEnemy.x,roomEnemy.y,'#38e8ff',6);
+  if(Math.abs(roomEnemy.x-p.x)<.85&&Math.abs((roomEnemy.y+.7)-(p.y+.85))<1.1){
+   if(p.vy<-1&&p.y>roomEnemy.y+.5){
+    roomEnemy.hp-=p.atkDmg;roomEnemy.fl=.16;p.vy=11;p.j=1;burst(roomEnemy.x,roomEnemy.y+.7,'#38e8ff',6);
     if(roomEnemy.hp<=0){
      roomEnemy.alive=0;coins+=25;gainXp(20);
      if(roomChest){roomChest.unlocked=1;banner('Guard Defeated! Reward Chest Unlocked!')}
@@ -1255,12 +1253,10 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
  }
  ctx.restore();
 }
-// ===== IMPROVED OUTDOOR PROPS (Varied Scales + Weather-Matched Trees/Rocks/Cacti) =====
 function drawRealmProp(q,pr,sx,sy){
  ctx.save();ctx.translate(sx,sy);ctx.scale(pr.s,pr.s);
  ctx.strokeStyle='#090b10';ctx.lineWidth=2.3;
  if(q.id=='forest'||q.id=='sky'||q.id=='wellcliff'||q.id=='blighted'){
-  // Gnarled ancient forest tree with layered foliage & root base
   ctx.fillStyle='#2b190e';
   ctx.beginPath();
   ctx.moveTo(-11,0);ctx.quadraticCurveTo(-7,-38,-6,-76);
@@ -1303,13 +1299,11 @@ function drawRealmProp(q,pr,sx,sy){
  }
  ctx.restore();
 }
-// ===== WEATHER-MATCHED GROUND / LAND RENDERER =====
 function drawWeatherLand(q,f,x0,x1,y0,h){
  const w=x1-x0;
  if(w<=0)return;
  ctx.fillStyle=q.c;
  ctx.fillRect(x0,y0,w,h);
- // Sub-surface land layers according to realm & weather
  if(q.id=='desert'){
   ctx.fillStyle='#42260d';
   ctx.fillRect(x0,y0+16,w,Math.max(0,h-16));
@@ -1320,7 +1314,6 @@ function drawWeatherLand(q,f,x0,x1,y0,h){
   ctx.fillRect(x0,y0+18,w,Math.max(0,h-18));
   ctx.fillStyle='#c4ebff';
   ctx.fillRect(x0-2,y0-3,w+4,12);
-  // Hanging icicles along ledge
   ctx.fillStyle='#8fd5f5';
   for(let ix=x0+14;ix<x1-10;ix+=28){
    ctx.beginPath();ctx.moveTo(ix-5,y0+9);ctx.lineTo(ix,y0+22);ctx.lineTo(ix+5,y0+9);ctx.closePath();ctx.fill();
@@ -1330,7 +1323,6 @@ function drawWeatherLand(q,f,x0,x1,y0,h){
   ctx.fillRect(x0,y0+15,w,Math.max(0,h-15));
   ctx.fillStyle=q.cap;
   ctx.fillRect(x0-2,y0-2,w+4,9);
-  // Glowing magma crack veins inside lower ground
   ctx.strokeStyle='#ff6a1a';ctx.lineWidth=2.4;
   for(let gx=x0+24;gx<x1-20;gx+=68){
    ctx.beginPath();ctx.moveTo(gx,y0+28);ctx.lineTo(gx+14,y0+44);ctx.lineTo(gx+4,y0+62);ctx.stroke();
@@ -1346,7 +1338,6 @@ function drawWeatherLand(q,f,x0,x1,y0,h){
   ctx.fillStyle='#46a35a';
   ctx.fillRect(x0-2,y0-3,w+4,11);
  }else{
-  // Forest / Dark / Haunted / Ruins earthy soil & top crust
   ctx.fillStyle='rgba(0,0,0,0.28)';
   ctx.fillRect(x0,y0+18,w,Math.max(0,h-18));
   ctx.fillStyle=q.cap;
@@ -1354,6 +1345,53 @@ function drawWeatherLand(q,f,x0,x1,y0,h){
  }
  ctx.strokeStyle='#0a0d12';ctx.lineWidth=2.2;
  ctx.strokeRect(x0,y0,w,h);
+}
+// ===== DETAILED ROOM GUARD KNIGHT (No plain red circle) =====
+function drawRoomGuard(sx,sy,scale,facing,animTime,flashing){
+ ctx.save();
+ ctx.translate(sx,sy);
+ ctx.scale(facing,1);
+ const u=scale/88;
+ ctx.scale(u,u);
+ ctx.fillStyle='rgba(0,0,0,0.42)';
+ ctx.beginPath();ctx.ellipse(0,2,26,6,0,0,Math.PI*2);ctx.fill();
+ const step=Math.sin(animTime*7)*7;
+ const armorMain=flashing?'#ffffff':'#3a254d';
+ const armorTrim=flashing?'#ffffff':'#c48cff';
+ const darkPlate=flashing?'#ffffff':'#211430';
+ ctx.strokeStyle='#09060f';ctx.lineWidth=2.2;
+ // Back & front legs
+ ctx.fillStyle=darkPlate;
+ ctx.fillRect(-10-step*0.5,-24,9,24);ctx.strokeRect(-10-step*0.5,-24,9,24);
+ ctx.fillStyle=armorMain;
+ ctx.fillRect(2+step*0.5,-24,10,24);ctx.strokeRect(2+step*0.5,-24,10,24);
+ // Armored torso
+ ctx.fillStyle=armorMain;
+ ctx.beginPath();ctx.moveTo(-14,-22);ctx.lineTo(15,-22);ctx.lineTo(18,-50);ctx.lineTo(-16,-50);ctx.closePath();
+ ctx.fill();ctx.stroke();
+ ctx.strokeStyle=armorTrim;ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(-12,-36);ctx.lineTo(14,-36);ctx.stroke();
+ // Shoulder pauldrons
+ ctx.strokeStyle='#09060f';ctx.lineWidth=2.2;
+ ctx.fillStyle=armorTrim;
+ ctx.beginPath();ctx.arc(-14,-47,8,0,Math.PI*2);ctx.arc(15,-47,9,0,Math.PI*2);ctx.fill();ctx.stroke();
+ // Horned knight helm
+ ctx.fillStyle=armorMain;
+ ctx.beginPath();ctx.roundRect(-13,-72,28,24,7);ctx.fill();ctx.stroke();
+ // Horns
+ ctx.fillStyle=armorTrim;
+ ctx.beginPath();ctx.moveTo(-10,-70);ctx.lineTo(-20,-84);ctx.lineTo(-5,-72);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(8,-70);ctx.lineTo(20,-84);ctx.lineTo(13,-72);ctx.closePath();ctx.fill();ctx.stroke();
+ // Glowing eyes
+ ctx.fillStyle='#ff385c';
+ ctx.fillRect(2,-62,9,4);
+ ctx.fillRect(-7,-62,5,4);
+ // Guard halberd/spear
+ ctx.strokeStyle='#4a2c18';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(16,-6);ctx.lineTo(18,-74);ctx.stroke();
+ ctx.fillStyle='#d9e6ff';ctx.strokeStyle='#09060f';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(18,-88);ctx.lineTo(26,-72);ctx.lineTo(18,-66);ctx.lineTo(10,-72);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
 }
 // ===== LOCKED HERO — Swordigo style =====
 function drawAnimeHero(sx,sy,scale,facing,pose,phase,atkProg,isUpSlash,comboStep,flipProg,vy){
@@ -1610,30 +1648,33 @@ function draw(){
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm+ky;
  const sg=ctx.createLinearGradient(0,0,0,H);
  if(inside){
-  sg.addColorStop(0,'#0c0912');sg.addColorStop(1,'#1d1426');
+  sg.addColorStop(0,'#120d1c');sg.addColorStop(0.55,'#1d152b');sg.addColorStop(1,'#140e1f');
  }else{
   sg.addColorStop(0,q.sky[0]);sg.addColorStop(.55,q.sky[1]);sg.addColorStop(1,q.sky[2]);
  }
  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
  if(inside){
-  const rx0=toSX(-8),rx1=toSX(8),ryTop=toSY(5.5),ryFloor=toSY(0);
-  const roomW=rx1-rx0,roomH=ryFloor-ryTop;
-  ctx.fillStyle='#16101f';ctx.fillRect(rx0,ryTop,roomW,roomH);
-  ctx.strokeStyle='#362645';ctx.lineWidth=4;ctx.strokeRect(rx0,ryTop,roomW,roomH);
+  const rx0=toSX(-8),rx1=toSX(8),ryFloor=toSY(0);
+  const roomW=rx1-rx0;
+  // Clean interior stone wall & archway without box outline
+  const wallG=ctx.createLinearGradient(0,0,0,ryFloor);
+  wallG.addColorStop(0,'#171124');wallG.addColorStop(1,'#291d3b');
+  ctx.fillStyle=wallG;ctx.fillRect(0,0,W,ryFloor);
   if(envSheet){
-   drawEnvCrop('roomAlcove',rx0+roomW*0.24,ryTop+roomH*0.14,roomW*0.42,roomH*0.86);
-   drawEnvCrop('roomPillar',rx0+roomW*0.16,ryTop+roomH*0.12,roomW*0.12,roomH*0.88);
-   drawEnvCrop('roomFireplace',rx0+roomW*0.84,ryTop+roomH*0.18,roomW*0.15,roomH*0.82);
+   drawEnvCrop('roomAlcove',rx0+roomW*0.24,ryFloor-roomW*0.28,roomW*0.42,roomW*0.28);
+   drawEnvCrop('roomPillar',rx0+roomW*0.16,ryFloor-roomW*0.26,roomW*0.11,roomW*0.26);
+   drawEnvCrop('roomFireplace',rx0+roomW*0.80,ryFloor-roomW*0.24,roomW*0.14,roomW*0.24);
   }
-  [-3.8,3.8].forEach(tx=>{
-   const sx=toSX(tx),sy=toSY(2.8);
-   ctx.fillStyle='#4a2e18';ctx.fillRect(sx-4,sy,8,28);
-   const g=ctx.createRadialGradient(sx,sy-4,2,sx,sy-4,44);
-   g.addColorStop(0,'rgba(255,210,90,0.75)');g.addColorStop(1,'rgba(255,120,20,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy-4,44,0,Math.PI*2);ctx.fill();
+  [-3.6,3.6].forEach(tx=>{
+   const sx=toSX(tx),sy=toSY(2.4);
+   ctx.fillStyle='#4a2e18';ctx.fillRect(sx-3.5,sy,7,26);
+   const g=ctx.createRadialGradient(sx,sy-3,2,sx,sy-3,42);
+   g.addColorStop(0,'rgba(255,215,105,0.72)');g.addColorStop(1,'rgba(255,120,20,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy-3,42,0,Math.PI*2);ctx.fill();
   });
+  // Left exit door
   const dx=toSX(-5.5),dy=toSY(0);
-  ctx.fillStyle='#4a2812';ctx.strokeStyle='#140a03';ctx.lineWidth=3;
+  ctx.fillStyle='#4a2812';ctx.strokeStyle='#140a03';ctx.lineWidth=2.5;
   ctx.fillRect(dx-24,dy-74,48,74);ctx.strokeRect(dx-24,dy-74,48,74);
   const exBob=Math.sin(tt*4)*3;
   ctx.save();ctx.translate(dx-exBob,dy-38);
@@ -1642,25 +1683,25 @@ function draw(){
   ctx.fill();ctx.stroke();
   ctx.restore();
   drawTapBadge(dx,dy-88,'← Exit');
+  // Grounded reward chest (no floating "Locked" clutter)
   if(roomChest){
    const chx=toSX(roomChest.x),chy=toSY(0);
-   const drewChest=envSheet&&drawEnvCrop(roomChest.opened?'chestOpen':'chestClosed',chx-36,chy-56,72,58);
+   const drewChest=envSheet&&drawEnvCrop(roomChest.opened?'chestOpen':'chestClosed',chx-34,chy-54,68,56);
    if(!drewChest){
-    ctx.fillStyle=roomChest.opened?'#7a4c20':'#5c2f10';ctx.strokeStyle='#120802';ctx.lineWidth=2.5;
+    ctx.fillStyle=roomChest.opened?'#8c5824':'#5e3010';ctx.strokeStyle='#120802';ctx.lineWidth=2.4;
     ctx.fillRect(chx-24,chy-32,48,32);ctx.strokeRect(chx-24,chy-32,48,32);
     ctx.fillStyle=roomChest.unlocked?'#ffd23a':'#ff3b5c';
     ctx.beginPath();ctx.arc(chx,chy-18,6,0,Math.PI*2);ctx.fill();
-   }else if(!roomChest.opened){
-    drawTapBadge(chx,chy-64,roomChest.unlocked?'Tap Chest!':'Locked');
+   }else if(roomChest.unlocked&&!roomChest.opened){
+    drawTapBadge(chx,chy-64,'Open Chest!');
    }
   }
-  ctx.fillStyle='#382517';ctx.fillRect(rx0,ryFloor,rx1-rx0,H-ryFloor);
-  ctx.fillStyle='#5e4029';ctx.fillRect(rx0,ryFloor,rx1-rx0,8);
+  // Clean room floor
+  ctx.fillStyle='#2e1f14';ctx.fillRect(0,ryFloor,W,H-ryFloor);
+  ctx.fillStyle='#5c3e27';ctx.fillRect(0,ryFloor,W,8);
+  // Detailed armored room guard
   if(roomEnemy&&roomEnemy.alive){
-   const ex=toSX(roomEnemy.x),ey=toSY(roomEnemy.y);
-   ctx.fillStyle=roomEnemy.fl>0?'#ffffff':'#851f3d';ctx.strokeStyle='#0d0509';ctx.lineWidth=2.5;
-   ctx.beginPath();ctx.arc(ex,ey,20,0,Math.PI*2);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#ffd23a';ctx.fillRect(ex-8,ey-5,5,5);ctx.fillRect(ex+3,ey-5,5,5);
+   drawRoomGuard(toSX(roomEnemy.x),toSY(roomEnemy.y),ppm*1.32,roomEnemy.d,roomEnemy.a,roomEnemy.fl>0);
   }
  }else{
   drawRealmBackdrop(q,ppm,toSX,toSY);
@@ -1676,7 +1717,6 @@ function draw(){
    ctx.fill();
   }
   ctx.globalAlpha=1;
-  // Back layer props (smaller/distant depth)
   for(const pr of props){
    if(pr.layer!==0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
@@ -1710,7 +1750,6 @@ function draw(){
     drawTapBadge(dx,dy-(drewShop?116:86),'Tap Shop');
    }
   }
-  // Front layer props (varied sizes)
   for(const pr of props){
    if(pr.layer===0)continue;
    const sx=toSX(pr.x),sy=toSY(0);
