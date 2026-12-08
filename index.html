@@ -660,7 +660,7 @@ cv.addEventListener('pointerdown',e=>{
   }
   if(portal&&open){
    const px=toSX(portal.x),py=toSY(portal.y||0);
-   if(Math.abs(sx-px)<58&&Math.abs(sy-py)<85){
+   if(Math.abs(sx-px)<75&&Math.abs(sy-(py-45))<115){
     next();return;
    }
   }
@@ -903,7 +903,6 @@ function load(z){
    {x:67.0,ox:67.0,y:getFloorYAt(67.0)+.55,by:getFloorYAt(67.0)+.55,t:0,hp:2,x0:63.5,x1:73.5,d:-1,r:.55,h:.55,a:0.9,fl:0},
    {x:85.0,ox:85.0,y:getFloorYAt(85.0)+.55,by:getFloorYAt(85.0)+.55,t:0,hp:2,x0:82.5,x1:87.5,d:1,r:.55,h:.55,a:1.7,fl:0}
   ];
-  // Back trees (layer 0), mid trees (layer 1), and foreground trees (layer 2)
   [6.8,17.8,31.8,38.5,43.0,59.5,73.2,81.5,94.8,106.5].forEach((tx,idx)=>{
    props.push({x:tx,y:getFloorYAt(tx),s:0.86+(idx%3)*0.16,k:0,layer:idx%2});
   });
@@ -1081,7 +1080,7 @@ function tryEnter(){
   }
   return;
  }
- if(portal&&open&&Math.abs(p.x-portal.x)<1.8&&Math.abs(p.y-(portal.y||0))<2.2){
+ if(portal&&open&&Math.abs(p.x-portal.x)<2.2&&Math.abs(p.y-(portal.y||0))<2.5){
   next();return;
  }
  for(const d of doors){
@@ -1418,7 +1417,7 @@ function upd(dt){
   for(const h of hr.slice())if(p.hp<p.mhp&&Math.hypot(h.x-p.x,h.y-(p.y+.95))<1.25){
    hr.splice(hr.indexOf(h),1);p.hp++;burst(h.x,h.y,'#ff4a6a',8);sfx(600,.2,'sine',.06,900);
   }
-  if(open&&Math.abs(p.x-portal.x)<1.4&&Math.abs(p.y-(portal.y||0))<2.2)next();
+  if(open&&Math.abs(p.x-portal.x)<1.6&&Math.abs(p.y-(portal.y||0))<2.4)next();
   if(nextArrow&&Math.abs(p.x-nextArrow.x)<1.25&&p.y<2.2)next();
  }
  for(const f of fx.slice()){
@@ -1470,50 +1469,66 @@ function getTerrainTopPts(f,x0,x1,y0,y1,toSY){
  return pts;
 }
 
-// 4. Olive / Dark Green Grass Turf along top edge + Soil transition
+// Clear big & small grass tufts placed naturally across the terrain
 function drawGrassTurfBand(pts,topCapCol){
  if(!pts||pts.length<2)return;
  ctx.save();
  const minY=Math.min(...pts.map(p=>p[1]));
  const maxY=Math.max(...pts.map(p=>p[1]));
- const capG=ctx.createLinearGradient(0,minY-6,0,maxY+18);
- capG.addColorStop(0,'#5d7d28');
- capG.addColorStop(0.45,topCapCol||'#3d5c1c');
- capG.addColorStop(1,'#243b10');
+ const capG=ctx.createLinearGradient(0,minY-8,0,maxY+18);
+ capG.addColorStop(0,'#638729');
+ capG.addColorStop(0.5,topCapCol||'#3d5e1b');
+ capG.addColorStop(1,'#223b0d');
 
  ctx.beginPath();
  ctx.moveTo(pts[0][0],pts[0][1]-4);
  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]-4);
- for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]+15);
+ for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]+14);
  ctx.closePath();
  ctx.fillStyle=capG;
  ctx.fill();
 
- ctx.strokeStyle='#152408';ctx.lineWidth=2.0;ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.strokeStyle='#142407';ctx.lineWidth=2.0;ctx.lineJoin='round';ctx.lineCap='round';
  ctx.beginPath();
  ctx.moveTo(pts[0][0],pts[0][1]-4);
  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]-4);
  ctx.stroke();
 
+ const ppm=getPpm();
  for(let i=0;i<pts.length-1;i++){
-  const ax=pts[i][0],ay=pts[i][1]-3,bx=pts[i+1][0],by=pts[i+1][1]-3;
+  const ax=pts[i][0],ay=pts[i][1]-4,bx=pts[i+1][0],by=pts[i+1][1]-4;
   const segLen=Math.hypot(bx-ax,by-ay);
-  const blades=Math.max(1,Math.floor(segLen/15));
-  for(let b=0;b<blades;b++){
-   const t=b/blades;
+  const clumps=Math.max(1,Math.floor(segLen/44));
+  for(let c=0;c<clumps;c++){
+   const t=(c+0.5)/clumps;
    const gx=ax+(bx-ax)*t;
    const gy=ay+(by-ay)*t;
-   ctx.fillStyle=(i+b)%2===0?'#4b6b23':'#2f4a14';
-   ctx.beginPath();
-   ctx.moveTo(gx-3.2,gy+1);ctx.lineTo(gx-0.8,gy-6.5-((i+b)%3)*1.8);ctx.lineTo(gx+1.2,gy+1);
-   ctx.moveTo(gx+0.2,gy+1);ctx.lineTo(gx+2.8,gy-5.5-((i+b)%2)*2.0);ctx.lineTo(gx+4.2,gy+1);
-   ctx.fill();
+   const wxApprox=cx+(gx-W*0.5)/ppm;
+   const seedVal=Math.abs(Math.sin(wxApprox*1.91+c*3.17));
+   const isBigTuft=seedVal>0.46;
+   const hScale=isBigTuft?(1.35+seedVal*0.55):(0.58+seedVal*0.32);
+   const blades=isBigTuft?5:3;
+   for(let b=0;b<blades;b++){
+    const spread=(b-(blades-1)*0.5)*(isBigTuft?3.6:2.4);
+    const tipLean=(b-(blades-1)*0.5)*(isBigTuft?4.2:2.2);
+    const bh=(isBigTuft?11:6.5)*hScale;
+    ctx.fillStyle=(b%2===0)?'#496b1f':'#2d4a13';
+    ctx.strokeStyle='#132206';
+    ctx.lineWidth=1.1;
+    ctx.beginPath();
+    ctx.moveTo(gx+spread-2.2,gy+1);
+    ctx.quadraticCurveTo(gx+spread+tipLean*0.5,gy-bh*0.65,gx+spread+tipLean,gy-bh);
+    ctx.quadraticCurveTo(gx+spread+tipLean*0.5+1.8,gy-bh*0.5,gx+spread+2.2,gy+1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+   }
   }
  }
  ctx.restore();
 }
 
-// 1 & 2. World-anchored (no sliding illusion) Soil body + Natural Rock strata underneath
+// Glitch-free layered soil + sculpted rocks anchored cleanly to world coordinates
 function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme,y1,f,toSY){
  if(w<=0||h<=0)return;
  const endY=(y1!==undefined)?y1:y0;
@@ -1532,83 +1547,66 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme,y1,f,toSY){
  ctx.closePath();
  ctx.clip();
 
- // Upper soil layer + deeper rock layer
- const soilDepth=Math.min(54,ppm*0.95);
+ // Rich brown soil top strata transitioning into deep rocky stone
+ const soilH=Math.min(48,ppm*0.85);
  const bodyG=ctx.createLinearGradient(0,minTopY,0,maxBotY);
- bodyG.addColorStop(0,'#63391b');
- bodyG.addColorStop(0.18,'#472711');
- bodyG.addColorStop(0.32,'#363338');
- bodyG.addColorStop(0.75,'#232126');
- bodyG.addColorStop(1,'#141317');
+ bodyG.addColorStop(0,'#693d1c');
+ bodyG.addColorStop(0.16,'#4d2c14');
+ bodyG.addColorStop(0.26,'#3c3840');
+ bodyG.addColorStop(0.68,'#27242b');
+ bodyG.addColorStop(1,'#151318');
  ctx.fillStyle=bodyG;
- ctx.fillRect(leftX-4,minTopY-6,rightX-leftX+8,maxBotY-minTopY+12);
+ ctx.fillRect(leftX-6,minTopY-8,rightX-leftX+12,maxBotY-minTopY+16);
 
- // World-anchored organic soil pebbles & rock crags (locked to world X/Y so land never appears to slide)
- const hash2=(ix,iy)=>{
-  const s=Math.sin(ix*127.1+iy*311.7)*43758.5453123;
-  return s-Math.floor(s);
- };
- const cellW=Math.max(18,ppm*0.42);
- const cellH=Math.max(16,ppm*0.36);
- const wxStart=Math.floor((leftX-W*0.5)/ppm/0.42)-1;
- const wxEnd=Math.ceil((rightX-W*0.5)/ppm/0.42)+1;
- const wyStart=Math.floor((minTopY-H*0.78)/ppm/0.36)-1;
- const wyEnd=Math.ceil((maxBotY-H*0.78)/ppm/0.36)+1;
+ // Clean world-space rock formations (no screen-edge grid glitches)
+ const worldA=f?f.a:(cx+(leftX-W*0.5)/ppm);
+ const worldB=f?f.b:(cx+(rightX-W*0.5)/ppm);
+ const spanW=Math.max(1,worldB-worldA);
+ const count=Math.max(3,Math.min(42,Math.floor(spanW*1.15)));
+ const baseY=(f&&f.y!==undefined)?f.y:0;
 
- for(let iy=wyStart;iy<=wyEnd;iy++){
-  for(let ix=wxStart;ix<=wxEnd;ix++){
-   const h1=hash2(ix,iy);
-   if(h1<0.32)continue;
-   const h2=hash2(ix+19,iy+37);
-   const h3=hash2(ix+73,iy+11);
-   const worldX=(ix+0.2+h2*0.6)*0.42;
-   const worldY=(iy+0.2+h3*0.6)*0.36;
-   const sx=W*0.5+(worldX-cx)*ppm;
-   const sy=H*0.78-(worldY-cy+1.6)*ppm;
-   if(sx<-30||sx>W+30||sy<-30||sy>H+30)continue;
+ for(let i=0;i<count;i++){
+  const u=(i+0.5)/count;
+  const wx=worldA+u*spanW+Math.sin(i*7.3)*0.22;
+  const wy=baseY-0.95-(i%4)*0.85-Math.cos(i*4.1)*0.25;
+  const sx=W*0.5+(wx-cx)*ppm;
+  const sy=H*0.78-(wy-cy+1.6)*ppm;
+  if(sx<-70||sx>W+70||sy<minTopY+10||sy>H+70)continue;
 
-   const isSoilZone=(sy < minTopY + soilDepth);
-   const rx=Math.max(4,cellW*(0.16+h1*0.24));
-   const ry=Math.max(3,cellH*(0.13+h2*0.18));
+  const rw=ppm*(0.36+(i%3)*0.14);
+  const rh=ppm*(0.26+(i%2)*0.11);
+  const shade=(i%3===0)?'#4b4752':((i%3===1)?'#333038':'#222026');
 
-   if(isSoilZone){
-    ctx.fillStyle=h3>0.5?'#734422':'#361c0b';
-    ctx.beginPath();
-    ctx.ellipse(sx,sy,rx*0.85,ry*0.75,(h1-0.5)*0.5,0,Math.PI*2);
-    ctx.fill();
-   }else{
-    ctx.fillStyle=h3>0.62?'#4a464e':(h3>0.3?'#2d2a30':'#1b191e');
-    ctx.strokeStyle='#110f14';
-    ctx.lineWidth=1.4;
-    ctx.beginPath();
-    ctx.moveTo(sx-rx,sy+ry*0.2);
-    ctx.lineTo(sx-rx*0.55,sy-ry);
-    ctx.lineTo(sx+rx*0.45,sy-ry*0.85);
-    ctx.lineTo(sx+rx,sy+ry*0.1);
-    ctx.lineTo(sx+rx*0.5,sy+ry*0.9);
-    ctx.lineTo(sx-rx*0.65,sy+ry*0.85);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle='rgba(255,255,255,0.08)';
-    ctx.beginPath();
-    ctx.moveTo(sx-rx*0.5,sy-ry*0.8);
-    ctx.lineTo(sx+rx*0.4,sy-ry*0.7);
-    ctx.lineTo(sx,sy-ry*0.1);
-    ctx.closePath();
-    ctx.fill();
-   }
-  }
- }
-
- // Subtle horizontal rock stratum seams
- ctx.strokeStyle='rgba(12,10,15,0.45)';
- ctx.lineWidth=1.5;
- for(let sy=minTopY+soilDepth;sy<maxBotY;sy+=28){
+  ctx.fillStyle=shade;
+  ctx.strokeStyle='#110f14';
+  ctx.lineWidth=1.8;
   ctx.beginPath();
-  ctx.moveTo(leftX,sy);
-  ctx.lineTo(rightX,sy);
+  ctx.moveTo(sx-rw,sy+rh*0.15);
+  ctx.lineTo(sx-rw*0.62,sy-rh*0.95);
+  ctx.lineTo(sx+rw*0.18,sy-rh*1.05);
+  ctx.lineTo(sx+rw*0.95,sy-rh*0.2);
+  ctx.lineTo(sx+rw*0.68,sy+rh*0.88);
+  ctx.lineTo(sx-rw*0.55,sy+rh*0.92);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Top stone facet highlight
+  ctx.fillStyle='rgba(255,255,255,0.11)';
+  ctx.beginPath();
+  ctx.moveTo(sx-rw*0.58,sy-rh*0.9);
+  ctx.lineTo(sx+rw*0.15,sy-rh*0.98);
+  ctx.lineTo(sx+rw*0.35,sy-rh*0.25);
+  ctx.lineTo(sx-rw*0.35,sy-rh*0.2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Small rock crack
+  ctx.strokeStyle='rgba(12,10,16,0.65)';
+  ctx.lineWidth=1.3;
+  ctx.beginPath();
+  ctx.moveTo(sx+rw*0.12,sy-rh*0.95);
+  ctx.lineTo(sx-rw*0.05,sy-rh*0.1);
   ctx.stroke();
  }
 
@@ -2590,32 +2588,89 @@ function drawTapBadge(sx,sy,text){
  ctx.restore();
 }
 
+// Bigger mirror-like entrance portal with pulsing blue magic light
 function drawStonePortalArch(px,py){
  ctx.save();ctx.translate(px,py);
- ctx.fillStyle='#5c6270';ctx.strokeStyle='#151821';ctx.lineWidth=2.2;
- ctx.fillRect(-34,-10,68,10);ctx.strokeRect(-34,-10,68,10);
- ctx.fillStyle='#787f8f';
+ const pulse=0.5+0.5*Math.sin(tt*4.2);
+ const auraR=78+pulse*18;
+ const aura=ctx.createRadialGradient(0,-58,6,0,-58,auraR);
+ aura.addColorStop(0,'rgba(140,248,255,'+(open?0.55:0.32)+')');
+ aura.addColorStop(0.55,'rgba(38,185,255,'+(open?0.26:0.14)+')');
+ aura.addColorStop(1,'rgba(10,90,210,0)');
+ ctx.fillStyle=aura;
+ ctx.beginPath();ctx.arc(0,-58,auraR,0,Math.PI*2);ctx.fill();
+
+ // Rising blue magic light beams/rays from the mirror portal
+ for(let r=-2;r<=2;r++){
+  const rayX=r*14+Math.sin(tt*2.5+r)*3;
+  const rayH=46+((Math.sin(tt*3.6+r*1.7)+1)*0.5)*34;
+  const rayG=ctx.createLinearGradient(rayX,-14,rayX,-14-rayH);
+  rayG.addColorStop(0,'rgba(120,245,255,0.42)');
+  rayG.addColorStop(1,'rgba(56,232,255,0)');
+  ctx.fillStyle=rayG;
+  ctx.fillRect(rayX-4,-14-rayH,8,rayH);
+ }
+
+ // Stepped stone base & tall grand arch frame
+ ctx.fillStyle='#565d6d';ctx.strokeStyle='#111520';ctx.lineWidth=2.6;
+ ctx.fillRect(-50,-14,100,14);ctx.strokeRect(-50,-14,100,14);
+ ctx.fillStyle='#6c7487';
+ ctx.fillRect(-44,-20,88,6);ctx.strokeRect(-44,-20,88,6);
+
+ ctx.fillStyle='#788196';
  ctx.beginPath();
- ctx.arc(0,-42,28,Math.PI,0);
- ctx.lineTo(28,-10);ctx.lineTo(18,-10);ctx.lineTo(18,-42);
- ctx.arc(0,-42,18,0,Math.PI,true);
- ctx.lineTo(-18,-10);ctx.lineTo(-28,-10);
+ ctx.arc(0,-66,41,Math.PI,0);
+ ctx.lineTo(41,-20);ctx.lineTo(27,-20);ctx.lineTo(27,-66);
+ ctx.arc(0,-66,27,0,Math.PI,true);
+ ctx.lineTo(-27,-20);ctx.lineTo(-41,-20);
  ctx.closePath();ctx.fill();ctx.stroke();
+
+ // Mirror surface inside the arch
+ ctx.save();
+ ctx.beginPath();
+ ctx.arc(0,-66,26.5,Math.PI,0);
+ ctx.lineTo(26.5,-20);ctx.lineTo(-26.5,-20);
+ ctx.closePath();
+ ctx.clip();
+
+ const mirG=ctx.createLinearGradient(-26,-106,26,-20);
+ mirG.addColorStop(0,'#0e2847');
+ mirG.addColorStop(0.35,'#2596d9');
+ mirG.addColorStop(0.65,'#8cf5ff');
+ mirG.addColorStop(1,'#14437a');
+ ctx.fillStyle=mirG;
+ ctx.fillRect(-28,-108,56,90);
+
+ // Sweeping mirror reflection sheen + blue magic light waves
+ const sheenY=-95+((tt*38)%82);
+ ctx.fillStyle='rgba(225,252,255,0.34)';
+ ctx.beginPath();
+ ctx.moveTo(-28,sheenY);ctx.lineTo(28,sheenY-12);ctx.lineTo(28,sheenY+2);ctx.lineTo(-28,sheenY+14);
+ ctx.closePath();ctx.fill();
+
+ ctx.strokeStyle='rgba(170,250,255,0.55)';ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-12,-92);ctx.lineTo(-2,-24);
+ ctx.moveTo(8,-88);ctx.lineTo(15,-26);
+ ctx.stroke();
+
+ const coreGlow=ctx.createRadialGradient(0,-56,2,0,-56,24+pulse*6);
+ coreGlow.addColorStop(0,'rgba(220,255,255,0.85)');
+ coreGlow.addColorStop(0.5,'rgba(56,232,255,0.45)');
+ coreGlow.addColorStop(1,'rgba(30,140,255,0)');
+ ctx.fillStyle=coreGlow;
+ ctx.beginPath();ctx.arc(0,-56,28,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+
+ // Glowing blue mirror rim
+ ctx.strokeStyle='#7ef3ff';ctx.lineWidth=2.2;
+ ctx.beginPath();
+ ctx.arc(0,-66,27,Math.PI,0);
+ ctx.lineTo(27,-20);ctx.lineTo(-27,-20);
+ ctx.closePath();ctx.stroke();
+
  if(open){
-  const pg=ctx.createRadialGradient(0,-40,4,0,-40,26);
-  pg.addColorStop(0,'#ffffff');
-  pg.addColorStop(0.5,'#54e8ff');
-  pg.addColorStop(1,'#1470d9');
-  ctx.fillStyle=pg;
-  ctx.beginPath();
-  ctx.arc(0,-42,18,Math.PI,0);ctx.lineTo(18,-10);ctx.lineTo(-18,-10);ctx.closePath();
-  ctx.fill();
-  drawTapBadge(0,-84,'Tap to Enter Portal');
- }else{
-  ctx.fillStyle='#191d29';
-  ctx.beginPath();
-  ctx.arc(0,-42,18,Math.PI,0);ctx.lineTo(18,-10);ctx.lineTo(-18,-10);ctx.closePath();
-  ctx.fill();
+  drawTapBadge(0,-122,'Tap to Enter Portal');
  }
  ctx.restore();
 }
