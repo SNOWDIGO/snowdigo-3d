@@ -408,7 +408,7 @@ function triggerFlash(strength=.55){
 let W=window.innerWidth||800,H=window.innerHeight||450,DPR=Math.min(window.devicePixelRatio||1,1.75);
 let mapNodes=[];
 const Z=[
- {id:'forest',n:"1. World's End Keep",m:'Climb & descend the rolling mountain hills, find 3 Loot Boxes for 3★ & reach the Stone Portal.',w:'Shards',k:3,e:5,sky:['#0b359c','#185ec9','#3e8ef0'],mt:['#173c73','#0d2447'],c:'#5e3a1e',cap:'#329e28',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
+ {id:'forest',n:"1. World's End Keep",m:'Climb & descend the rolling mountain hills, find 3 Loot Boxes for 3★ & reach the Stone Portal.',w:'Shards',k:3,e:5,sky:['#0b359c','#185ec9','#3e8ef0'],mt:['#173c73','#0d2447'],c:'#5b361a',cap:'#4d6e24',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
  {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers.',w:'Shards',k:3,e:5,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#3a3545',cap:'#4d2b6b',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
  {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes & survive the mire.',w:'Shards',k:3,e:5,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#3d282b',cap:'#73222d',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
  {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & beat Sand Golem.',w:'Shards',k:3,e:5,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#6e471e',cap:'#b57a36',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
@@ -771,7 +771,6 @@ function sampleSmoothCurve(controlPts,stepX){
  return curve;
 }
 function buildUndulatingMountainLand(){
- // Natural, smooth rolling mountain ridges & valleys (no sharp triangle peaks)
  const segs=[];
  const baseCtrl=[
   [-4.6, 0.25],
@@ -785,7 +784,6 @@ function buildUndulatingMountainLand(){
  const c1=sampleSmoothCurve(baseCtrl,0.75);
  segs.push({a:c1[0][0],b:c1[c1.length-1][0],y:c1[0][1],y1:c1[c1.length-1][1],curve:c1,solid:1});
 
- // Wooden bridge over waterfall valley
  segs.push({a:12.5,b:15.5,y:0.22,y1:0.22,bridge:1});
 
  const midCtrl=[
@@ -815,7 +813,6 @@ function buildUndulatingMountainLand(){
  const c2=sampleSmoothCurve(midCtrl,0.8);
  segs.push({a:c2[0][0],b:c2[c2.length-1][0],y:c2[0][1],y1:c2[c2.length-1][1],curve:c2,solid:1});
 
- // Mountain staircase ascending to Summit Keep arena
  segs.push({a:97.0,b:104.5,y:0.35,y1:3.6,stairs:1});
 
  const summitCtrl=[
@@ -828,7 +825,6 @@ function buildUndulatingMountainLand(){
  const c3=sampleSmoothCurve(summitCtrl,0.8);
  segs.push({a:c3[0][0],b:c3[c3.length-1][0],y:c3[0][1],y1:c3[c3.length-1][1],curve:c3,solid:1});
 
- // Smooth natural mountain ledges & lower hidden cavern
  const l1=sampleSmoothCurve([[6.0,3.25],[8.2,3.55],[10.5,3.45]],0.6);
  segs.push({a:6.0,b:10.5,y:l1[0][1],y1:l1[l1.length-1][1],curve:l1});
 
@@ -907,8 +903,12 @@ function load(z){
    {x:67.0,ox:67.0,y:getFloorYAt(67.0)+.55,by:getFloorYAt(67.0)+.55,t:0,hp:2,x0:63.5,x1:73.5,d:-1,r:.55,h:.55,a:0.9,fl:0},
    {x:85.0,ox:85.0,y:getFloorYAt(85.0)+.55,by:getFloorYAt(85.0)+.55,t:0,hp:2,x0:82.5,x1:87.5,d:1,r:.55,h:.55,a:1.7,fl:0}
   ];
+  // Back trees (layer 0), mid trees (layer 1), and foreground trees (layer 2)
   [6.8,17.8,31.8,38.5,43.0,59.5,73.2,81.5,94.8,106.5].forEach((tx,idx)=>{
    props.push({x:tx,y:getFloorYAt(tx),s:0.86+(idx%3)*0.16,k:0,layer:idx%2});
+  });
+  [8.4,24.2,52.6,76.0,102.2].forEach((tx,idx)=>{
+   props.push({x:tx,y:getFloorYAt(tx),s:0.78+(idx%2)*0.18,k:0,layer:2});
   });
   const bossBaseY=getFloorYAt(108.5);
   boss={x:108.5,y:bossBaseY+1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2.1,t:'b',a:0,on:0,fl:0};
@@ -937,12 +937,13 @@ function load(z){
    const ropeY=1.25+(i%2)*0.45;
    ropeTraps.push({x:gapMid,y:ropeY,w:1.5,bounce:0,swingPhase:i*1.3});
   }
-  gs.concat([AR]).forEach(g=>{
+  gs.concat([AR]).forEach((g,gIdx)=>{
    for(let i=0,c=3+Math.floor(rn()*2);i<c;i++){
     const px=g.a+1.4+rn()*(g.b-g.a-2.8);
     if(SANCTUARY_REALMS.has(z)&&(Math.abs(px-2.2)<3.8||Math.abs(px-10.4)<3.8))continue;
     const scaleBand=0.72+rn()*0.68;
-    props.push({x:px,y:0,s:scaleBand,k:Math.floor(rn()*4),layer:i%2});
+    const lyr=(gIdx%2===1 && i===c-1)?2:(i%2);
+    props.push({x:px,y:0,s:scaleBand,k:Math.floor(rn()*4),layer:lyr});
    }
   });
   for(let i=0;i<q.k;i++){
@@ -1426,7 +1427,6 @@ function upd(dt){
  }
 }
 
-// LOCKED theme & 2.5D House / Tree quality modules
 function getSimpleWoodTheme(){
  return {
   woodDark:'#2b1407',
@@ -1454,7 +1454,7 @@ function getTerrainTopPts(f,x0,x1,y0,y1,toSY){
    const wx=f.curve[i][0],wy=f.curve[i][1];
    const sx=W*0.5+(wx-cx)*getPpm();
    const sy=toSY(wy);
-   if(sx>=-120&&sx<=W+120)pts.push([sx,sy]);
+   if(sx>=-140&&sx<=W+140)pts.push([sx,sy]);
   }
   if(pts.length>=2)return pts;
  }
@@ -1470,52 +1470,50 @@ function getTerrainTopPts(f,x0,x1,y0,y1,toSY){
  return pts;
 }
 
+// 4. Olive / Dark Green Grass Turf along top edge + Soil transition
 function drawGrassTurfBand(pts,topCapCol){
  if(!pts||pts.length<2)return;
  ctx.save();
  const minY=Math.min(...pts.map(p=>p[1]));
  const maxY=Math.max(...pts.map(p=>p[1]));
- const capG=ctx.createLinearGradient(0,minY-7,0,maxY+15);
- capG.addColorStop(0,'#6ef056');
- capG.addColorStop(0.5,topCapCol||'#2e9e2b');
- capG.addColorStop(1,'#144a16');
+ const capG=ctx.createLinearGradient(0,minY-6,0,maxY+18);
+ capG.addColorStop(0,'#5d7d28');
+ capG.addColorStop(0.45,topCapCol||'#3d5c1c');
+ capG.addColorStop(1,'#243b10');
 
  ctx.beginPath();
- ctx.moveTo(pts[0][0]-2,pts[0][1]-5);
- for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]-5);
- for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]+12);
+ ctx.moveTo(pts[0][0],pts[0][1]-4);
+ for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]-4);
+ for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]+15);
  ctx.closePath();
  ctx.fillStyle=capG;
  ctx.fill();
 
- ctx.strokeStyle='#0d290f';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.strokeStyle='#152408';ctx.lineWidth=2.0;ctx.lineJoin='round';ctx.lineCap='round';
  ctx.beginPath();
- ctx.moveTo(pts[0][0]-1,pts[0][1]-5);
- for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]-5);
+ ctx.moveTo(pts[0][0],pts[0][1]-4);
+ for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]-4);
  ctx.stroke();
 
  for(let i=0;i<pts.length-1;i++){
-  const ax=pts[i][0],ay=pts[i][1]-4,bx=pts[i+1][0],by=pts[i+1][1]-4;
+  const ax=pts[i][0],ay=pts[i][1]-3,bx=pts[i+1][0],by=pts[i+1][1]-3;
   const segLen=Math.hypot(bx-ax,by-ay);
-  const blades=Math.max(1,Math.floor(segLen/16));
+  const blades=Math.max(1,Math.floor(segLen/15));
   for(let b=0;b<blades;b++){
    const t=b/blades;
    const gx=ax+(bx-ax)*t;
    const gy=ay+(by-ay)*t;
-   ctx.fillStyle='#5ee649';
+   ctx.fillStyle=(i+b)%2===0?'#4b6b23':'#2f4a14';
    ctx.beginPath();
-   ctx.moveTo(gx-3.5,gy+1);ctx.lineTo(gx-1,gy-7-((i+b)%3)*2);ctx.lineTo(gx+1,gy+1);
-   ctx.moveTo(gx,gy+1);ctx.lineTo(gx+3,gy-6-((i+b)%2)*2.5);ctx.lineTo(gx+4.5,gy+1);
+   ctx.moveTo(gx-3.2,gy+1);ctx.lineTo(gx-0.8,gy-6.5-((i+b)%3)*1.8);ctx.lineTo(gx+1.2,gy+1);
+   ctx.moveTo(gx+0.2,gy+1);ctx.lineTo(gx+2.8,gy-5.5-((i+b)%2)*2.0);ctx.lineTo(gx+4.2,gy+1);
    ctx.fill();
-   if((i+b)%7===2){
-    ctx.fillStyle=(i+b)%14===2?'#ffe46b':'#ff758f';
-    ctx.beginPath();ctx.arc(gx+1,gy-5.5,2.0,0,Math.PI*2);ctx.fill();
-   }
   }
  }
  ctx.restore();
 }
 
+// 1 & 2. World-anchored (no sliding illusion) Soil body + Natural Rock strata underneath
 function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme,y1,f,toSY){
  if(w<=0||h<=0)return;
  const endY=(y1!==undefined)?y1:y0;
@@ -1523,7 +1521,7 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme,y1,f,toSY){
  const minTopY=Math.min(...pts.map(p=>p[1]));
  const maxBotY=Math.max(...pts.map(p=>p[1]))+h;
  const leftX=pts[0][0],rightX=pts[pts.length-1][0];
- const t=theme||getSimpleWoodTheme();
+ const ppm=getPpm();
 
  ctx.save();
  ctx.beginPath();
@@ -1534,28 +1532,86 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme,y1,f,toSY){
  ctx.closePath();
  ctx.clip();
 
- const earthG=ctx.createLinearGradient(0,minTopY,0,maxBotY);
- earthG.addColorStop(0,baseCol||t.woodMid);
- earthG.addColorStop(0.55,t.woodDark);
- earthG.addColorStop(1,'#170b04');
- ctx.fillStyle=earthG;
- ctx.fillRect(leftX-4,minTopY-8,rightX-leftX+8,maxBotY-minTopY+12);
+ // Upper soil layer + deeper rock layer
+ const soilDepth=Math.min(54,ppm*0.95);
+ const bodyG=ctx.createLinearGradient(0,minTopY,0,maxBotY);
+ bodyG.addColorStop(0,'#63391b');
+ bodyG.addColorStop(0.18,'#472711');
+ bodyG.addColorStop(0.32,'#363338');
+ bodyG.addColorStop(0.75,'#232126');
+ bodyG.addColorStop(1,'#141317');
+ ctx.fillStyle=bodyG;
+ ctx.fillRect(leftX-4,minTopY-6,rightX-leftX+8,maxBotY-minTopY+12);
 
- const rowH=24,colW=36;
- const startCol=Math.floor(leftX/colW)*colW;
- for(let ry=minTopY+(topCapCol?8:0),rIdx=0;ry<maxBotY;ry+=rowH,rIdx++){
-  const shift=(rIdx%2)*(colW*0.5);
-  for(let bx=startCol-colW+shift;bx<rightX+colW;bx+=colW){
-   ctx.fillStyle=(rIdx+Math.floor(bx/colW))%2===0?(baseCol||t.woodMid):t.woodDark;
-   ctx.beginPath();
-   ctx.roundRect(bx+1.5,ry+1.5,colW-3,rowH-3,6);
-   ctx.fill();
-   ctx.fillStyle='rgba(255,225,180,0.12)';
-   ctx.beginPath();ctx.roundRect(bx+3,ry+2.5,colW-6,4.5,3);ctx.fill();
-   ctx.fillStyle='rgba(0,0,0,0.34)';
-   ctx.beginPath();ctx.roundRect(bx+3,ry+rowH-6.5,colW-6,4,3);ctx.fill();
+ // World-anchored organic soil pebbles & rock crags (locked to world X/Y so land never appears to slide)
+ const hash2=(ix,iy)=>{
+  const s=Math.sin(ix*127.1+iy*311.7)*43758.5453123;
+  return s-Math.floor(s);
+ };
+ const cellW=Math.max(18,ppm*0.42);
+ const cellH=Math.max(16,ppm*0.36);
+ const wxStart=Math.floor((leftX-W*0.5)/ppm/0.42)-1;
+ const wxEnd=Math.ceil((rightX-W*0.5)/ppm/0.42)+1;
+ const wyStart=Math.floor((minTopY-H*0.78)/ppm/0.36)-1;
+ const wyEnd=Math.ceil((maxBotY-H*0.78)/ppm/0.36)+1;
+
+ for(let iy=wyStart;iy<=wyEnd;iy++){
+  for(let ix=wxStart;ix<=wxEnd;ix++){
+   const h1=hash2(ix,iy);
+   if(h1<0.32)continue;
+   const h2=hash2(ix+19,iy+37);
+   const h3=hash2(ix+73,iy+11);
+   const worldX=(ix+0.2+h2*0.6)*0.42;
+   const worldY=(iy+0.2+h3*0.6)*0.36;
+   const sx=W*0.5+(worldX-cx)*ppm;
+   const sy=H*0.78-(worldY-cy+1.6)*ppm;
+   if(sx<-30||sx>W+30||sy<-30||sy>H+30)continue;
+
+   const isSoilZone=(sy < minTopY + soilDepth);
+   const rx=Math.max(4,cellW*(0.16+h1*0.24));
+   const ry=Math.max(3,cellH*(0.13+h2*0.18));
+
+   if(isSoilZone){
+    ctx.fillStyle=h3>0.5?'#734422':'#361c0b';
+    ctx.beginPath();
+    ctx.ellipse(sx,sy,rx*0.85,ry*0.75,(h1-0.5)*0.5,0,Math.PI*2);
+    ctx.fill();
+   }else{
+    ctx.fillStyle=h3>0.62?'#4a464e':(h3>0.3?'#2d2a30':'#1b191e');
+    ctx.strokeStyle='#110f14';
+    ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(sx-rx,sy+ry*0.2);
+    ctx.lineTo(sx-rx*0.55,sy-ry);
+    ctx.lineTo(sx+rx*0.45,sy-ry*0.85);
+    ctx.lineTo(sx+rx,sy+ry*0.1);
+    ctx.lineTo(sx+rx*0.5,sy+ry*0.9);
+    ctx.lineTo(sx-rx*0.65,sy+ry*0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath();
+    ctx.moveTo(sx-rx*0.5,sy-ry*0.8);
+    ctx.lineTo(sx+rx*0.4,sy-ry*0.7);
+    ctx.lineTo(sx,sy-ry*0.1);
+    ctx.closePath();
+    ctx.fill();
+   }
   }
  }
+
+ // Subtle horizontal rock stratum seams
+ ctx.strokeStyle='rgba(12,10,15,0.45)';
+ ctx.lineWidth=1.5;
+ for(let sy=minTopY+soilDepth;sy<maxBotY;sy+=28){
+  ctx.beginPath();
+  ctx.moveTo(leftX,sy);
+  ctx.lineTo(rightX,sy);
+  ctx.stroke();
+ }
+
  ctx.restore();
 
  if(topCapCol){
@@ -1695,13 +1751,13 @@ function draw25DHouse(dx,dy,type){
  ctx.restore();
 }
 
-// LOCKED: 2.5D Tree design
-function draw25DTree(sx,sy,scale){
+function draw25DTree(sx,sy,scale,isFront){
  ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
+ if(isFront)ctx.globalAlpha=0.88;
  ctx.fillStyle='rgba(0,0,0,0.35)';
  ctx.beginPath();ctx.ellipse(0,2,36,8,0,0,Math.PI*2);ctx.fill();
  const trG=ctx.createLinearGradient(-12,0,12,0);
- trG.addColorStop(0,'#2e190b');trG.addColorStop(0.45,'#5c3519');trG.addColorStop(1,'#241207');
+ trG.addColorStop(0,'#2b1609');trG.addColorStop(0.45,'#542f15');trG.addColorStop(1,'#211006');
  ctx.fillStyle=trG;ctx.strokeStyle='#120903';ctx.lineWidth=2.2;
  ctx.beginPath();
  ctx.moveTo(-13,0);ctx.quadraticCurveTo(-8,-42,-7,-82);
@@ -1710,9 +1766,9 @@ function draw25DTree(sx,sy,scale){
  const puffs=[[-22,-78,24],[22,-80,23],[0,-96,34],[-10,-106,24],[14,-104,22]];
  puffs.forEach(([px,py,pr])=>{
   const fg=ctx.createRadialGradient(px-pr*0.3,py-pr*0.35,4,px,py,pr);
-  fg.addColorStop(0,'#63e655');
-  fg.addColorStop(0.55,'#2a8f33');
-  fg.addColorStop(1,'#144d1a');
+  fg.addColorStop(0,'#547826');
+  fg.addColorStop(0.55,'#31521a');
+  fg.addColorStop(1,'#182e0b');
   ctx.fillStyle=fg;
   ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fill();
  });
@@ -2219,7 +2275,7 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
   }
  });
 
- ctx.fillStyle=Z0===0?'#227a24':q.mt[0];
+ ctx.fillStyle=Z0===0?'#2e4d1b':q.mt[0];
  ctx.beginPath();ctx.moveTo(0,H);
  for(let sx=-80;sx<=W+180;sx+=110){
   const wx=(sx+cx*ppm*0.36);
@@ -2271,7 +2327,7 @@ function drawRealmBackdrop(q,ppm,toSX,toSY){
    ctx.lineTo(basePeakX-200,H*0.29);
    ctx.closePath();ctx.fill();
 
-   ctx.strokeStyle='#39b832';ctx.lineWidth=7;
+   ctx.strokeStyle='#426322';ctx.lineWidth=7;
    ctx.beginPath();
    ctx.moveTo(basePeakX-115,H*0.24);
    ctx.lineTo(basePeakX+35,baseGroundY);
@@ -2621,7 +2677,7 @@ function draw(){
    if(pr.layer!==0)continue;
    const sx=toSX(pr.x),sy=toSY(pr.y||0);
    if(sx<-140||sx>W+140)continue;
-   draw25DTree(sx,sy,pr.s*0.82);
+   draw25DTree(sx,sy,pr.s*0.82,false);
   }
   doors.forEach(d=>{
    const dx=toSX(d.x),dy=toSY(d.y||0);
@@ -2632,10 +2688,10 @@ function draw(){
   });
   drawWoodSignAndStatues(toSX,toSY);
   for(const pr of props){
-   if(pr.layer===0)continue;
+   if(pr.layer!==1)continue;
    const sx=toSX(pr.x),sy=toSY(pr.y||0);
    if(sx<-140||sx>W+140)continue;
-   draw25DTree(sx,sy,pr.s);
+   draw25DTree(sx,sy,pr.s,false);
   }
   for(const rt of ropeTraps){
    const rx=toSX(rt.x),ry=toSY(rt.y+Math.sin(rt.swingPhase)*0.16);
@@ -2751,6 +2807,14 @@ function draw(){
    drawY=Math.max(padTop,Math.min(H-padBot,drawY));
   }
   drawAnimeHero(drawX,drawY,heroScale,p.f,pose,ph,atkProg,p.upSlash,p.cs,flipProg,p.vy);
+ }
+ if(!insideType){
+  for(const pr of props){
+   if(pr.layer!==2)continue;
+   const sx=toSX(pr.x),sy=toSY(pr.y||0);
+   if(sx<-140||sx>W+140)continue;
+   draw25DTree(sx,sy,pr.s*0.96,true);
+  }
  }
  const boxFound=ch.filter(b=>b.open).length;
  const starHud='★'.repeat(boxFound)+'☆'.repeat(Math.max(0,3-boxFound));
