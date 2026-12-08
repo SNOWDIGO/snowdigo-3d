@@ -211,7 +211,7 @@ body.editing-controls .b:active{transform:scale(1.06);cursor:grabbing}
  </div>
 </div>
 <div id="ov">
- <h1 id="h">Snowdigo 2D</h1>
+ <h1 id="h">Snowdingo 2D</h1>
  <div id="tx"></div>
  <button id="b1"></button>
  <button id="b2"></button>
@@ -428,7 +428,7 @@ const Z=[
  {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
 const SANCTUARY_REALMS=new Set([0,4,9,15]);
-let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambient;
+let pl,en,sh,pj,fx,hz,hr,ch,AR,boss,portal,nextArrow,doors,ropeTraps,props,ambient,mbx=[];
 let insideType=null,roomPlatforms=[],storeItems=[],healerSpeech='',healerSpeechTimer=0,keeperSpeech='',keeperSpeechTimer=0;
 let Z0=0,col=0,coins=150,potions=1,xp=0,lvl=1,trinket='None',open=0,bd=0,st='menu',inv=0,cx=0,cy=0,tt=0,mx=0,shk=0,mn=0;
 let camZoomMul=1.2,flipTimer=0,walkCycle=0,slashDir=1,nearMode=false;
@@ -707,7 +707,7 @@ function load(z){
  Z0=z;const q=Z[z];sd=z*77+5;
  camZoomMul=ZOOM_FAR;nearMode=false;
  insideType=null;roomPlatforms=[];storeItems=[];
- pl=[];en=[];sh=[];pj=[];fx=[];hz=[];hr=[];ch=[];doors=[];ropeTraps=[];props=[];ambient=[];
+ pl=[];mbx=[];en=[];sh=[];pj=[];fx=[];hz=[];hr=[];ch=[];doors=[];ropeTraps=[];props=[];ambient=[];
  col=0;open=0;bd=0;boss=null;inv=0;flipTimer=0;walkCycle=0;slashDir=1;
  Object.assign(p,{x:0,y:0,vx:0,vy:0,hp:p.mhp,f:1,g:0,j:0,atk:0,upSlash:0,cs:0,cc:0,mc:0,sx:0,coy:0,jb:0,sq:0,gy:0,turnLag:0});
  cx=0;cy=1.6;
@@ -755,6 +755,30 @@ function load(z){
   const g=gs[1+(i%(n-1))],t=z==0?0:[1,0,2][i%3];
   const ex=g.a+1.5+rn()*(g.b-g.a-3),by=t==1?2.5+rn()*1.1:.55;
   en.push({x:ex,ox:ex,y:by,by,t,hp:(t==2?2:1+(Z0>2?1:0))+Math.floor((lvl-1)*.5),x0:g.a+.6,x1:g.b-.6,d:1,r:.55,h:.55,a:rn()*6,fl:0});
+ }
+ // ===== VERTICAL LEVEL: caves below, ledges above, magic boxes, new enemies =====
+ const spawnAdv=(x,y,t,x0,x1)=>en.push({x,ox:x,y,by:y,t,
+  hp:(t==3?2:3)+Math.floor(Z0*.15)+Math.floor((lvl-1)*.5),
+  x0,x1,d:1,r:.6,h:.6,a:rn()*6,fl:0,cd:1+rn()*1.5,dash:0});
+ const addBox=(x,y)=>mbx.push({x,y,open:0});
+ for(let i=0;i<gs.length-1;i++){
+  const ga=gs[i].b,gb=gs[i+1].a,mid=(ga+gb)/2;
+  pl.push({a:ga-3.5,b:gb+3.5,y:-4});
+  pl.push({a:mid-0.8,b:mid+0.8,y:-2});
+  if(rn()<.7)addBox(ga-1.5,-4);
+  if(Z0>=1&&i>=1&&i%2==1)spawnAdv(gb+1.5,.55,4,ga-2.5,gb+2.8);
+ }
+ for(let i=1;i<gs.length;i++){
+  const g=gs[i];
+  if(g.fx!==undefined&&g.b-g.a>7.5){
+   if(SANCTUARY_REALMS.has(Z0)&&g.a<16)continue;
+   const lx=g.fx+2.6;
+   pl.push({a:lx-1.7,b:lx+1.7,y:5.9});
+   addBox(lx+0.6,5.9);
+   if(Z0>=1)spawnAdv(lx-.4,5.9+.55,3,lx-1.4,lx+1.4);
+  }
+  if(i>=2&&i%2==0)addBox(g.a+1.8,0);
+  if(Z0>=1&&i>=2&&i%2==1)spawnAdv(g.a+3,.55,4,g.a+.6,g.b-.6);
  }
  if(q.sp||q.maw||q.lava)for(let i=2;i<n;i++)if(rn()<.75){
   const g=gs[i];hz.push({x:g.a+1.5+rn()*(g.b-g.a-3)});
@@ -1167,6 +1191,20 @@ function upd(dt){
     }
    }else{
     if(e.t==1){e.x=e.ox+Math.sin(e.a*1.2)*3;e.y=e.by+Math.sin(e.a*2)*.5}
+    else if(e.t==3){
+     e.cd-=dt;const dxp=p.x-e.x,sg=Math.sign(dxp)||1;e.d=sg;
+     if(Math.abs(dxp)<11&&Math.abs(p.y-e.y)<7&&e.cd<=0){
+      e.cd=2.2;ball(e.x+sg*.8,e.y+.5,sg*9.5,0,0,'#ffcf5a');sfx(300,.12,'triangle',.04,200);
+     }
+    }
+    else if(e.t==4){
+     e.cd-=dt;const dxp=p.x-e.x;
+     if(e.dash>0){e.dash-=dt;e.x+=e.d*9*dt}
+     else if(Math.abs(dxp)<7&&Math.abs(p.y-e.y)<2.2&&e.cd<=0){e.d=Math.sign(dxp)||1;e.dash=.7;e.cd=2}
+     else e.x+=e.d*1.4*dt;
+     if(e.x>e.x1){e.x=e.x1;e.d=-1}
+     if(e.x<e.x0){e.x=e.x0;e.d=1}
+    }
     else{e.x+=e.d*(e.t==2?3.4:1.7)*dt;if(e.x>e.x1)e.d=-1;if(e.x<e.x0)e.d=1}
    }
    const dy=e.y-(p.y+.95);
@@ -1179,6 +1217,20 @@ function upd(dt){
   for(const c of ch)if(!c.open&&Math.hypot(c.x-p.x,c.y-p.y)<1.4){
    c.open=1;coins+=35;gainXp(15);burst(c.x,c.y+.7,'#ffd23a',10);sfx(880,.22,'triangle',.06,1320);
    banner('Treasure Chest! +35 Soul Shards & +15 XP');
+  }
+  for(const m of mbx)if(!m.open){
+   let hitIt=0;const pr=1-p.atk/.30;
+   if(p.atk>0&&pr>.22&&pr<.8&&inSwing(m.x,m.y+.5,.5,.5))hitIt=1;
+   for(const b of pj)if(b.own&&Math.abs(b.x-m.x)<.8&&Math.abs(b.y-(m.y+.5))<.8){hitIt=1;b.life=0}
+   if(hitIt){
+    m.open=1;const r=Math.random();
+    burst(m.x,m.y+.5,'#c48cff',12);sfx(880,.2,'triangle',.06,1320);
+    if(r<.45){const c=10+Math.floor(Math.random()*16);coins+=c;banner('Magic Box: +'+c+' Soul Shards');}
+    else if(r<.7){p.hp=Math.min(p.mhp,p.hp+2);banner('Magic Box: +2 HP');}
+    else if(r<.85){potions++;banner('Magic Box: +1 Potion');}
+    else{gainXp(20);banner('Magic Box: +20 XP');}
+    saveProg();
+   }
   }
   for(const s of sh.slice())if(Math.hypot(s.x-p.x,s.y-(p.y+.95))<1.25){
    sh.splice(sh.indexOf(s),1);col++;gainXp(12);burst(s.x,s.y,q.sc,10);sfx(900,.2,'sine',.06,1400);chk();
@@ -2068,7 +2120,7 @@ function draw(){
   cy=1.35;
  }else{
   const rawTargetX=p.x+p.f*2.6;
-  const rawTargetY=Math.max(p.y,0)*.45+2.0;
+  const rawTargetY=(p.y<0?p.y*.55:p.y*.45)+2.0;
   cx+=(rawTargetX-cx)*.16;
   cy+=(rawTargetY-cy)*.14;
  }
@@ -2140,6 +2192,20 @@ function draw(){
    ctx.fillRect(sx-16,sy-22,32,22);ctx.strokeRect(sx-16,sy-22,32,22);
    ctx.fillStyle='#ffd23a';ctx.fillRect(sx-3,sy-14,6,6);
   }
+  for(const m of mbx){
+   const sx=toSX(m.x),sy=toSY(m.y);
+   ctx.save();ctx.translate(sx,sy);
+   if(!m.open){
+    const glow=ctx.createRadialGradient(0,-16,2,0,-16,34);
+    glow.addColorStop(0,'rgba(196,140,255,0.55)');glow.addColorStop(1,'rgba(196,140,255,0)');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-16,34,0,Math.PI*2);ctx.fill();
+   }
+   ctx.fillStyle=m.open?'#3a2a4d':'#7a4fb5';ctx.strokeStyle='#0d0716';ctx.lineWidth=2.2;
+   ctx.fillRect(-15,-30,30,30);ctx.strokeRect(-15,-30,30,30);
+   ctx.fillStyle=m.open?'#2a1d3a':'#a77be0';ctx.fillRect(-15,-30,30,7);
+   if(!m.open){ctx.fillStyle='#ffe885';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,-13)}
+   ctx.restore();
+  }
   for(const s of sh){
    const sx=toSX(s.x),sy=toSY(s.y+Math.sin(tt*3+s.x)*.14);
    ctx.save();ctx.translate(sx,sy);
@@ -2170,9 +2236,20 @@ function draw(){
     ctx.beginPath();ctx.roundRect(-34,-38,68,74,14);ctx.fill();ctx.stroke();
     ctx.fillStyle='#ff3322';ctx.fillRect(-18,-18,11,8);ctx.fillRect(7,-18,11,8);
    }else{
-    ctx.fillStyle=e.fl>0?'#ffffff':q.ec;ctx.strokeStyle='#090b10';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#ffd23a';ctx.fillRect(-7,-5,4,4);ctx.fillRect(3,-5,4,4);
+    const R=e.t==4?24:18;
+    ctx.fillStyle=e.fl>0?'#ffffff':(e.t==3?'#6b3fa8':e.t==4?'#b5471f':q.ec);
+    ctx.strokeStyle='#090b10';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();ctx.stroke();
+    if(e.t==4){
+     ctx.fillStyle='#f0e6d0';
+     ctx.beginPath();ctx.moveTo(-14,-16);ctx.lineTo(-20,-34);ctx.lineTo(-6,-20);ctx.closePath();ctx.fill();ctx.stroke();
+     ctx.beginPath();ctx.moveTo(14,-16);ctx.lineTo(20,-34);ctx.lineTo(6,-20);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+    if(e.t==3){
+     ctx.strokeStyle='#e6b355';ctx.lineWidth=3;
+     ctx.beginPath();ctx.arc((e.d||1)*16,0,15,-Math.PI/2.2,Math.PI/2.2,(e.d||1)<0);ctx.stroke();
+    }
+    ctx.fillStyle=e.dash>0?'#ff3322':'#ffd23a';ctx.fillRect(-7,-5,4,4);ctx.fillRect(3,-5,4,4);
    }
    ctx.restore();
   }
