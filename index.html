@@ -1195,7 +1195,7 @@ function upd(dt){
  }
 }
 
-// Rich dark wood theme with crisp wood highlights and small red accents
+// LOCKED theme & 2.5D House / Tree quality modules
 function getSimpleWoodTheme(){
  return {
   woodDark:'#2b1407',
@@ -1253,7 +1253,7 @@ function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme){
  ctx.strokeRect(x0,y0,w,h);
 }
 
-// Dark wood 2.5D Front House with wood highlights & small red accents
+// LOCKED: 2.5D Front House with wood highlights & small red accents
 function draw25DHouse(dx,dy,type){
  const t=getSimpleWoodTheme();
  ctx.save();ctx.translate(dx,dy);
@@ -1332,6 +1332,7 @@ function draw25DHouse(dx,dy,type){
  ctx.restore();
 }
 
+// LOCKED: 2.5D Tree design
 function draw25DTree(sx,sy,scale){
  ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
  ctx.fillStyle='rgba(0,0,0,0.35)';
@@ -1379,7 +1380,6 @@ function drawSpeechBubble(sx,sy,text){
  ctx.restore();
 }
 
-// Professional dark wood bed with wood highlight & small red pillow
 function drawRoomBed(sx,sy,t){
  ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='rgba(0,0,0,0.4)';
@@ -1398,7 +1398,6 @@ function drawRoomBed(sx,sy,t){
  ctx.restore();
 }
 
-// Professional dark wood table & chair with highlights
 function drawRoomChairAndTable(sx,sy,t){
  ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='rgba(0,0,0,0.38)';
@@ -1418,7 +1417,6 @@ function drawRoomChairAndTable(sx,sy,t){
  ctx.restore();
 }
 
-// Professional stone & dark wood fireplace with highlight trim
 function drawRoomFireplace(sx,sy,t){
  ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='rgba(0,0,0,0.4)';
@@ -1463,7 +1461,6 @@ function drawRoomJar(sx,sy,isRed,t){
  ctx.restore();
 }
 
-// Professional dark wood bookshelf with highlights & red book accent
 function drawRoomBookshelf(sx,sy,t){
  ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='rgba(0,0,0,0.4)';
@@ -1613,7 +1610,6 @@ function drawWoodenPedestal(sx,sy,item){
  ctx.restore();
 }
 
-// Professional dark wood ceiling with beams & highlights
 function drawDesignedCeiling(leftWallX,rightWallX,ceilY,isHealer,t){
  const roomW=Math.max(120,rightWallX-leftWallX);
  ctx.save();
@@ -1648,7 +1644,65 @@ function drawDesignedCeiling(leftWallX,rightWallX,ceilY,isHealer,t){
  ctx.restore();
 }
 
-// Professional dark wood interior with highlights, clean trim & small red accents
+// Fill left & right side blank areas with structured stone & wood side walls + torches
+function drawSideWingWalls(leftWallX,rightWallX,ceilY,floor0,t){
+ ctx.save();
+ const drawWing=(wx0,ww,isLeft)=>{
+  if(ww<=2)return;
+  ctx.save();
+  ctx.beginPath();ctx.rect(wx0,0,ww,H);ctx.clip();
+  const wg=ctx.createLinearGradient(wx0,0,wx0+ww,0);
+  wg.addColorStop(0,isLeft?'#161b26':'#2b221e');
+  wg.addColorStop(0.5,'#252936');
+  wg.addColorStop(1,isLeft?'#2b221e':'#161b26');
+  ctx.fillStyle=wg;
+  ctx.fillRect(wx0,0,ww,H);
+
+  // Masonry stone blocks on side walls
+  const bw=42,bh=24;
+  for(let by=0,row=0;by<H;by+=bh,row++){
+   const off=(row%2)*(bw*0.5);
+   for(let bx=wx0-bw+off;bx<wx0+ww+bw;bx+=bw){
+    ctx.fillStyle=(row+Math.floor(bx/bw))%2===0?'#2e3342':'#222633';
+    ctx.beginPath();ctx.roundRect(bx+1.5,by+1.5,bw-3,bh-3,4);ctx.fill();
+    ctx.strokeStyle='#11141c';ctx.lineWidth=1.4;
+    ctx.strokeRect(bx+1.5,by+1.5,bw-3,bh-3);
+    ctx.fillStyle='rgba(255,235,200,0.07)';
+    ctx.fillRect(bx+3,by+2.5,bw-6,3);
+   }
+  }
+
+  // Timber trim band & wall torch in side wing
+  const torchX=isLeft?(wx0+ww*0.5):(wx0+ww*0.5);
+  const torchY=Math.max(96,ceilY+95);
+  ctx.fillStyle=t.woodDark;ctx.strokeStyle='#120803';ctx.lineWidth=2;
+  ctx.fillRect(torchX-4,torchY,8,20);ctx.strokeRect(torchX-4,torchY,8,20);
+  const flk=Math.sin(tt*14)*2;
+  const glow=ctx.createRadialGradient(torchX,torchY-6+flk,2,torchX,torchY-6+flk,44);
+  glow.addColorStop(0,'rgba(255,190,85,0.45)');
+  glow.addColorStop(1,'rgba(255,140,26,0)');
+  ctx.fillStyle=glow;
+  ctx.beginPath();ctx.arc(torchX,torchY-6+flk,44,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ff9d2e';
+  ctx.beginPath();ctx.arc(torchX,torchY-5+flk,6.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff3b0';
+  ctx.beginPath();ctx.arc(torchX,torchY-4+flk,3.2,0,Math.PI*2);ctx.fill();
+
+  // Lower stone foundation band
+  if(floor0<H){
+   ctx.fillStyle='#191c26';
+   ctx.fillRect(wx0,floor0,ww,H-floor0);
+   ctx.strokeStyle='#0c0e14';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(wx0,floor0);ctx.lineTo(wx0+ww,floor0);ctx.stroke();
+  }
+  ctx.restore();
+ };
+
+ if(leftWallX>0)drawWing(0,leftWallX,true);
+ if(rightWallX<W)drawWing(rightWallX,W-rightWallX,false);
+ ctx.restore();
+}
+
 function drawInteriorScene(ppm,toSX,toSY){
  const t=getSimpleWoodTheme();
  const isHealer=insideType==='healer';
@@ -1662,6 +1716,9 @@ function drawInteriorScene(ppm,toSX,toSY){
  ctx.fillStyle='#090b10';
  ctx.fillRect(0,0,W,H);
 
+ // Side walls filling outer blank spaces
+ drawSideWingWalls(leftWallX,rightWallX,ceilY,floor0,t);
+
  ctx.fillStyle=t.woodMid;
  ctx.fillRect(leftWallX,ceilY,roomW,Math.max(40,floor0-ceilY));
  for(let wy=ceilY+14;wy<floor0;wy+=18){
@@ -1673,13 +1730,11 @@ function drawInteriorScene(ppm,toSX,toSY){
   ctx.beginPath();ctx.moveTo(leftWallX+2,wy+15);ctx.lineTo(rightWallX-2,wy+15);ctx.stroke();
  }
 
- // Wainscoting trim rail along lower wall
  const dadoY=floor0-Math.min(72,ppm*1.35);
  ctx.fillStyle=t.woodDark;ctx.strokeStyle='#120803';ctx.lineWidth=1.8;
  ctx.fillRect(leftWallX+2,dadoY,roomW-4,6);ctx.strokeRect(leftWallX+2,dadoY,roomW-4,6);
  ctx.fillStyle=t.woodHighlight;ctx.fillRect(leftWallX+2,dadoY,roomW-4,1.4);
 
- // Framed wooden wall panels
  const panelCount=isHealer?3:4;
  const panelSpan=(roomW-120)/panelCount;
  for(let pIdx=0;pIdx<panelCount;pIdx++){
@@ -1714,7 +1769,7 @@ function drawInteriorScene(ppm,toSX,toSY){
 
  const warmG=ctx.createRadialGradient(W*0.5,(ceilY+floor0)*0.45,10,W*0.5,(ceilY+floor0)*0.45,Math.max(W,H)*0.6);
  warmG.addColorStop(0,t.lampGlow);
- warmG.addColorStop(1,'rgba(0,0,0,0.38)');
+ warmG.addColorStop(1,'rgba(0,0,0,0.34)');
  ctx.fillStyle=warmG;
  ctx.fillRect(leftWallX,ceilY,roomW,floor0-ceilY);
 
