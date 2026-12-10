@@ -410,22 +410,22 @@ let mapNodes=[];
 const Z=[
  {id:'forest',n:"1. World's End Keep",m:'Climb & descend the rolling mountain hills, find 3 Loot Boxes for 3★ & reach the Stone Portal.',w:'Shards',k:3,e:5,sky:['#0b359c','#185ec9','#3e8ef0'],mt:['#173c73','#0d2447'],c:'#5b361a',cap:'#4d6e24',ec:'#2b6138',sc:'#38e8ff',f0:196,g:34,village:1,boss:{n:'Corruptor',hp:8,c:'#264d21',c2:'#ffbe2e'}},
  {id:'darkroad',n:'2. The Dark Road',m:'March along The Dark Road past cursed houses & ambushers.',w:'Shards',k:3,e:5,sky:['#0b0714','#1d112e','#341c4a'],mt:['#170d24','#090512'],c:'#3a3545',cap:'#4d2b6b',ec:'#6e2654',sc:'#ff6ad5',f0:160,g:34,maw:1,village:1,boss:{n:'Night Stalker',hp:9,c:'#241136',c2:'#ff5cc8'}},
- {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes & survive the mire.',w:'Shards',k:3,e:5,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#3d282b',cap:'#73222d',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
+ {id:'bloodmire',n:'3. Bloodmire Wastes',m:'Wade through Bloodmire Wastes & defeat the Super Titan!',w:'Shards',k:3,e:5,sky:['#1c070a','#421016','#6e1a22'],mt:['#2b0b10','#140407'],c:'#3d282b',cap:'#73222d',ec:'#9e2a38',sc:'#ff785a',f0:155,g:34,sp:1,boss:{n:'Mire Butcher',hp:10,c:'#3d1218',c2:'#ff8547'}},
  {id:'desert',n:'4. Cursed Dunes',m:'Leap across desert sea & beat Sand Golem.',w:'Shards',k:3,e:5,sky:['#261309','#5c2b12','#8f471e'],mt:['#47210e','#291106'],c:'#6e471e',cap:'#b57a36',ec:'#8a4614',sc:'#4affd0',f0:165,g:34,sp:1,boss:{n:'Sand Golem',hp:10,c:'#6e4312',c2:'#ffd23a'}},
  {id:'forgotten',n:'5. Forgotten Keep',m:'Enter stronghold houses & scale Forgotten Keep ruins.',w:'Shards',k:3,e:5,sky:['#0d1522','#1d2d45','#2d4466'],mt:['#152236','#0a101a'],c:'#434957',cap:'#526b8a',ec:'#3b6e8c',sc:'#78d8ff',f0:170,g:34,village:1,boss:{n:'Stone Warden',hp:11,c:'#253447',c2:'#7ce8ff'}},
- {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite shelters before the cliff.',w:'Shards',k:3,e:5,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#423c33',cap:'#3d7856',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
+ {id:'wellcliff',n:'6. Wellcliff Campsite',m:'Pass Wellcliff Campsite & face the Super Titan!',w:'Shards',k:3,e:5,sky:['#121d1a','#213831','#325449'],mt:['#172923','#0b1411'],c:'#423c33',cap:'#3d7856',ec:'#4f7a32',sc:'#7dffb3',f0:182,g:34,village:1,boss:{n:'Cliff Ravager',hp:11,c:'#1e382d',c2:'#8affb8'}},
  {id:'kingsroad',n:"7. King's Road",m:"Battle down King's Road & push through to the next realm.",w:'Shards',k:4,e:6,sky:['#1b1208','#422b12','#6e471e'],mt:['#2e1e0d','#170e05'],c:'#4f3c28',cap:'#8f5e26',ec:'#9e3c1c',sc:'#ffd24c',f0:176,g:34,sp:1,boss:{n:'Fallen Vanguard',hp:12,c:'#422610',c2:'#ffd859'}},
  {id:'ice',n:'8. Frostbite Peaks',m:'Cross frozen cliffs & defeat Ice Overseer.',w:'Shards',k:3,e:5,sky:['#08182b','#14375c','#225a8c'],mt:['#133354','#091b2e'],c:'#384f69',cap:'#b5e6fa',ec:'#1f5e8c',sc:'#6af0ff',f0:174,g:34,ice:1,boss:{n:'Ice Overseer',hp:12,c:'#296696',c2:'#ffffff'}},
- {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout the Outskirts of Florennum & visit the Healer.',w:'Shards',k:4,e:6,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#454454',cap:'#2b7a38',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
+ {id:'outskirts',n:'9. Outskirts of Florennum',m:'Scout Florennum & defeat the Super Titan!',w:'Shards',k:4,e:6,sky:['#101826','#20314d','#334c75'],mt:['#17243b','#0b121f'],c:'#454454',cap:'#2b7a38',ec:'#6e3575',sc:'#8ce8ff',f0:185,g:34,village:1,boss:{n:'Florennum Sentinel',hp:13,c:'#272b4d',c2:'#8ce8ff'}},
  {id:'florennum',n:'10. City of Florennum',m:'Visit the Healer of Florennum & Marketplace Store!',w:'Shards',k:4,e:6,sky:['#132238','#233e63','#355b8c'],mt:['#1c3252','#0e1929'],c:'#4e4f57',cap:'#2a7d34',ec:'#8c2d68',sc:'#c48cff',f0:168,g:34,village:1,boss:{n:'Archon of Florennum',hp:14,c:'#2b1947',c2:'#d48cff'}},
  {id:'volcano',n:'11. Lava Cavern',m:'Bounce past molten lava & beat Flame King.',w:'Shards',k:4,e:6,sky:['#140407','#420c0e','#8a240e'],mt:['#260709','#140305'],c:'#261719',cap:'#942412',ec:'#a82814',sc:'#ffd23a',f0:147,g:34,lava:1,boss:{n:'Flame King',hp:15,c:'#2e0e14',c2:'#ff7b1a'}},
- {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & dodge ember traps.',w:'Shards',k:4,e:6,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#332724',cap:'#753c27',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
+ {id:'ashfall',n:'12. Ashfall Catacombs',m:'Descend into Ashfall Catacombs & face the Super Titan!',w:'Shards',k:4,e:6,sky:['#170b07','#361910','#59291a'],mt:['#24110b','#120805'],c:'#332724',cap:'#753c27',ec:'#9c381c',sc:'#ff9d47',f0:152,g:34,lava:1,boss:{n:'Cinder Wraith',hp:16,c:'#331712',c2:'#ffa64d'}},
  {id:'blighted',n:'13. Blighted Fen',m:'Cross Blighted Fen & clear toxic swamplands.',w:'Shards',k:4,e:6,sky:['#091712','#143328','#215442'],mt:['#0e241c','#06120e'],c:'#2a362f',cap:'#307a5c',ec:'#6e3582',sc:'#5effb1',f0:162,g:34,sp:1,boss:{n:'Blight Hydra',hp:16,c:'#18382c',c2:'#66ffba'}},
  {id:'ocean',n:'14. Abyssal Sea',m:'Swim & bounce across deep waters & beat Leviathan.',w:'Shards',k:4,e:6,sky:['#02101c','#06293d','#0c4b66'],mt:['#052030','#02121c'],c:'#183b4a',cap:'#248074',ec:'#9e2c61',sc:'#7cf9ff',f0:155,g:19,fl:1,boss:{n:'Abyss Leviathan',hp:17,c:'#0b344a',c2:'#ff6ab0'}},
- {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & break ancient curses.',w:'Shards',k:4,e:7,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#2f2842',cap:'#5c3ca6',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
+ {id:'dreadspire',n:'15. Dreadspire Ruins',m:'Climb Dreadspire Ruins & defeat the Super Titan!',w:'Shards',k:4,e:7,sky:['#0e091c','#211542','#38246e'],mt:['#170e30','#0b061a'],c:'#2f2842',cap:'#5c3ca6',ec:'#8c2868',sc:'#b87aff',f0:142,g:34,maw:1,boss:{n:'Dreadspire Lich',hp:18,c:'#22133d',c2:'#c48cff'}},
  {id:'haunted',n:'16. Haunted Manor',m:'Brave the night manor & beat Dread Lord.',w:'Shards',k:4,e:7,sky:['#090617','#191233','#342759'],mt:['#120c26','#080514'],c:'#2a2638',cap:'#403759',ec:'#572270',sc:'#b87aff',f0:138,g:34,maw:1,boss:{n:'Dread Lord',hp:19,c:'#1b112e',c2:'#b87aff'}},
  {id:'sky',n:'17. Storm Citadel',m:'Leap across storm clouds & beat Sky Archon.',w:'Shards',k:4,e:7,sky:['#112547','#214578','#386ba8'],mt:['#1a3661','#0e1f38'],c:'#4a3b2c',cap:'#3a8a4c',ec:'#255696',sc:'#fff066',f0:220,g:24,fl:1,boss:{n:'Sky Archon',hp:21,c:'#1d437d',c2:'#ffe14a'}},
- {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
+ {id:'dark',n:'18. Shadow Keep',m:'Storm the chained citadel & defeat the Super Titan & Master of Chaos!',w:'Shards',k:5,e:8,sky:['#05020c','#16062b','#320e5c'],mt:['#0f041f','#070212'],c:'#221c2e',cap:'#4b1a8a',ec:'#731f99',sc:'#38e8ff',f0:131,g:34,maw:1,boss:{n:'Master of Chaos',hp:26,c:'#140729',c2:'#d65cff'}}
 ];
 const SANCTUARY_REALMS=new Set([0,4,9,15]);
 const GRASS_PATCH_REALMS=new Set(['forest','wellcliff','outskirts','florennum','sky']);
@@ -477,7 +477,7 @@ function buildMapNodes(w,h){
  Z.forEach((realm,idx)=>{
   const realmIdx=idx;
   const unlocked=realmIdx<=mx;
-  const isBoss=(idx===Z.length-1||idx===7||idx===10||idx===15);
+  const isBoss=(idx===Z.length-1||idx===7||idx===10||idx===15||(idx+1)%3===0);
   const stars=Math.max(getRealmStars(realmIdx),realmIdx<mx?1:0);
   const xNorm=(idx/(Z.length-1));
   const yOff=Math.sin(idx*1.45)*stepY*1.25;
@@ -847,13 +847,47 @@ function buildUndulatingMountainLand(){
 }
 let sd=1;
 const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+
+// Starting 3 Enemies + Every-3rd-Map Super Powerful Enemy factory
+function makeEnemy(kind,x,z,x0,x1,by,mapNum){
+ const tierScale=1+Math.floor(mapNum/3)*0.25;
+ if(kind==='beetle'){
+  return {
+   kind:'beetle',name:'Crimson Beetle',isSuper:false,
+   x,ox:x,z,y:by,by,t:0,hp:Math.round(2*tierScale),mh:Math.round(2*tierScale),
+   x0,x1,d:1,r:.55,h:.55,a:rn()*6,fl:0,cd:1.2
+  };
+ }
+ if(kind==='bruiser'){
+  return {
+   kind:'bruiser',name:'Ashwood Bruiser',isSuper:false,
+   x,ox:x,z,y:by,by,t:2,hp:Math.round(4*tierScale),mh:Math.round(4*tierScale),
+   x0,x1,d:-1,r:.72,h:.78,a:rn()*6,fl:0,cd:1.8
+  };
+ }
+ if(kind==='wraith'){
+  return {
+   kind:'wraith',name:'Rift Wraith',isSuper:false,
+   x,ox:x,z,y:by+1.1,by:by+1.1,t:1,hp:Math.round(3*tierScale),mh:Math.round(3*tierScale),
+   x0,x1,d:-1,r:.62,h:.68,a:rn()*6,fl:0,cd:2.1
+  };
+ }
+ // Every 3rd map (Realm 3, 6, 9, 12, 15, 18): Super Powerful Enemy
+ return {
+  kind:'super_titan',name:`Map ${mapNum+1} Dread Titan`,isSuper:true,
+  x,ox:x,z:0.56,y:by+1.25,by:by+1.25,t:'super',
+  hp:Math.round(16*tierScale),mh:Math.round(16*tierScale),
+  x0,x1,d:-1,r:1.35,h:1.65,a:0,fl:0,cd:1.65
+ };
+}
+
 function load(z){
  Z0=z;const q=Z[z];sd=z*77+5;
  camZoomMul=ZOOM_FAR;nearMode=false;
  insideType=null;roomPlatforms=[];storeItems=[];
  pl=[];en=[];sh=[];pj=[];fx=[];hz=[];hr=[];ch=[];doors=[];ropeTraps=[];props=[];ambient=[];bridges=[];signs=[];statues=[];npcs=[];
  col=0;open=0;bd=0;boss=null;inv=0;flipTimer=0;walkCycle=0;slashDir=1;
- Object.assign(p,{x:0,y:0,vx:0,vy:0,hp:p.mhp,f:1,g:0,j:0,atk:0,upSlash:0,cs:0,cc:0,mc:0,sx:0,sy:0,coy:0,jb:0,sq:0,gy:0,turnLag:0});
+ Object.assign(p,{x:0,y:0,z:0.52,vx:0,vy:0,hp:p.mhp,f:1,g:0,j:0,atk:0,upSlash:0,cs:0,cc:0,mc:0,sx:0,sy:0,coy:0,jb:0,sq:0,gy:0,turnLag:0});
  cx=0;cy=1.6;
 
  if(z===0){
@@ -897,12 +931,11 @@ function load(z){
    {x:56.5,y:getFloorYAt(56.5)+1.1},
    {x:94.5,y:getFloorYAt(94.5)+1.1}
   ];
+  // Starting 3 Enemies: Crimson Beetle, Ashwood Bruiser, Rift Wraith
   en=[
-   {x:10.5,ox:10.5,y:getFloorYAt(10.5)+.55,by:getFloorYAt(10.5)+.55,t:0,hp:1,x0:6.5,x1:12.0,d:1,r:.55,h:.55,a:0.4,fl:0},
-   {x:28.5,ox:28.5,y:getFloorYAt(28.5)+.55,by:getFloorYAt(28.5)+.55,t:0,hp:1,x0:24.0,x1:33.0,d:-1,r:.55,h:.55,a:1.2,fl:0},
-   {x:46.5,ox:46.5,y:getFloorYAt(46.5)+2.1,by:getFloorYAt(46.5)+2.1,t:1,hp:1,x0:42.5,x1:52.0,d:1,r:.55,h:.55,a:2.1,fl:0},
-   {x:67.0,ox:67.0,y:getFloorYAt(67.0)+.55,by:getFloorYAt(67.0)+.55,t:0,hp:2,x0:63.5,x1:73.5,d:-1,r:.55,h:.55,a:0.9,fl:0},
-   {x:85.0,ox:85.0,y:getFloorYAt(85.0)+.55,by:getFloorYAt(85.0)+.55,t:0,hp:2,x0:82.5,x1:87.5,d:1,r:.55,h:.55,a:1.7,fl:0}
+   makeEnemy('beetle',10.5,0.38,6.5,12.0,getFloorYAt(10.5)+.55,z),
+   makeEnemy('bruiser',28.5,0.62,24.0,33.0,getFloorYAt(28.5)+.55,z),
+   makeEnemy('wraith',46.5,0.46,42.5,52.0,getFloorYAt(46.5)+1.0,z)
   ];
   [6.8,17.8,31.8,38.5,43.0,59.5,73.2,81.5,94.8,106.5].forEach((tx,idx)=>{
    props.push({x:tx,y:getFloorYAt(tx),s:0.86+(idx%3)*0.16,k:0,layer:idx%2});
@@ -911,7 +944,7 @@ function load(z){
    props.push({x:tx,y:getFloorYAt(tx),s:0.78+(idx%2)*0.18,k:0,layer:2});
   });
   const bossBaseY=getFloorYAt(108.5);
-  boss={x:108.5,y:bossBaseY+1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2.1,t:'b',a:0,on:0,fl:0};
+  boss={x:108.5,z:0.55,y:bossBaseY+1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2.1,t:'b',a:0,on:0,fl:0};
   en.push(boss);
   portal={x:77.5,y:getFloorYAt(77.5),hiddenStyle:1};
   nextArrow=null;
@@ -958,15 +991,22 @@ function load(z){
   if(n>1)ch.push({x:(gs[1].a+gs[1].b)/2,y:0,open:0});
   if(n>3)ch.push({x:gs[Math.floor(n/2)].fx||(gs[Math.floor(n/2)].a+gs[Math.floor(n/2)].b)/2,y:gs[Math.floor(n/2)].fp||0,open:0});
   if(n>4)ch.push({x:(gs[n-2].a+gs[n-2].b)/2,y:0,open:0});
-  for(let i=0;i<q.e;i++){
-   const g=gs[1+(i%(n-1))],t=z==0?0:[1,0,2][i%3];
-   const ex=g.a+1.5+rn()*(g.b-g.a-3),by=t==1?2.5+rn()*1.1:.55;
-   en.push({x:ex,ox:ex,y:by,by,t,hp:(t==2?2:1+(Z0>2?1:0))+Math.floor((lvl-1)*.5),x0:g.a+.6,x1:g.b-.6,d:1,r:.55,h:.55,a:rn()*6,fl:0});
+
+  // Starting 3 Enemies on every realm (Beetle, Bruiser, Wraith)
+  const g1=gs[Math.min(n-1,1)],g2=gs[Math.min(n-1,Math.max(1,Math.floor(n/2)))],g3=gs[Math.min(n-1,Math.max(1,n-2))];
+  en.push(makeEnemy('beetle',(g1.a+g1.b)*0.5,0.36,g1.a+.5,g1.b-.5,.55,z));
+  en.push(makeEnemy('bruiser',(g2.a+g2.b)*0.5,0.64,g2.a+.5,g2.b-.5,.55,z));
+  en.push(makeEnemy('wraith',(g3.a+g3.b)*0.5,0.44,g3.a+.5,g3.b-.5,1.2,z));
+
+  // Every 3rd Map (Map 3, 6, 9, 12, 15, 18 -> z = 2, 5, 8, 11, 14, 17): Super Powerful Enemy
+  if((z+1)%3===0){
+   en.push(makeEnemy('super_titan',AR.b-12.5,0.56,AR.a+1.0,AR.b-2.0,0,z));
   }
+
   if(q.sp||q.maw||q.lava)for(let i=2;i<n;i++)if(rn()<.75){
    const g=gs[i];hz.push({x:g.a+1.5+rn()*(g.b-g.a-3)});
   }
-  boss={x:AR.b-9.5,y:1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2,t:'b',a:0,on:0,fl:0};
+  boss={x:AR.b-9.5,z:0.55,y:1.3,hp:q.boss.hp,mh:q.boss.hp,r:1.3,h:1.6,cd:2,t:'b',a:0,on:0,fl:0};
   en.push(boss);
   portal={x:AR.b-5.2,y:0};
   nextArrow={x:AR.b-1.8,y:0,label:Z[(Z0+1)%Z.length].n.replace(/^\d+\.\s*/,'')};
@@ -1088,7 +1128,11 @@ function tryEnter(){
   if(Math.abs(p.x-d.x)<2.5&&Math.abs(p.y-(d.y||0))<2.2){enterRoom(d.type,d.x,d.y||0);return}
  }
 }
-function go(z){load(z);st='play';banner(Z[z].n+'\n'+Z[z].m)}
+function go(z){
+ load(z);st='play';
+ const superMsg=((z+1)%3===0)?'\n★ SUPER ENEMY DETECTED ON THIS MAP!':'';
+ banner(Z[z].n+'\n'+Z[z].m+superMsg);
+}
 function chk(){
  if(!open&&col>=Z[Z0].k&&bd){
   open=1;
@@ -1104,12 +1148,12 @@ function hurt(f){
 }
 function hit(e,d,f){
  const totalDmg=d*p.atkDmg+(trinket!=='None'?1:0);
- e.hp-=totalDmg;e.fl=.16;e.x+=f*(e.t=='b'?.15:.72);shk=Math.max(shk,.15);
+ e.hp-=totalDmg;e.fl=.16;e.x+=f*(e.t=='b'||e.isSuper?.15:.72);shk=Math.max(shk,e.isSuper?.28:.15);
  sfx(240,.08,'sawtooth',.05);
- burst(e.x,e.y,trinket!='None'?'#ff8c24':'#38e8ff',6);
+ burst(e.x,e.y,e.isSuper?'#ff9f1a':(trinket!='None'?'#ff8c24':'#38e8ff'),e.isSuper?10:6);
  if(e.hp<=0){
-  en.splice(en.indexOf(e),1);coins+=20;gainXp(18);
-  burst(e.x,e.y,'#ffe14a',12);sfx(120,.3,'square',.06,40);
+  en.splice(en.indexOf(e),1);coins+=e.isSuper?45:20;gainXp(e.isSuper?35:18);
+  burst(e.x,e.y,'#ffe14a',e.isSuper?20:12);sfx(120,.3,'square',.06,40);
   if(e===boss){bd=1;shk=.65;chk()}
  }
 }
@@ -1163,12 +1207,13 @@ function menu(){
    btn.className='mp';btn.disabled=i>mx;
    const stCount=getRealmStars(i);
    const stIcons=i<=mx?('  '+'★'.repeat(stCount)+'☆'.repeat(3-stCount)):'';
-   btn.textContent=(i>mx?'🔒 ':'')+q.n+stIcons;
+   const superTag=((i+1)%3===0)?' [★ SUPER ENEMY]':'';
+   btn.textContent=(i>mx?'🔒 ':'')+q.n+superTag+stIcons;
    btn.onclick=()=>pick(i);tx.appendChild(btn);
   });
  };
  $('m3').onclick=()=>{
-  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Walk Up & Down Rolling Hills, Bridges & Stairs)\nJump / Drop Down: Jump / Space (Down Arrow to drop off ledges)\n3 Loot Boxes per Realm: Find all 3 boxes to earn 1★ / 2★ / 3★\nEnter / Exit House or Portal: Tap House/Portal or press F\nUse Healing Potion: Potions / E\nSword: tap or HOLD (3-Hit Combo + Deflect)\nMagic Bolt: Bolt / K\n\nTap "Customize Layout" below to drag any button anywhere!');
+  info('Controls & Custom Layout','Move Left / Right: ◀ ▶ (Walk Up & Down Rolling Hills, Bridges & Stairs)\nJump / Drop Down: Jump / Space (Down Arrow to drop off ledges)\nStarting 3 Enemies + Every 3rd Map Super Titan\nEnter / Exit House or Portal: Tap House/Portal or press F\nUse Healing Potion: Potions / E\nSword: tap or HOLD (3-Hit Combo + Deflect)\nMagic Bolt: Bolt / K\n\nTap "Customize Layout" below to drag any button anywhere!');
   const tx=$('tx');
   const custBtn=document.createElement('button');
   custBtn.className='mp';
@@ -1178,7 +1223,7 @@ function menu(){
   custBtn.onclick=()=>startControlEditor();
   tx.appendChild(custBtn);
  };
- $('m4').onclick=()=>info('Story','Journey across 18 realms, visit the Healer Sanctuary & Marketplace Stores, find hidden Loot Boxes for 3 Stars, and restore the Mageblade!');
+ $('m4').onclick=()=>info('Story','Journey across 18 realms, battle the 3 starting foes & every-3rd-map Super Titan, visit the Healer & Marketplace, and restore the Mageblade!');
 }
 function next(){
  mx=Math.max(mx,Z0+1);saveProg();
@@ -1189,7 +1234,7 @@ function nearestEnemyDist(){
  let best=99;
  if(insideType)return best;
  for(const e of en){
-  const d=Math.hypot(e.x-p.x,(e.y-p.y)*0.5)-(e.t=='b'?1.2:0);
+  const d=Math.hypot(e.x-p.x,(e.y-p.y)*0.5)-(e.t=='b'||e.isSuper?1.2:0);
   if(d<best)best=d;
  }
  return best;
@@ -1371,7 +1416,7 @@ function upd(dt){
  }
  if(!insideType){
   for(const e of en.slice()){
-   e.a+=dt;e.fl=Math.max(0,e.fl-dt);
+   e.a+=dt;e.fl=Math.max(0,e.fl-dt);e.cd=(e.cd||1.5)-dt;
    if(e.t=='b'){
     if(p.x>AR.a-2&&Math.abs(p.y-(e.y-1.3))<3.2)e.on=1;
     if(e.on){
@@ -1380,7 +1425,6 @@ function upd(dt){
      e.x=Math.max(AR.a+1.5,Math.min(AR.b-1.5,e.x));
      const baseBy=Z0===0?getFloorYAt(e.x)+1.3:1.3;
      e.y=baseBy+(ph>1?Math.abs(Math.sin(e.a*3))*.45:0);
-     e.cd-=dt;
      if(e.cd<=0){
       e.cd=2.3-ph*.45;const sg=Math.sign(dx)||1,o=Z[Z0].boss;
       ball(e.x+sg*1.5,e.y-(Math.random()>.5||ph==1?.35:-0.8),sg*(6.5+ph),0,0,o.c2);
@@ -1388,17 +1432,39 @@ function upd(dt){
       sfx(180,.25,'sawtooth',.05,90);
      }
     }
+   }else if(e.kind==='super_titan'){
+    const dx=p.x-e.x;
+    if(Math.abs(dx)<14){
+     e.d=Math.sign(dx)||-1;
+     e.x+=e.d*2.5*dt;
+     e.x=Math.max(e.x0,Math.min(e.x1,e.x));
+     const gFloor=getFloorYAt(e.x);
+     e.y=gFloor+1.25+Math.abs(Math.sin(e.a*3.2))*.45;
+     if(e.cd<=0){
+      e.cd=1.8;
+      ball(e.x+e.d*1.4,e.y-.1,e.d*9.5,0,0,'#ff9f1a');
+      sfx(170,.24,'sawtooth',.055,80);
+     }
+    }
    }else{
-    if(e.t==1){e.x=e.ox+Math.sin(e.a*1.2)*3;e.y=e.by+Math.sin(e.a*2)*.5}
-    else{
-     e.x+=e.d*(e.t==2?3.4:1.7)*dt;
+    if(e.t==1){
+     e.x=e.ox+Math.sin(e.a*1.2)*3;
+     const baseH=(Z0===0?getFloorYAt(e.x)+1.0:e.by);
+     e.y=baseH+Math.sin(e.a*2.2)*.35;
+     if(e.kind==='wraith'&&e.cd<=0&&Math.abs(p.x-e.x)<11){
+      e.cd=2.4;
+      ball(e.x+Math.sign(p.x-e.x)*0.8,e.y,Math.sign(p.x-e.x)*7.2,0,0,'#ff4757');
+     }
+    }else{
+     const spd=(e.kind==='beetle'?2.8:1.85);
+     e.x+=e.d*spd*dt;
      if(e.x>e.x1)e.d=-1;if(e.x<e.x0)e.d=1;
      if(Z0===0)e.y=getFloorYAt(e.x)+.55;
     }
    }
    const dy=e.y-(p.y+.95);
    if(Math.abs(e.x-p.x)<e.r+.35&&Math.abs(dy)<e.h+.9){
-    if(e.t!='b'&&p.vy<-1&&p.y>e.y+e.h*.3){hit(e,1,0);p.vy=11.5;p.j=1;sfx(700,.1,'square',.05,900)}
+    if(e.t!='b'&&!e.isSuper&&p.vy<-1&&p.y>e.y+e.h*.3){hit(e,1,0);p.vy=11.5;p.j=1;sfx(700,.1,'square',.05,900)}
     else hurt(Math.sign(p.x-e.x)||1);
    }
   }
@@ -1470,7 +1536,6 @@ function getTerrainTopPts(f,x0,x1,y0,y1,toSY){
  return pts;
 }
 
-// Only draw small/medium grass tufts in selective patches (not everywhere)
 function drawGrassTurfBand(pts,topCapCol){
  if(!pts||pts.length<2)return;
  const q=Z[Z0];
@@ -1486,7 +1551,6 @@ function drawGrassTurfBand(pts,topCapCol){
    const gx=ax+(bx-ax)*t;
    const gy=ay+(by-ay)*t;
    const wxApprox=cx+(gx-W*0.5)/ppm;
-   // Selective patch filter: only render in specific spots ("kahi kahi par")
    const patchWave=Math.sin(wxApprox*0.36)*Math.cos(wxApprox*0.17+1.1);
    if(patchWave<0.32)continue;
 
@@ -1522,7 +1586,6 @@ function drawGrassTurfBand(pts,topCapCol){
  ctx.restore();
 }
 
-// Glitch-free layered soil + sculpted rocks anchored cleanly to world coordinates
 function drawCobblestoneWall(x0,y0,w,h,baseCol,topCapCol,theme,y1,f,toSY){
  if(w<=0||h<=0)return;
  const endY=(y1!==undefined)?y1:y0;
@@ -2575,7 +2638,6 @@ function drawTapBadge(sx,sy,text){
  ctx.restore();
 }
 
-// Bigger mirror-like entrance portal with pulsing blue magic light
 function drawStonePortalArch(px,py){
  ctx.save();ctx.translate(px,py);
  const pulse=0.5+0.5*Math.sin(tt*4.2);
@@ -2674,6 +2736,78 @@ function drawNextMapArrow(sx,sy,label){
  ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();
  drawTapBadge(0,-108,'Tap → '+label.slice(0,14));
+ ctx.restore();
+}
+
+// 2.5D Enemy Renderer supporting Starting 3 Enemies + Every-3rd-Map Super Titan + Realm Bosses
+function drawEnemy25D(e,q,toSX,toSY,ppm){
+ const ex=toSX(e.x),ey=toSY(e.y);
+ ctx.save();ctx.translate(ex,ey);
+ if(e.isSuper){
+  const pulse=1+Math.sin(tt*6)*0.08;
+  ctx.strokeStyle='rgba(255,115,50,0.72)';
+  ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,22,52*pulse,12*pulse,0,0,Math.PI*2);ctx.stroke();
+
+  ctx.fillStyle=e.fl>0?'#ffffff':'#2b1215';
+  ctx.strokeStyle='#ff6b35';ctx.lineWidth=3.2;
+  ctx.beginPath();ctx.roundRect(-34,-36,68,72,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#591c1c';
+  ctx.beginPath();ctx.moveTo(-22,-34);ctx.lineTo(-36,-58);ctx.lineTo(-10,-38);ctx.fill();
+  ctx.beginPath();ctx.moveTo(22,-34);ctx.lineTo(36,-58);ctx.lineTo(10,-38);ctx.fill();
+  ctx.fillStyle='#ff3648';
+  ctx.beginPath();ctx.arc(14,-16,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ff9f1a';
+  ctx.beginPath();ctx.arc(0,8,9,0,Math.PI*2);ctx.fill();
+
+  ctx.fillStyle='#ffd166';ctx.font='bold 11px Georgia,serif';ctx.textAlign='center';
+  ctx.fillText(e.name+' ('+e.hp+'/'+e.mh+')',0,-66);
+ }else if(e.t=='b'){
+  ctx.fillStyle='#3b2010';ctx.strokeStyle='#090b10';ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.moveTo(-24,-36);ctx.lineTo(-36,-58);ctx.lineTo(-12,-40);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(24,-36);ctx.lineTo(36,-58);ctx.lineTo(12,-40);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=e.fl>0?'#ffffff':q.boss.c;ctx.strokeStyle='#090b10';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(-34,-38,68,74,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8f2634';ctx.fillRect(-26,-2,52,8);
+  ctx.strokeStyle='#ffd23a';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(-22,-23);ctx.lineTo(-8,-18);ctx.moveTo(22,-23);ctx.lineTo(8,-18);ctx.stroke();
+  ctx.fillStyle='#ff3322';ctx.beginPath();ctx.ellipse(-13,-14,6.5,4.5,0,0,Math.PI*2);ctx.ellipse(13,-14,6.5,4.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff275';ctx.beginPath();ctx.arc(-13,-14,2.2,0,Math.PI*2);ctx.arc(13,-14,2.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a0608';ctx.beginPath();ctx.roundRect(-14,4,28,12,4);ctx.fill();
+  ctx.fillStyle='#f5ebd6';ctx.fillRect(-10,4,4,5);ctx.fillRect(-2,4,4,5);ctx.fillRect(6,4,4,5);
+ }else if(e.kind==='beetle'){
+  ctx.fillStyle=e.fl>0?'#ffffff':'#3a1b1c';ctx.strokeStyle='#ff3648';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.ellipse(0,0,18,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff4757';
+  ctx.beginPath();ctx.arc(e.d*9,-2,3.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(e.d*14,-4);ctx.lineTo(e.d*23,-10);ctx.lineTo(e.d*13,1);ctx.fill();
+ }else if(e.kind==='bruiser'){
+  ctx.fillStyle=e.fl>0?'#ffffff':'#4a2511';ctx.strokeStyle='#190b05';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.roundRect(-20,-22,40,40,8);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff3648';
+  ctx.fillRect(-14,-4,28,5);
+  ctx.beginPath();ctx.arc(e.d*8,-12,4,0,Math.PI*2);ctx.fill();
+ }else if(e.kind==='wraith'){
+  ctx.fillStyle=e.fl>0?'#ffffff':'#231429';ctx.strokeStyle='#ff3648';ctx.lineWidth=2.2;
+  ctx.beginPath();
+  ctx.moveTo(-18,-16);ctx.quadraticCurveTo(0,-30,18,-16);
+  ctx.lineTo(14,16);ctx.lineTo(0,8);ctx.lineTo(-14,16);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff5c6e';
+  ctx.beginPath();ctx.arc(e.d*7,-6,4,0,Math.PI*2);ctx.fill();
+ }else{
+  ctx.fillStyle=e.fl>0?'#ffffff':q.ec;ctx.strokeStyle='#090b10';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-11,-14);ctx.lineTo(-17,-26);ctx.lineTo(-4,-17);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(11,-14);ctx.lineTo(17,-26);ctx.lineTo(4,-17);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8f2634';ctx.fillRect(-13,7,26,5);
+  ctx.strokeStyle='#120806';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(-11,-9);ctx.lineTo(-3,-5);ctx.moveTo(11,-9);ctx.lineTo(3,-5);ctx.stroke();
+  ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.arc(-6.5,-3.5,3.4,0,Math.PI*2);ctx.arc(6.5,-3.5,3.4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#140808';ctx.beginPath();ctx.arc(-6.5,-3.5,1.5,0,Math.PI*2);ctx.arc(6.5,-3.5,1.5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#140808';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-7,4);ctx.lineTo(0,2);ctx.lineTo(7,4);ctx.stroke();
+ }
  ctx.restore();
 }
 
@@ -2789,35 +2923,7 @@ function draw(){
    drawNextMapArrow(toSX(nextArrow.x),toSY(0),nextArrow.label);
   }
   for(const e of en){
-   const ex=toSX(e.x),ey=toSY(e.y);
-   ctx.save();ctx.translate(ex,ey);
-   if(e.t=='b'){
-    ctx.fillStyle='#3b2010';ctx.strokeStyle='#090b10';ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.moveTo(-24,-36);ctx.lineTo(-36,-58);ctx.lineTo(-12,-40);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(24,-36);ctx.lineTo(36,-58);ctx.lineTo(12,-40);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=e.fl>0?'#ffffff':q.boss.c;ctx.strokeStyle='#090b10';ctx.lineWidth=3;
-    ctx.beginPath();ctx.roundRect(-34,-38,68,74,14);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#8f2634';ctx.fillRect(-26,-2,52,8);
-    ctx.strokeStyle='#ffd23a';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.moveTo(-22,-23);ctx.lineTo(-8,-18);ctx.moveTo(22,-23);ctx.lineTo(8,-18);ctx.stroke();
-    ctx.fillStyle='#ff3322';ctx.beginPath();ctx.ellipse(-13,-14,6.5,4.5,0,0,Math.PI*2);ctx.ellipse(13,-14,6.5,4.5,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff275';ctx.beginPath();ctx.arc(-13,-14,2.2,0,Math.PI*2);ctx.arc(13,-14,2.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#1a0608';ctx.beginPath();ctx.roundRect(-14,4,28,12,4);ctx.fill();
-    ctx.fillStyle='#f5ebd6';ctx.fillRect(-10,4,4,5);ctx.fillRect(-2,4,4,5);ctx.fillRect(6,4,4,5);
-   }else{
-    ctx.fillStyle=e.fl>0?'#ffffff':q.ec;ctx.strokeStyle='#090b10';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-11,-14);ctx.lineTo(-17,-26);ctx.lineTo(-4,-17);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(11,-14);ctx.lineTo(17,-26);ctx.lineTo(4,-17);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#8f2634';ctx.fillRect(-13,7,26,5);
-    ctx.strokeStyle='#120806';ctx.lineWidth=2.2;
-    ctx.beginPath();ctx.moveTo(-11,-9);ctx.lineTo(-3,-5);ctx.moveTo(11,-9);ctx.lineTo(3,-5);ctx.stroke();
-    ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.arc(-6.5,-3.5,3.4,0,Math.PI*2);ctx.arc(6.5,-3.5,3.4,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#140808';ctx.beginPath();ctx.arc(-6.5,-3.5,1.5,0,Math.PI*2);ctx.arc(6.5,-3.5,1.5,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#140808';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(-7,4);ctx.lineTo(0,2);ctx.lineTo(7,4);ctx.stroke();
-   }
-   ctx.restore();
+   drawEnemy25D(e,q,toSX,toSY,ppm);
   }
  }
  for(const b of pj){
@@ -2855,12 +2961,13 @@ function draw(){
  }
  const boxFound=ch.filter(b=>b.open).length;
  const starHud='★'.repeat(boxFound)+'☆'.repeat(Math.max(0,3-boxFound));
+ const superActive=en.find(e=>e.isSuper);
  $('h1').textContent='❤'.repeat(Math.max(0,p.hp))+'  🧪 '+potions+'  |  🪙 '+coins+'  |  '+starHud;
  $('h2').textContent=insideType==='healer'
   ?'Healer Sanctuary — Walk Left to Exit'
   :insideType==='store'
    ?'Marketplace Store — Walk Left to Exit'
-   :(open?'Stone Portal Active — Find & Tap Archway!':q.w+' '+col+'/'+q.k+'  |  Boxes '+boxFound+'/3'+(boss&&!bd?'  |  '+q.boss.n+' '+boss.hp+'/'+boss.mh:''));
+   :(open?'Stone Portal Active — Find & Tap Archway!':q.w+' '+col+'/'+q.k+'  |  Boxes '+boxFound+'/3'+(superActive?'  |  ★ '+superActive.name+' '+superActive.hp+'/'+superActive.mh:'')+(boss&&!bd?'  |  '+q.boss.n+' '+boss.hp+'/'+boss.mh:''));
 }
 let last=performance.now();
 function loop(n){
