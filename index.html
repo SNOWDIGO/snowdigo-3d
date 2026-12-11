@@ -401,6 +401,121 @@ function triggerFlash(strength=.55){
  clearTimeout(triggerFlash.t);
  triggerFlash.t=setTimeout(()=>flEl.style.opacity=0,95);
 }
+
+/**
+ * Point #1: Starting Left Wall/Mountain Barrier, No Black Void & Right-Edge Next Area Trigger
+ */
+class AreaBoundarySystem {
+  constructor({
+    leftWorldLimit = -3.8,
+    rightWorldLimit = 148.0,
+    theme = "dark-mountain",
+    onNextArea = () => {},
+  } = {}) {
+    this.leftWorldLimit = leftWorldLimit;
+    this.rightWorldLimit = rightWorldLimit;
+    this.theme = theme;
+    this.onNextArea = onNextArea;
+    this.transitionTriggered = false;
+  }
+
+  reset({ leftWorldLimit, rightWorldLimit, theme } = {}) {
+    if (typeof leftWorldLimit === "number") this.leftWorldLimit = leftWorldLimit;
+    if (typeof rightWorldLimit === "number") this.rightWorldLimit = rightWorldLimit;
+    if (theme) this.theme = theme;
+    this.transitionTriggered = false;
+  }
+
+  update(hero, viewHalfSpanWorld) {
+    if (hero.x < this.leftWorldLimit) {
+      hero.x = this.leftWorldLimit;
+      if (hero.vx < 0) hero.vx = 0;
+    }
+    const rightTriggerX = this.rightWorldLimit - 0.35;
+    if (!this.transitionTriggered && hero.x >= rightTriggerX) {
+      hero.x = rightTriggerX;
+      this.transitionTriggered = true;
+      this.onNextArea();
+    }
+    return viewHalfSpanWorld;
+  }
+
+  clampCameraX(desiredCx, viewHalfSpanWorld) {
+    const minCx = this.leftWorldLimit + viewHalfSpanWorld * 0.45;
+    const maxCx = Math.max(minCx, this.rightWorldLimit - viewHalfSpanWorld * 0.45);
+    return Math.max(minCx, Math.min(desiredCx, maxCx));
+  }
+
+  draw(ctx, toSX, toSY, viewH) {
+    const wallRightSX = toSX(this.leftWorldLimit);
+    if (wallRightSX > 0) {
+      const w = Math.min(wallRightSX + 24, W + 40);
+      const pal = this._palette();
+      ctx.save();
+      const g = ctx.createLinearGradient(0, 0, Math.max(40, wallRightSX), 0);
+      g.addColorStop(0, pal.base);
+      g.addColorStop(0.75, pal.mid);
+      g.addColorStop(1, pal.edge);
+      ctx.fillStyle = g;
+      ctx.fillRect(-10, 0, w, viewH + 20);
+
+      // Jagged mountain / cliff wall silhouette along left boundary
+      ctx.fillStyle = pal.ridge;
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(wallRightSX, 0);
+      const step = 42;
+      for (let sy = 0; sy <= viewH + step; sy += step) {
+        const jut = (Math.floor(sy / step) % 2 === 0 ? 12 : -4);
+        ctx.lineTo(wallRightSX + jut, sy);
+      }
+      ctx.lineTo(-10, viewH + 20);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#090c14";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Subtle red/amber rim accent on cliff face
+      const groundSY = Math.min(viewH - 20, toSY(0));
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(Math.max(0, wallRightSX - 5), Math.max(10, groundSY - 110), 5, 110);
+      ctx.restore();
+    }
+
+    // Subtle right-edge exit indicator near the last right side of the screen/map
+    const rightSX = toSX(this.rightWorldLimit);
+    if (rightSX <= W + 24) {
+      const gx = Math.min(rightSX, W);
+      const rg = ctx.createLinearGradient(gx - 42, 0, gx, 0);
+      rg.addColorStop(0, "rgba(56, 232, 255, 0)");
+      rg.addColorStop(1, "rgba(56, 232, 255, 0.24)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(Math.max(0, gx - 42), 0, Math.min(42, gx), viewH);
+    }
+  }
+
+  _palette() {
+    if (this.theme === "dark-wood") {
+      return { base: "#140b06", mid: "#26140b", edge: "#3b1f10", ridge: "#2f190e", accent: "#c93232" };
+    }
+    if (this.theme === "dungeon") {
+      return { base: "#0a0c12", mid: "#171b26", edge: "#252c3d", ridge: "#1d2230", accent: "#b8293d" };
+    }
+    return { base: "#0a1124", mid: "#132142", edge: "#1d3363", ridge: "#17294f", accent: "#38e8ff" };
+  }
+}
+
+const areaSystem = new AreaBoundarySystem({
+  leftWorldLimit: -4.2,
+  rightWorldLimit: 148.0,
+  theme: "dark-mountain",
+  onNextArea: () => {
+    if (st === 'play') next();
+  }
+});
+
 let W=window.innerWidth||800,H=window.innerHeight||450,DPR=Math.min(window.devicePixelRatio||1,1.75);
 let mapNodes=[];
 const Z=[
@@ -894,6 +1009,7 @@ function load(z){
   pl=buildUndulatingMountainLand();
   p.y=getFloorYAt(0);p.sy=p.y;
   AR={a:101.0,b:148.0};
+  areaSystem.reset({ leftWorldLimit:-4.2, rightWorldLimit:148.0, theme:'dark-mountain' });
   bridges=[{a:12.5,b:15.5,y:0.22}];
   const healerY=getFloorYAt(2.2);
   const storeY=getFloorYAt(89.5);
@@ -960,6 +1076,8 @@ function load(z){
    x+=w+2.1+rn()*1.1;
   }
   AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
+  const roomTheme=q.village?'dark-wood':(q.maw?'dungeon':'dark-mountain');
+  areaSystem.reset({ leftWorldLimit:-4.2, rightWorldLimit:AR.b, theme:roomTheme });
   const n=gs.length;
   if(SANCTUARY_REALMS.has(z)){
    doors.push({x:2.2,y:0,type:'healer',title:'Healer House'});
@@ -1301,8 +1419,8 @@ function upd(dt){
  if(!jh&&p.vy>4.5&&!floatMode)p.vy-=82*dt;
  const py=p.y,wg=p.g;
  p.vy=Math.max(-(floatMode?8:28),p.vy-grav*dt);
- const minX=insideType==='healer'?-6.3:(insideType==='store'?-7.3:-4.2);
- const maxX=insideType==='healer'?5.8:(insideType==='store'?9.0:AR.b-.35);
+ const minX=insideType==='healer'?-6.3:(insideType==='store'?-7.3:areaSystem.leftWorldLimit);
+ const maxX=insideType==='healer'?5.8:(insideType==='store'?9.0:areaSystem.rightWorldLimit);
  p.x=Math.max(minX,Math.min(maxX,p.x+p.vx*dt));
  p.y+=p.vy*dt;p.g=0;p.gy=-99;
  if(insideType){
@@ -1338,6 +1456,8 @@ function upd(dt){
    keeperSpeechTimer=3.5;
   }
  }else{
+  const viewHalfSpanWorld=(W*0.5)/Math.max(1,getPpm());
+  areaSystem.update(p, viewHalfSpanWorld);
   for(const rt of ropeTraps){
    rt.swingPhase+=dt*2.4;
    rt.bounce=Math.max(0,rt.bounce-dt*4);
@@ -2815,16 +2935,18 @@ function draw(){
  shk=Math.max(0,shk-0.016);
  const kx=(!insideType&&shk>0.01)?(Math.random()-.5)*shk*24:0;
  const ky=(!insideType&&shk>0.01)?(Math.random()-.5)*shk*24:0;
+ const ppm=getPpm();
+ const viewHalfSpanWorld=(W*0.5)/Math.max(1,ppm);
  if(insideType){
   cx=insideType==='healer'?-0.2:0.9;
   cy=1.35;
  }else{
-  const rawTargetX=p.x+p.f*2.2;
+  const rawTargetX=p.x+p.f*1.8;
+  const clampedTargetX=areaSystem.clampCameraX(rawTargetX,viewHalfSpanWorld);
   const rawTargetY=p.y*.55+2.0;
-  cx+=(rawTargetX-cx)*.16;
+  cx+=(clampedTargetX-cx)*.16;
   cy+=(rawTargetY-cy)*.14;
  }
- const ppm=getPpm();
  const toSX=wx=>W*0.5+(wx-cx)*ppm+kx;
  const toSY=wy=>H*0.78-(wy-cy+1.6)*ppm+ky;
  if(insideType){
@@ -2914,6 +3036,7 @@ function draw(){
   for(const e of en){
    drawEnemy25D(e,q,toSX,toSY,ppm);
   }
+  areaSystem.draw(ctx,toSX,toSY,H);
  }
  for(const b of pj){
   const bx=toSX(b.x),by=toSY(b.y);
