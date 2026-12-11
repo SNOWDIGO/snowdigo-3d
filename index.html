@@ -403,7 +403,7 @@ function triggerFlash(strength=.55){
 }
 
 /**
- * Point #1: Starting Left Wall/Mountain Barrier, No Black Void & Right-Edge Next Area Trigger
+ * Point #1: Starting Left Wall/Mountain Barrier & Full-Screen Right-Edge Next Map Transition
  */
 class AreaBoundarySystem {
   constructor({
@@ -426,73 +426,70 @@ class AreaBoundarySystem {
     this.transitionTriggered = false;
   }
 
-  update(hero, viewHalfSpanWorld) {
+  update(hero, toSX) {
     if (hero.x < this.leftWorldLimit) {
       hero.x = this.leftWorldLimit;
       if (hero.vx < 0) hero.vx = 0;
     }
-    const rightTriggerX = this.rightWorldLimit - 0.35;
-    if (!this.transitionTriggered && hero.x >= rightTriggerX) {
-      hero.x = rightTriggerX;
+    const heroRightScreenX = typeof toSX === "function" ? toSX(hero.x) + 18 : W;
+    const hitPhoneRightEdge = heroRightScreenX >= W - 4;
+    const hitMapRightEnd = hero.x >= this.rightWorldLimit - 0.12;
+    if (!this.transitionTriggered && (hitPhoneRightEdge || hitMapRightEnd)) {
       this.transitionTriggered = true;
       this.onNextArea();
     }
-    return viewHalfSpanWorld;
   }
 
   clampCameraX(desiredCx, viewHalfSpanWorld) {
-    const minCx = this.leftWorldLimit + viewHalfSpanWorld * 0.45;
-    const maxCx = Math.max(minCx, this.rightWorldLimit - viewHalfSpanWorld * 0.45);
+    const minCx = this.leftWorldLimit + viewHalfSpanWorld * 0.42;
+    const maxCx = Math.max(minCx, this.rightWorldLimit - viewHalfSpanWorld * 0.42);
     return Math.max(minCx, Math.min(desiredCx, maxCx));
   }
 
   draw(ctx, toSX, toSY, viewH) {
     const wallRightSX = toSX(this.leftWorldLimit);
-    if (wallRightSX > 0) {
-      const w = Math.min(wallRightSX + 24, W + 40);
+    if (wallRightSX > -10) {
+      const cliffW = Math.max(24, Math.min(wallRightSX + 16, W + 20));
       const pal = this._palette();
       ctx.save();
-      const g = ctx.createLinearGradient(0, 0, Math.max(40, wallRightSX), 0);
+      const g = ctx.createLinearGradient(0, 0, Math.max(36, wallRightSX), 0);
       g.addColorStop(0, pal.base);
-      g.addColorStop(0.75, pal.mid);
+      g.addColorStop(0.72, pal.mid);
       g.addColorStop(1, pal.edge);
       ctx.fillStyle = g;
-      ctx.fillRect(-10, 0, w, viewH + 20);
+      ctx.fillRect(-8, 0, cliffW, viewH + 16);
 
-      // Jagged mountain / cliff wall silhouette along left boundary
       ctx.fillStyle = pal.ridge;
       ctx.beginPath();
-      ctx.moveTo(-10, 0);
+      ctx.moveTo(-8, 0);
       ctx.lineTo(wallRightSX, 0);
-      const step = 42;
+      const step = 40;
       for (let sy = 0; sy <= viewH + step; sy += step) {
-        const jut = (Math.floor(sy / step) % 2 === 0 ? 12 : -4);
+        const jut = (Math.floor(sy / step) % 2 === 0 ? 10 : -3);
         ctx.lineTo(wallRightSX + jut, sy);
       }
-      ctx.lineTo(-10, viewH + 20);
+      ctx.lineTo(-8, viewH + 16);
       ctx.closePath();
       ctx.fill();
 
       ctx.strokeStyle = "#090c14";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // Subtle red/amber rim accent on cliff face
       const groundSY = Math.min(viewH - 20, toSY(0));
       ctx.fillStyle = pal.accent;
-      ctx.fillRect(Math.max(0, wallRightSX - 5), Math.max(10, groundSY - 110), 5, 110);
+      ctx.fillRect(Math.max(0, wallRightSX - 4), Math.max(10, groundSY - 105), 4, 105);
       ctx.restore();
     }
 
-    // Subtle right-edge exit indicator near the last right side of the screen/map
     const rightSX = toSX(this.rightWorldLimit);
-    if (rightSX <= W + 24) {
+    if (rightSX <= W + 16) {
       const gx = Math.min(rightSX, W);
-      const rg = ctx.createLinearGradient(gx - 42, 0, gx, 0);
+      const rg = ctx.createLinearGradient(gx - 38, 0, gx, 0);
       rg.addColorStop(0, "rgba(56, 232, 255, 0)");
-      rg.addColorStop(1, "rgba(56, 232, 255, 0.24)");
+      rg.addColorStop(1, "rgba(56, 232, 255, 0.25)");
       ctx.fillStyle = rg;
-      ctx.fillRect(Math.max(0, gx - 42), 0, Math.min(42, gx), viewH);
+      ctx.fillRect(Math.max(0, gx - 38), 0, Math.min(38, gx), viewH);
     }
   }
 
@@ -508,7 +505,7 @@ class AreaBoundarySystem {
 }
 
 const areaSystem = new AreaBoundarySystem({
-  leftWorldLimit: -4.2,
+  leftWorldLimit: -3.8,
   rightWorldLimit: 148.0,
   theme: "dark-mountain",
   onNextArea: () => {
@@ -885,8 +882,8 @@ function sampleSmoothCurve(controlPts,stepX){
 function buildUndulatingMountainLand(){
  const segs=[];
  const baseCtrl=[
-  [-4.6, 0.25],
-  [-2.2, -0.15],
+  [-4.2, 0.25],
+  [-2.0, -0.15],
   [0.4, 0.12],
   [3.1, -0.22],
   [6.0, 0.55],
@@ -1009,7 +1006,7 @@ function load(z){
   pl=buildUndulatingMountainLand();
   p.y=getFloorYAt(0);p.sy=p.y;
   AR={a:101.0,b:148.0};
-  areaSystem.reset({ leftWorldLimit:-4.2, rightWorldLimit:148.0, theme:'dark-mountain' });
+  areaSystem.reset({ leftWorldLimit:-3.8, rightWorldLimit:148.0, theme:'dark-mountain' });
   bridges=[{a:12.5,b:15.5,y:0.22}];
   const healerY=getFloorYAt(2.2);
   const storeY=getFloorYAt(89.5);
@@ -1065,19 +1062,19 @@ function load(z){
   portal={x:131.0,y:getFloorYAt(131.0),hiddenStyle:1};
   nextArrow={x:145.5,y:getFloorYAt(145.5),label:Z[(Z0+1)%Z.length].n.replace(/^\d+\.\s*/,'')};
  }else{
-  const gs=[],Lm=52+z*5;let x=-6;
+  const gs=[],Lm=52+z*5;let x=-3.8;
   while(x<Lm){
    const w=gs.length==0?21:6.5+Math.floor(rn()*6),g={a:x,b:x+w,fp:0};
-   gs.push(g);pl.push({a:g.a,b:g.b,y:0});
+   gs.push(g);pl.push({a:g.a,b:g.b,y:0,solid:1});
    for(let c=g.a+w/2;c<g.b-3&&w>6;c+=8.5){
     if(SANCTUARY_REALMS.has(z)&&(Math.abs(c-2.2)<4.2||Math.abs(c-10.4)<4.2))continue;
     const y=2.5+rn()*1.3;pl.push({a:c-1.6,b:c+1.6,y,island:1});g.fp=y;g.fx=c;
    }
    x+=w+2.1+rn()*1.1;
   }
-  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0});
+  AR={a:x,b:x+26};pl.push({a:AR.a,b:AR.b,y:0,solid:1});
   const roomTheme=q.village?'dark-wood':(q.maw?'dungeon':'dark-mountain');
-  areaSystem.reset({ leftWorldLimit:-4.2, rightWorldLimit:AR.b, theme:roomTheme });
+  areaSystem.reset({ leftWorldLimit:-3.8, rightWorldLimit:AR.b, theme:roomTheme });
   const n=gs.length;
   if(SANCTUARY_REALMS.has(z)){
    doors.push({x:2.2,y:0,type:'healer',title:'Healer House'});
@@ -1456,8 +1453,10 @@ function upd(dt){
    keeperSpeechTimer=3.5;
   }
  }else{
-  const viewHalfSpanWorld=(W*0.5)/Math.max(1,getPpm());
-  areaSystem.update(p, viewHalfSpanWorld);
+  const ppmNow=getPpm();
+  const toSXNow=wx=>W*0.5+(wx-cx)*ppmNow;
+  areaSystem.update(p, toSXNow);
+  if(st!=='play')return;
   for(const rt of ropeTraps){
    rt.swingPhase+=dt*2.4;
    rt.bounce=Math.max(0,rt.bounce-dt*4);
@@ -1607,7 +1606,7 @@ function upd(dt){
   }
   if(open&&Math.abs(p.x-portal.x)<1.6&&Math.abs(p.y-(portal.y||0))<2.4)next();
   if(nextArrow&&Math.abs(p.x-nextArrow.x)<1.2&&Math.abs(p.y-(nextArrow.y||0))<2.2)next();
-  if(p.x>=AR.b-0.42)next();
+  if(p.x>=AR.b-0.12)next();
  }
  for(const f of fx.slice()){
   f.l-=dt;f.vy-=15*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
