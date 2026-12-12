@@ -213,7 +213,7 @@ export default function App() {
   };
 
   const stateRef = useRef({
-    px: 142,
+    px: 146,
     py: 376,
     pw: 34,
     ph: 54,
@@ -244,7 +244,7 @@ export default function App() {
     setBoxesOpenedCount(0);
 
     const s = stateRef.current;
-    s.px = safeIdx === 0 ? 142 : lvl.spawnX;
+    s.px = safeIdx === 0 ? 146 : lvl.spawnX;
     s.py = 376;
     s.vx = 0;
     s.vy = 0;
@@ -362,93 +362,158 @@ export default function App() {
   useEffect(() => {
     let animId = 0;
 
-    // Rocky cliff matching image_54e76d.webp on the left edge
+    // Starting rocky mountain cliff on the left side
     const drawRockyLeftWall = (ctx: CanvasRenderingContext2D, camX: number, groundY: number, viewH: number) => {
-      const leftEdge = -camX - 12;
-      const topRidgeX = 112 - camX;
-      const midRidgeX = 128 - camX;
-      const footRidgeX = 148 - camX;
-      if (footRidgeX < -40) return;
+      const leftBound = -camX - 16;
+      const wallX = (xWorld: number) => xWorld - camX;
+      if (wallX(156) < -50) return;
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(leftEdge, -12);
-      ctx.lineTo(topRidgeX, -12);
-      ctx.lineTo(topRidgeX + 20, 56);
-      ctx.lineTo(topRidgeX + 4, 128);
-      ctx.lineTo(midRidgeX + 18, 206);
-      ctx.lineTo(midRidgeX - 2, 286);
-      ctx.lineTo(footRidgeX + 10, groundY + 4);
-      ctx.lineTo(leftEdge, viewH + 20);
+      ctx.moveTo(leftBound, -16);
+      ctx.lineTo(wallX(108), -16);
+      ctx.lineTo(wallX(126), 62);
+      ctx.lineTo(wallX(102), 138);
+      ctx.lineTo(wallX(132), 216);
+      ctx.lineTo(wallX(114), 295);
+      ctx.lineTo(wallX(148), groundY + 4);
+      ctx.lineTo(leftBound, viewH + 24);
       ctx.closePath();
 
-      const wallGrad = ctx.createLinearGradient(leftEdge, 0, footRidgeX + 18, 0);
-      wallGrad.addColorStop(0, "#1c1715");
-      wallGrad.addColorStop(0.55, "#423934");
-      wallGrad.addColorStop(1, "#66584f");
-      ctx.fillStyle = wallGrad;
+      const cliffGrad = ctx.createLinearGradient(leftBound, 0, wallX(152), 0);
+      cliffGrad.addColorStop(0, "#191513");
+      cliffGrad.addColorStop(0.55, "#423934");
+      cliffGrad.addColorStop(1, "#6b5c52");
+      ctx.fillStyle = cliffGrad;
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#100d0b";
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = "#0e0b09";
       ctx.stroke();
 
-      // Faceted angular rock plates & dark fissures
-      const rockPlates: [number, number, number, number, string, number][] = [
-        [leftEdge + 6, -4, topRidgeX - leftEdge - 8, 64, "#544840", 0.08],
-        [topRidgeX - 28, 12, 46, 56, "#6e5f55", -0.06],
-        [leftEdge + 8, 58, topRidgeX - leftEdge + 8, 74, "#362e29", -0.05],
-        [topRidgeX - 24, 68, 42, 62, "#5b4e45", 0.07],
-        [leftEdge + 6, 130, midRidgeX - leftEdge + 8, 82, "#4a4039", 0.06],
-        [midRidgeX - 26, 142, 44, 68, "#695a50", -0.07],
-        [leftEdge + 8, 210, footRidgeX - leftEdge - 4, 84, "#2f2824", -0.04],
-        [midRidgeX - 22, 218, 42, 74, "#574a42", 0.05],
-        [leftEdge + 6, 290, footRidgeX - leftEdge + 2, groundY - 286, "#3b332e", 0.03],
+      // Faceted angular rock blocks along the cliff face
+      const blocks: { pts: [number, number][]; fill: string; shade: string }[] = [
+        {
+          pts: [
+            [leftBound + 4, -6],
+            [wallX(106), -6],
+            [wallX(120), 56],
+            [leftBound + 4, 64],
+          ],
+          fill: "#574b43",
+          shade: "#3b322d",
+        },
+        {
+          pts: [
+            [wallX(68), 8],
+            [wallX(112), 4],
+            [wallX(125), 62],
+            [wallX(78), 68],
+          ],
+          fill: "#706055",
+          shade: "#4a3f38",
+        },
+        {
+          pts: [
+            [leftBound + 4, 64],
+            [wallX(118), 58],
+            [wallX(102), 136],
+            [leftBound + 4, 142],
+          ],
+          fill: "#3b322d",
+          shade: "#26201d",
+        },
+        {
+          pts: [
+            [wallX(74), 72],
+            [wallX(118), 64],
+            [wallX(104), 136],
+            [wallX(68), 132],
+          ],
+          fill: "#5e5047",
+          shade: "#3f3630",
+        },
+        {
+          pts: [
+            [leftBound + 4, 142],
+            [wallX(104), 136],
+            [wallX(130), 214],
+            [leftBound + 4, 222],
+          ],
+          fill: "#4c413a",
+          shade: "#2e2723",
+        },
+        {
+          pts: [
+            [wallX(78), 146],
+            [wallX(118), 142],
+            [wallX(132), 214],
+            [wallX(82), 218],
+          ],
+          fill: "#695a50",
+          shade: "#453b35",
+        },
+        {
+          pts: [
+            [leftBound + 4, 222],
+            [wallX(130), 214],
+            [wallX(144), groundY],
+            [leftBound + 4, groundY],
+          ],
+          fill: "#332b27",
+          shade: "#1f1a18",
+        },
+        {
+          pts: [
+            [wallX(80), 224],
+            [wallX(124), 218],
+            [wallX(142), groundY - 8],
+            [wallX(84), groundY - 4],
+          ],
+          fill: "#574a42",
+          shade: "#38302b",
+        },
       ];
 
-      for (const [rx, ry, rw, rh, col, tilt] of rockPlates) {
-        if (rw <= 8 || rh <= 8) continue;
-        ctx.save();
-        ctx.translate(rx + rw * 0.5, ry + rh * 0.5);
-        ctx.rotate(tilt);
-        ctx.fillStyle = col;
-        ctx.strokeStyle = "#120e0c";
-        ctx.lineWidth = 2.2;
+      for (const blk of blocks) {
         ctx.beginPath();
-        ctx.moveTo(-rw * 0.5, -rh * 0.5);
-        ctx.lineTo(rw * 0.45, -rh * 0.44);
-        ctx.lineTo(rw * 0.52, rh * 0.46);
-        ctx.lineTo(-rw * 0.46, rh * 0.5);
+        blk.pts.forEach(([px, py], i) => {
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
         ctx.closePath();
+        ctx.fillStyle = blk.fill;
         ctx.fill();
-        ctx.stroke();
 
-        // Highlight facet edge
-        ctx.strokeStyle = "rgba(255,235,215,0.16)";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(-rw * 0.42, -rh * 0.42);
-        ctx.lineTo(rw * 0.38, -rh * 0.38);
-        ctx.stroke();
+        // Inner shadow bevel on lower-right edge
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = blk.shade;
+        ctx.fillRect(leftBound, (blk.pts[0][1] + blk.pts[2][1]) * 0.5, 220, 120);
         ctx.restore();
+
+        ctx.strokeStyle = "#100c0a";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
       }
 
-      // Craggy boulders stacked along the bottom cliff base
-      const baseBoulders: [number, number, number, number, string][] = [
-        [28 - camX, groundY - 6, 26, 16, "#4c423b"],
-        [62 - camX, groundY - 4, 24, 15, "#5c4f46"],
-        [94 - camX, groundY - 3, 22, 14, "#473d37"],
-        [124 - camX, groundY - 2, 19, 12, "#63554c"],
-        [146 - camX, groundY - 1, 14, 9, "#52463e"],
+      // Base boulders at the bottom of the starting wall
+      const baseRocks: [number, number, number, number, string][] = [
+        [wallX(24), groundY - 5, 24, 15, "#4d423b"],
+        [wallX(56), groundY - 3, 25, 16, "#5e5047"],
+        [wallX(88), groundY - 3, 22, 14, "#453b35"],
+        [wallX(118), groundY - 2, 20, 13, "#66574d"],
+        [wallX(142), groundY - 1, 14, 9, "#52463e"],
       ];
-      for (const [bx, by, rx, ry, bCol] of baseBoulders) {
-        ctx.fillStyle = bCol;
-        ctx.strokeStyle = "#110d0b";
-        ctx.lineWidth = 2.2;
+
+      for (const [bx, by, rx, ry, col] of baseRocks) {
+        ctx.fillStyle = col;
+        ctx.strokeStyle = "#100c0a";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(bx - rx, by + ry * 0.4);
-        ctx.lineTo(bx - rx * 0.72, by - ry * 0.85);
-        ctx.lineTo(bx + rx * 0.15, by - ry);
-        ctx.lineTo(bx + rx * 0.88, by - ry * 0.45);
+        ctx.moveTo(bx - rx, by + ry * 0.45);
+        ctx.lineTo(bx - rx * 0.75, by - ry * 0.85);
+        ctx.lineTo(bx + rx * 0.1, by - ry);
+        ctx.lineTo(bx + rx * 0.88, by - ry * 0.5);
         ctx.lineTo(bx + rx, by + ry * 0.5);
         ctx.closePath();
         ctx.fill();
@@ -613,7 +678,7 @@ export default function App() {
       s.px += s.vx;
       s.py += s.vy;
 
-      const minWorldX = levelIdx === 0 ? 140 : 20;
+      const minWorldX = levelIdx === 0 ? 144 : 20;
       s.px = Math.max(minWorldX, Math.min(lvl.width - s.pw - 20, s.px));
       s.grounded = false;
 
@@ -810,7 +875,7 @@ export default function App() {
 
       ctx.fillStyle = "rgba(255,255,255,0.88)";
       for (let c = 0; c < 6; c++) {
-        const cxCloud = ((c * 380 - s.camX * 0.12) % (rectW + 240) + (rectW + 240)) % (rectW + 240) - 80;
+        const cxCloud = (((c * 380 - s.camX * 0.12) % (rectW + 240)) + (rectW + 240)) % (rectW + 240) - 80;
         const cyCloud = 68 + (c % 3) * 28;
         ctx.beginPath();
         ctx.arc(cxCloud, cyCloud, 22, 0, Math.PI * 2);
@@ -1073,6 +1138,7 @@ export default function App() {
 
       ctx.restore();
 
+      // Starting rocky cliff wall rendered on top-left
       drawRockyLeftWall(ctx, s.camX, groundY, rectH);
 
       ctx.restore();
@@ -1259,4 +1325,6 @@ export default function App() {
     </div>
   );
 }
-```[cite: 5]
+```[cite: 5, 6]
+
+Isko run karke dekho bhai — ab starting left rocky wall aur boulders clear dikhne chahiye. Agla kya badalna hai?
