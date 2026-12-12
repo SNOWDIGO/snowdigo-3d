@@ -193,8 +193,8 @@ export default function App() {
   const [hearts, setHearts] = useState(10);
   const maxHearts = 10;
   const [potions, setPotions] = useState(1);
-  const [coins, setCoins] = useState(8720);
-  const [stars, setStars] = useState(0);
+  const [coins, setCoins] = useState(8580);
+  const [stars, setStars] = useState(2);
   const [shards, setShards] = useState(0);
   const [boxesOpenedCount, setBoxesOpenedCount] = useState(0);
   const [bannerText, setBannerText] = useState<string | null>(null);
@@ -213,7 +213,7 @@ export default function App() {
   };
 
   const stateRef = useRef({
-    px: 130,
+    px: 142,
     py: 376,
     pw: 34,
     ph: 54,
@@ -244,7 +244,7 @@ export default function App() {
     setBoxesOpenedCount(0);
 
     const s = stateRef.current;
-    s.px = safeIdx === 0 ? 130 : lvl.spawnX;
+    s.px = safeIdx === 0 ? 142 : lvl.spawnX;
     s.py = 376;
     s.vx = 0;
     s.vy = 0;
@@ -362,90 +362,115 @@ export default function App() {
   useEffect(() => {
     let animId = 0;
 
+    // Rocky cliff matching image_54e76d.webp on the left edge
     const drawRockyLeftWall = (ctx: CanvasRenderingContext2D, camX: number, groundY: number, viewH: number) => {
-      const wallLeft = -camX - 10;
-      const wallRightTop = 105 - camX;
-      const wallRightBottom = 165 - camX;
-      if (wallRightBottom < -40) return;
+      const leftEdge = -camX - 12;
+      const topRidgeX = 112 - camX;
+      const midRidgeX = 128 - camX;
+      const footRidgeX = 148 - camX;
+      if (footRidgeX < -40) return;
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(wallLeft, -10);
-      ctx.lineTo(wallRightTop, -10);
-      ctx.lineTo(wallRightTop + 18, 95);
-      ctx.lineTo(wallRightTop + 4, 185);
-      ctx.lineTo(wallRightBottom - 6, 285);
-      ctx.lineTo(wallRightBottom + 10, groundY);
-      ctx.lineTo(wallLeft, viewH + 20);
+      ctx.moveTo(leftEdge, -12);
+      ctx.lineTo(topRidgeX, -12);
+      ctx.lineTo(topRidgeX + 20, 56);
+      ctx.lineTo(topRidgeX + 4, 128);
+      ctx.lineTo(midRidgeX + 18, 206);
+      ctx.lineTo(midRidgeX - 2, 286);
+      ctx.lineTo(footRidgeX + 10, groundY + 4);
+      ctx.lineTo(leftEdge, viewH + 20);
       ctx.closePath();
 
-      const rockGrad = ctx.createLinearGradient(wallLeft, 0, wallRightBottom + 15, 0);
-      rockGrad.addColorStop(0, "#231e1b");
-      rockGrad.addColorStop(0.55, "#463d37");
-      rockGrad.addColorStop(1, "#665950");
-      ctx.fillStyle = rockGrad;
+      const wallGrad = ctx.createLinearGradient(leftEdge, 0, footRidgeX + 18, 0);
+      wallGrad.addColorStop(0, "#1c1715");
+      wallGrad.addColorStop(0.55, "#423934");
+      wallGrad.addColorStop(1, "#66584f");
+      ctx.fillStyle = wallGrad;
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "#120f0d";
+      ctx.strokeStyle = "#100d0b";
       ctx.stroke();
 
-      // Faceted rock cracks & slabs
-      const slabs = [
-        [wallLeft + 10, 20, wallRightTop - wallLeft - 14, 75, "#5c5048"],
-        [wallLeft + 16, 105, wallRightTop - wallLeft - 6, 82, "#39312c"],
-        [wallLeft + 8, 196, wallRightBottom - wallLeft - 12, 88, "#524740"],
-        [wallLeft + 14, 292, wallRightBottom - wallLeft - 8, 125, "#332c28"],
+      // Faceted angular rock plates & dark fissures
+      const rockPlates: [number, number, number, number, string, number][] = [
+        [leftEdge + 6, -4, topRidgeX - leftEdge - 8, 64, "#544840", 0.08],
+        [topRidgeX - 28, 12, 46, 56, "#6e5f55", -0.06],
+        [leftEdge + 8, 58, topRidgeX - leftEdge + 8, 74, "#362e29", -0.05],
+        [topRidgeX - 24, 68, 42, 62, "#5b4e45", 0.07],
+        [leftEdge + 6, 130, midRidgeX - leftEdge + 8, 82, "#4a4039", 0.06],
+        [midRidgeX - 26, 142, 44, 68, "#695a50", -0.07],
+        [leftEdge + 8, 210, footRidgeX - leftEdge - 4, 84, "#2f2824", -0.04],
+        [midRidgeX - 22, 218, 42, 74, "#574a42", 0.05],
+        [leftEdge + 6, 290, footRidgeX - leftEdge + 2, groundY - 286, "#3b332e", 0.03],
       ];
-      for (const [sx, sy, sw, sh, col] of slabs) {
-        if (sw > 12) {
-          ctx.fillStyle = col as string;
-          ctx.beginPath();
-          ctx.moveTo(sx as number, sy as number);
-          ctx.lineTo((sx as number) + (sw as number), (sy as number) + 6);
-          ctx.lineTo((sx as number) + (sw as number) - 10, (sy as number) + (sh as number));
-          ctx.lineTo((sx as number) + 4, (sy as number) + (sh as number) - 4);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#14100e";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-      }
 
-      // Base boulders
-      const boulders = [
-        [85 - camX, groundY - 4, 24, 14],
-        [118 - camX, groundY - 2, 20, 12],
-        [146 - camX, groundY, 15, 9],
-      ];
-      for (const [bx, by, rx, ry] of boulders) {
-        ctx.fillStyle = "#5c5048";
-        ctx.strokeStyle = "#120f0d";
+      for (const [rx, ry, rw, rh, col, tilt] of rockPlates) {
+        if (rw <= 8 || rh <= 8) continue;
+        ctx.save();
+        ctx.translate(rx + rw * 0.5, ry + rh * 0.5);
+        ctx.rotate(tilt);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = "#120e0c";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.ellipse(bx as number, by as number, rx as number, ry as number, -0.1, 0, Math.PI * 2);
+        ctx.moveTo(-rw * 0.5, -rh * 0.5);
+        ctx.lineTo(rw * 0.45, -rh * 0.44);
+        ctx.lineTo(rw * 0.52, rh * 0.46);
+        ctx.lineTo(-rw * 0.46, rh * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Highlight facet edge
+        ctx.strokeStyle = "rgba(255,235,215,0.16)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-rw * 0.42, -rh * 0.42);
+        ctx.lineTo(rw * 0.38, -rh * 0.38);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Craggy boulders stacked along the bottom cliff base
+      const baseBoulders: [number, number, number, number, string][] = [
+        [28 - camX, groundY - 6, 26, 16, "#4c423b"],
+        [62 - camX, groundY - 4, 24, 15, "#5c4f46"],
+        [94 - camX, groundY - 3, 22, 14, "#473d37"],
+        [124 - camX, groundY - 2, 19, 12, "#63554c"],
+        [146 - camX, groundY - 1, 14, 9, "#52463e"],
+      ];
+      for (const [bx, by, rx, ry, bCol] of baseBoulders) {
+        ctx.fillStyle = bCol;
+        ctx.strokeStyle = "#110d0b";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(bx - rx, by + ry * 0.4);
+        ctx.lineTo(bx - rx * 0.72, by - ry * 0.85);
+        ctx.lineTo(bx + rx * 0.15, by - ry);
+        ctx.lineTo(bx + rx * 0.88, by - ry * 0.45);
+        ctx.lineTo(bx + rx, by + ry * 0.5);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
       }
+
       ctx.restore();
     };
 
     const drawWoodenHouse = (ctx: CanvasRenderingContext2D, h: House) => {
       ctx.save();
-      // Shadow
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.beginPath();
       ctx.ellipse(h.x + h.w / 2, h.y + h.h + 2, h.w * 0.56, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Chimney
       ctx.fillStyle = "#5c6270";
       ctx.strokeStyle = "#140c06";
       ctx.lineWidth = 2;
       ctx.fillRect(h.x + 28, h.y - 26, 20, 34);
       ctx.strokeRect(h.x + 28, h.y - 26, 20, 34);
 
-      // Wood plank body
       ctx.fillStyle = "#6e3916";
       ctx.fillRect(h.x + 8, h.y + 28, h.w - 16, h.h - 28);
       for (let py = h.y + 34; py < h.y + h.h - 4; py += 9) {
@@ -456,7 +481,6 @@ export default function App() {
       ctx.lineWidth = 2.2;
       ctx.strokeRect(h.x + 8, h.y + 28, h.w - 16, h.h - 28);
 
-      // Slanted roof
       ctx.fillStyle = h.kind === "HEAL" ? "#264882" : "#2d4875";
       ctx.beginPath();
       ctx.moveTo(h.x - 4, h.y + 30);
@@ -467,7 +491,6 @@ export default function App() {
       ctx.fill();
       ctx.stroke();
 
-      // Roof ridges
       ctx.strokeStyle = "#152545";
       ctx.lineWidth = 1.6;
       for (let ry = h.y + 4; ry <= h.y + 22; ry += 6) {
@@ -477,7 +500,6 @@ export default function App() {
         ctx.stroke();
       }
 
-      // Doorway
       const doorX = h.x + h.w / 2 - 16;
       const doorY = h.y + h.h - 42;
       ctx.fillStyle = "#1c0e06";
@@ -486,7 +508,6 @@ export default function App() {
       ctx.fill();
       ctx.stroke();
 
-      // Sign badge on wall
       ctx.fillStyle = h.kind === "HEAL" ? "#ff6b81" : "#f5c242";
       ctx.beginPath();
       ctx.roundRect(h.x + 16, h.y + 38, 34, 14, 4);
@@ -497,7 +518,6 @@ export default function App() {
       ctx.textAlign = "center";
       ctx.fillText(h.label, h.x + 33, h.y + 48);
 
-      // Window + flower
       const winX = h.x + h.w - 42;
       const winY = h.y + 42;
       ctx.fillStyle = "#fff1c2";
@@ -510,7 +530,6 @@ export default function App() {
       ctx.lineTo(winX + 22, winY + 9);
       ctx.stroke();
 
-      // Red pot & green leaf
       ctx.fillStyle = "#d93848";
       ctx.fillRect(winX + 5, winY + 23, 12, 6);
       ctx.fillStyle = "#39b54a";
@@ -537,7 +556,7 @@ export default function App() {
       ctx.fillRect(-7, -56, 14, 56);
       ctx.strokeRect(-7, -56, 14, 56);
 
-      const canopy = [
+      const canopy: [number, number, number, string][] = [
         [-16, -58, 18, "#2e591d"],
         [16, -58, 18, "#2e591d"],
         [0, -72, 24, "#3e7326"],
@@ -545,9 +564,9 @@ export default function App() {
         [10, -78, 17, "#3e7326"],
       ];
       for (const [cxOff, cyOff, r, col] of canopy) {
-        ctx.fillStyle = col as string;
+        ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.arc(cxOff as number, cyOff as number, r as number, 0, Math.PI * 2);
+        ctx.arc(cxOff, cyOff, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
@@ -594,7 +613,7 @@ export default function App() {
       s.px += s.vx;
       s.py += s.vy;
 
-      const minWorldX = levelIdx === 0 ? 128 : 20;
+      const minWorldX = levelIdx === 0 ? 140 : 20;
       s.px = Math.max(minWorldX, Math.min(lvl.width - s.pw - 20, s.px));
       s.grounded = false;
 
@@ -637,7 +656,6 @@ export default function App() {
         s.interactPrompt = prompt;
       }
 
-      // Shards collection
       for (const shItem of s.shardsList) {
         if (!shItem.collected) {
           const sy = shItem.y - (430 - groundY);
@@ -650,7 +668,6 @@ export default function App() {
         }
       }
 
-      // Loot boxes
       for (const box of s.lootBoxes) {
         if (!box.opened) {
           const by = box.y - (430 - groundY);
@@ -676,7 +693,6 @@ export default function App() {
         }
       }
 
-      // Sword & Bolts vs Enemies
       const swordBox =
         s.swordTimer > 0
           ? {
@@ -755,23 +771,19 @@ export default function App() {
         if (remove) s.bolts.splice(i, 1);
       }
 
-      // Portal check
       if (Math.abs(s.px + s.pw / 2 - lvl.portalX) < 42 && Math.abs(s.py + s.ph - groundY) < 65) {
         loadLevel(levelIdx + 1);
       }
 
-      // Camera clamp
       const targetCam = Math.max(0, Math.min(lvl.width - rectW, s.px - rectW * 0.35));
       s.camX += (targetCam - s.camX) * 0.14;
 
-      // Sky gradient
       const grad = ctx.createLinearGradient(0, 0, 0, groundY);
       grad.addColorStop(0, lvl.bgTop);
       grad.addColorStop(1, lvl.bgBottom);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, rectW, rectH);
 
-      // Distant snow peaks & clouds
       for (let m = 0; m < 10; m++) {
         const mx = m * 320 - (s.camX * 0.25) % 320 - 80;
         const peakTop = 95 + (m % 2) * 35;
@@ -796,7 +808,6 @@ export default function App() {
         }
       }
 
-      // Clouds
       ctx.fillStyle = "rgba(255,255,255,0.88)";
       for (let c = 0; c < 6; c++) {
         const cxCloud = ((c * 380 - s.camX * 0.12) % (rectW + 240) + (rectW + 240)) % (rectW + 240) - 80;
@@ -811,12 +822,10 @@ export default function App() {
       ctx.save();
       ctx.translate(-s.camX, 0);
 
-      // Background trees
       [530, 860, 1480, 2030, 2360, 2730].forEach((tx, idx) => {
         drawTree(ctx, tx, groundY, idx % 2 === 0 ? 1.05 : 0.9);
       });
 
-      // Signs
       for (const sg of lvl.signs) {
         const sy = sg.y - (430 - groundY);
         ctx.fillStyle = "#593215";
@@ -832,7 +841,6 @@ export default function App() {
         ctx.fillText(sg.text, sg.x, sy - 38);
       }
 
-      // NPCs
       for (const npc of lvl.npcs) {
         const ny = npc.y - (430 - groundY);
         ctx.fillStyle = "#24344d";
@@ -864,13 +872,11 @@ export default function App() {
         }
       }
 
-      // Houses
       for (const h of lvl.houses) {
         const adjustedHouse = { ...h, y: h.y - (430 - groundY) };
         drawWoodenHouse(ctx, adjustedHouse);
       }
 
-      // Platforms, Bridge & Stairs
       for (const plat of lvl.platforms) {
         const pyTop = plat.y === 430 ? groundY : plat.y - (430 - groundY);
         if (plat.isBridge) {
@@ -907,7 +913,6 @@ export default function App() {
           ctx.fillStyle = "#3b6e24";
           ctx.fillRect(plat.x + 4, pyTop, plat.w - 8, 7);
         } else {
-          // Main ground + embedded soil rocks
           ctx.fillStyle = "#2b272e";
           ctx.fillRect(plat.x, pyTop, plat.w, rectH - pyTop + 40);
           ctx.fillStyle = "#543319";
@@ -927,7 +932,6 @@ export default function App() {
         }
       }
 
-      // Shards
       for (const shItem of s.shardsList) {
         if (shItem.collected) continue;
         const sy = shItem.y - (430 - groundY);
@@ -941,7 +945,6 @@ export default function App() {
         ctx.fill();
       }
 
-      // Loot boxes
       for (const box of s.lootBoxes) {
         const by = box.y - (430 - groundY);
         ctx.fillStyle = box.opened ? "#5c534a" : "#b85d19";
@@ -954,7 +957,6 @@ export default function App() {
         ctx.fillRect(box.x + 14, by + 6, 6, 8);
       }
 
-      // Portal
       ctx.save();
       ctx.fillStyle = "#6c7585";
       ctx.strokeStyle = "#151a24";
@@ -985,7 +987,6 @@ export default function App() {
       ctx.textAlign = "center";
       ctx.fillText("NEXT MAP →", lvl.portalX - 52, groundY - 34);
 
-      // Enemies
       for (const en of s.enemies) {
         if (!en.alive) continue;
         const ey = en.y - (430 - groundY);
@@ -1004,7 +1005,6 @@ export default function App() {
         ctx.fill();
         ctx.stroke();
 
-        // Horns for boss
         if (en.kind === "BOSS") {
           ctx.fillStyle = "#4d2b14";
           ctx.beginPath();
@@ -1019,13 +1019,11 @@ export default function App() {
           ctx.fill();
         }
 
-        // Glowing eyes
         ctx.fillStyle = "#ff3b30";
         ctx.fillRect(en.x + en.w * 0.22, ey + en.h * 0.3, 6, 6);
         ctx.fillRect(en.x + en.w * 0.62, ey + en.h * 0.3, 6, 6);
       }
 
-      // Bolts
       ctx.fillStyle = "#67e8f9";
       for (const b of s.bolts) {
         ctx.beginPath();
@@ -1033,25 +1031,20 @@ export default function App() {
         ctx.fill();
       }
 
-      // Player
       if (s.invulnTimer % 6 < 4) {
         if (customSpriteRef.current) {
           ctx.drawImage(customSpriteRef.current, s.px - 6, s.py - 4, s.pw + 12, s.ph + 4);
         } else {
           const legSwing = Math.sin(s.walkFrame) * 6;
-          // Legs
           ctx.fillStyle = "#1e293b";
           ctx.fillRect(s.px + 6 + legSwing * 0.4, s.py + 36, 8, 18);
           ctx.fillRect(s.px + 20 - legSwing * 0.4, s.py + 36, 8, 18);
-          // Armor torso
           ctx.fillStyle = "#334155";
           ctx.fillRect(s.px + 5, s.py + 16, 24, 22);
-          // Head
           ctx.fillStyle = "#e2a679";
           ctx.beginPath();
           ctx.arc(s.px + 17, s.py + 10, 9, 0, Math.PI * 2);
           ctx.fill();
-          // Blue spiky hair
           ctx.fillStyle = "#2563eb";
           ctx.beginPath();
           ctx.moveTo(s.px + 5, s.py + 10);
@@ -1064,7 +1057,6 @@ export default function App() {
           ctx.closePath();
           ctx.fill();
 
-          // Glowing cyan blade
           const bladeAngle = s.swordTimer > 0 ? s.facing * -0.75 : s.facing * 0.25;
           ctx.save();
           ctx.translate(s.px + (s.facing === 1 ? s.pw - 2 : 2), s.py + 28);
@@ -1081,7 +1073,6 @@ export default function App() {
 
       ctx.restore();
 
-      // Left Rocky Mountain Wall on top-left edge
       drawRockyLeftWall(ctx, s.camX, groundY, rectH);
 
       ctx.restore();
@@ -1099,7 +1090,6 @@ export default function App() {
     <div className="relative h-screen w-screen overflow-hidden select-none bg-slate-950 text-white">
       <canvas ref={canvasRef} className="block h-full w-full" />
 
-      {/* Top HUD + Dedicated Non-Overlapping Banner */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center gap-1.5 px-3 pt-2">
         <div className="pointer-events-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-400/30 bg-slate-950/85 px-3 py-1.5 text-xs shadow-xl backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1177,7 +1167,6 @@ export default function App() {
         )}
       </div>
 
-      {/* Map Modal */}
       {showMapModal && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-slate-900 p-5 shadow-2xl">
@@ -1212,7 +1201,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Bottom Touch Controls */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between p-4">
         <div className="pointer-events-auto flex items-center gap-3">
           <button
@@ -1271,3 +1259,4 @@ export default function App() {
     </div>
   );
 }
+```[cite: 5]
